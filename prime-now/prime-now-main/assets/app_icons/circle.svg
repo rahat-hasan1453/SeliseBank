@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="12.5 12.5 1975 1975" fill="none">
+<!-- Split NOW: the released mark (Read/DashboardNew/SplitNOW Icon), two halves of one ring. -->
+<path fill="url(#split_fade)" d="M940,476c-240,64-385,307-331,548,2,10,12,16,22,13l204-55c9-2,14-11,13-20-21-110,46-218,156-248,110-29,222,31,259,137,3,9,12,14,21,11l204-55c10-3,15-13,12-22-73-236-320-373-560-309Z"/>
+<path fill="url(#split_fade)" d="M996,1286c-110,29-222-31-259-137-3-9-12-14-21-11l-204,55c-10,3-15,13-12,22,73,236,320,373,560,309,240-64,385-307,331-548-2-10-12-16-22-13l-204,55c-9,2-14,11-13,20,21,110-46,218-156,248Z"/>
+<defs>
+<linearGradient id="split_fade" x1="1000" y1="460" x2="1000" y2="1540" gradientUnits="userSpaceOnUse">
+<stop offset="0.264423" stop-color="white" stop-opacity="0.8"/>
+<stop offset="1" stop-color="white" stop-opacity="0.44"/>
+</linearGradient>
+</defs>
+</svg>
