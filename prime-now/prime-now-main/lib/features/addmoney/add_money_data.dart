@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../transfer/transfer_data.dart' show group4;
+import '../../brand/brand_config.dart';
 
 /// Add Money: bringing money into the customer's own Prime NOW account, from
 /// another of their own Prime Bank accounts or cards, or from another bank,
@@ -104,14 +105,14 @@ class MoneySource {
   String get noun => kind.noun;
 
   /// "Prime Bank account", "Prime Bank Visa card".
-  String get kindLabel => isCard ? 'Prime Bank ${brand ?? ''} card'.replaceAll('  ', ' ') : 'Prime Bank account';
+  String get kindLabel => isCard ? '${Brand.bank} ${brand ?? ''} card'.replaceAll('  ', ' ') : '${Brand.bank} account';
 
   /// "Prime Bank account", or what the payment page reported.
   String get title => own ? 'My personal account' : (isOther ? (method ?? 'Another bank, card or wallet') : kindLabel);
 
   /// "•• 5267 · Mariah Khatun".
   String get line => own
-      ? 'Prime NOW •• $last4 · ${titleCase(name)}'
+      ? '${Brand.app} •• $last4 · ${titleCase(name)}'
       : isOther
       ? (method != null ? 'Paid on the secure payment page' : 'You’ll choose on the secure payment page')
       : '•• $last4 · ${titleCase(name)}';

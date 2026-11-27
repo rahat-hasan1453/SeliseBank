@@ -4,6 +4,7 @@ import '../theme/pn_theme.dart';
 import '../tokens/pn_palette.dart';
 import '../tokens/pn_tokens.dart';
 import '../tokens/pn_typography.dart';
+import 'pn_background.dart';
 import 'pn_button.dart';
 import 'pn_chip.dart';
 import 'pn_pressable.dart';
@@ -99,7 +100,6 @@ class PNDebitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logo = context.pn.logo;
     final card = Container(
       width: 305,
       height: 208,
@@ -156,7 +156,7 @@ class PNDebitCard extends StatelessWidget {
               ),
             ),
           ),
-          Positioned(left: 22, bottom: 22, child: Image.asset(logo, width: 46, height: 29)),
+          Positioned(left: 22, bottom: 22, child: PNLogoMark(width: 46)),
           if (holder != null)
             Positioned(
               left: 22,

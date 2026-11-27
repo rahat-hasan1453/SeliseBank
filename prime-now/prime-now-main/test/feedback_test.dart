@@ -9,6 +9,7 @@ import 'package:prime_now/features/feedback/feedback_widget.dart';
 import 'package:prime_now/features/feedback/submission_screen.dart';
 import 'package:prime_now/features/settings/settings_data.dart' show AppRelease;
 import 'package:prime_now/features/transfer/transfer_keypad.dart' show SlideToSend;
+import 'package:prime_now/brand/brand_config.dart';
 
 final _now = DateTime(2026, 10, 18, 10);
 
@@ -323,7 +324,7 @@ void main() {
     testWidgets('M default: the alpha prompt; released drops alpha', (t) async {
       final opened = await pumpW(t, TileSize.m, _book(demo: false));
       expect(find.text(alphaTag), findsOneWidget);
-      expect(find.text('PrimeNOW is in alpha. Tell us what to fix or improve.'), findsOneWidget);
+      expect(find.text('${Brand.app} is in alpha. Tell us what to fix or improve.'), findsOneWidget);
       await t.tap(_pressable('Raise complaint'));
       expect(opened.last, FeedbackAction.complain);
       AppRelease.override = false;

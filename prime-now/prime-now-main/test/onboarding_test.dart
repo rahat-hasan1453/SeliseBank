@@ -11,6 +11,7 @@ import 'package:prime_now/features/onboarding/onboarding_data.dart';
 import 'package:prime_now/features/onboarding/onboarding_flow.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart';
 import 'package:prime_now/features/transfer/transfer_keypad.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 final _today = DateTime(2026, 10, 15);
 
@@ -580,7 +581,7 @@ void main() {
     final f = _signedUp()..stage = HomeStage.two;
     await _pump(t, f);
     expect(find.byType(DashboardScreen), findsOneWidget);
-    final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Prime NOW').first));
+    final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('${Brand.app}').first));
     await t.pump(const Duration(milliseconds: 800));
     await g.up();
     await _settle(t);
@@ -702,7 +703,7 @@ void main() {
     f.complete(3);
     await _pump(t, f);
     await _tap(t, glass('Back'));
-    expect(find.text('Your Prime Bank account is linked'), findsOneWidget);
+    expect(find.text('Your ${Brand.bank} account is linked'), findsOneWidget);
     expect(find.text('Verified with a code to this number'), findsOneWidget);
   });
 
@@ -762,7 +763,7 @@ void main() {
       DemoHome.returning: (dash.OnboardingStage.none, dash.HomeStage.returning),
     };
     for (final MapEntry(key: h, value: (onb, stage)) in expected.entries) {
-      final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Prime NOW').first));
+      final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('${Brand.app}').first));
       await t.pump(const Duration(milliseconds: 800));
       await g.up();
       await _settle(t);
@@ -861,7 +862,7 @@ void main() {
     final f = _signedUp()..stage = HomeStage.one;
     await _pump(t, f);
     expect(_control('Get your free debit card'), findsOneWidget);
-    final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Prime NOW')));
+    final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('${Brand.app}')));
     await t.pump(const Duration(milliseconds: 800));
     await g.up();
     await _settle(t);

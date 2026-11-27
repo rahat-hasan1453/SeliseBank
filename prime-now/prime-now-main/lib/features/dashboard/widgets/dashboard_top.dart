@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import '../../../design_system/design_system.dart';
 import '../../settings/profile_screen.dart' show ProfilePhoto;
 import '../../settings/settings_data.dart' show sampleProfilePhoto;
-import '../dashboard_assets.dart';
+import '../../../brand/brand_config.dart';
 
 /// Purple tint for the header's Liquid Glass controls (#6F45F0 at .35: low
 /// enough that the glass still bends and shows its rim).
@@ -77,7 +77,7 @@ class DashboardTopBar extends StatelessWidget {
                   : onLogoHold == null
                   ? IgnorePointer(
                       key: const ValueKey('logo'),
-                      child: Image.asset(DashAssets.logo, width: 111, height: 79),
+                      child: const SizedBox(width: 111, height: 79, child: Padding(padding: EdgeInsets.only(left: 18, top: 18), child: Align(alignment: Alignment.topLeft, child: PNLogoMark(width: 75)))),
                     )
                   : _LogoHold(key: const ValueKey('logo'), onHold: onLogoHold!),
             ),
@@ -130,14 +130,14 @@ class _LogoHold extends StatelessWidget {
     height: 79,
     child: Stack(
       children: [
-        IgnorePointer(child: Image.asset(DashAssets.logo, width: 111, height: 79)),
+        IgnorePointer(child: const SizedBox(width: 111, height: 79, child: Padding(padding: EdgeInsets.only(left: 18, top: 18), child: Align(alignment: Alignment.topLeft, child: PNLogoMark(width: 75))))),
         Positioned(
           left: 18,
           top: 15,
           width: 75,
           height: 43,
           child: Semantics(
-            label: 'Prime NOW',
+            label: '${Brand.app}',
             hint: 'Press and hold to restart the demo',
             child: RawGestureDetector(
               behavior: HitTestBehavior.opaque,

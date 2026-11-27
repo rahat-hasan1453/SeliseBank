@@ -10,6 +10,7 @@ import '../transfer/transfer_keypad.dart';
 import 'circle_data.dart';
 import 'circle_sheets.dart';
 import 'circle_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// New Request, one question at a time: what kind, who will pay, how it's
 /// split (two or more), the amount, what it's for, then the summary.
@@ -443,7 +444,7 @@ class _WhoList extends StatelessWidget {
               child: row(
                 leading: CircleFace(p, size: 34),
                 title: p.name,
-                line: 'Prime NOW •• ${p.last4}',
+                line: '${Brand.app} •• ${p.last4}',
                 trailing: TickBox(on: selected.contains(p.id)),
               ),
             ),
@@ -461,7 +462,7 @@ class _WhoList extends StatelessWidget {
                 child: Center(child: PNIcon(PNGlyph.scan, size: 16, color: c.textPrimary)),
               ),
               title: 'Connect someone new',
-              line: 'Scan their Prime NOW QR code',
+              line: 'Scan their ${Brand.app} QR code',
             ),
           ),
         ],

@@ -5,13 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design_system/design_system.dart';
-import '../dashboard/dashboard_assets.dart';
 import '../dashboard/overlays/widget_sheets.dart' show GlassCircleButton, showGlassSheet;
 import '../feedback/feedback_data.dart' show fraudHotline;
 import '../onboarding/onboarding_ui.dart' show InfoLines, ObLabel, ObPage;
 import '../transfer/flow_ui.dart';
 import '../upgrade/upgrade_screen.dart' show ProofPicker, pickProof;
 import 'buddy_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Opens [card]'s existing flow and says how it ended (null: left part-way,
 /// or nothing to note).
@@ -372,7 +372,7 @@ class _NowBuddyScreenState extends State<NowBuddyScreen> {
       BuddyAgent(:final text) => _Row(
         speaker: _Speaker.agent,
         agentName: _c.agentName,
-        child: _Bubble(text: text, caption: '${_c.agentName} · Prime Bank'),
+        child: _Bubble(text: text, caption: '${_c.agentName} · ${Brand.bank}'),
       ),
       BuddyQuick(:final options) => Padding(
         padding: const EdgeInsets.only(left: 36),
@@ -437,7 +437,7 @@ class _NowBuddyScreenState extends State<NowBuddyScreen> {
       );
     }
     final canSend = _text.text.trim().isNotEmpty || _file != null;
-    final hint = chat?.agent == AgentState.live ? 'Message ${_c.agentName}' : 'Ask NOW Buddy';
+    final hint = chat?.agent == AgentState.live ? 'Message ${_c.agentName}' : 'Ask Assistant';
     return Padding(
       padding: pad,
       child: Container(
@@ -508,7 +508,7 @@ class _BuddyLogo extends StatelessWidget {
     Widget mark(Shader Function(Rect) shader) => ShaderMask(
       blendMode: BlendMode.srcIn,
       shaderCallback: shader,
-      child: Image.asset(DashAssets.aiLogo, width: _w, fit: BoxFit.contain),
+      child: PNLogoMark(width: _w, color: Colors.white),
     );
     return ExcludeSemantics(
       // The mark starts ~22% into the image: line its left edge up with the
@@ -808,7 +808,7 @@ class _BuddyAvatar extends StatelessWidget {
       padding: const EdgeInsets.all(5),
       child: ColorFiltered(
         colorFilter: const ColorFilter.mode(_buddyViolet, BlendMode.srcIn),
-        child: Image.asset(DashAssets.aiLogo, fit: BoxFit.contain),
+        child: const FittedBox(child: PNLogoMark(width: 30, color: Colors.white)),
       ),
     ),
   );
@@ -842,7 +842,7 @@ class _Bubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final who = mine ? 'You' : (caption == null ? 'NOW Buddy' : caption!.split(' · ').first);
+    final who = mine ? 'You' : (caption == null ? 'Assistant' : caption!.split(' · ').first);
     return Semantics(
       label: '$who: $text',
       excludeSemantics: true,
@@ -949,7 +949,7 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'NOW Buddy is typing',
+    label: 'Assistant is typing',
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: const BoxDecoration(

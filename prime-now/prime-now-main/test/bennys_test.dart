@@ -10,6 +10,7 @@ import 'package:prime_now/features/contacts/contacts_data.dart';
 import 'package:prime_now/features/contacts/contacts_screen.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart';
 import 'package:prime_now/features/transfer/account_directory.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 final _now = DateTime(2026, 10, 14, 15);
 
@@ -158,7 +159,7 @@ void main() {
     await _pump(t);
     expect(find.text('Mariah Khatun'), findsOneWidget);
     expect(find.text('YOU'), findsOneWidget);
-    expect(find.text('Prime NOW •• 9621 · 1 account, 2 cards'), findsOneWidget);
+    expect(find.text('${Brand.app} •• 9621 · 1 account, 2 cards'), findsOneWidget);
     expect(find.text('ALL BENNYS · 4'), findsOneWidget);
     expect(find.text('FAVOURITES'), findsNothing); // nobody starred
     expect(t.getTopLeft(find.text('Mariah Khatun')).dy, lessThan(t.getTopLeft(find.text('ALL BENNYS · 4')).dy));
@@ -263,9 +264,9 @@ void main() {
     final book = await _pump(t);
     await _tap(t, _startsWith('Mariah Khatun, you'));
     expect(find.text('Your accounts and cards'), findsOneWidget);
-    expect(find.text('YOUR PRIME BANK ACCOUNTS'), findsOneWidget);
-    expect(find.text('YOUR PRIME BANK CARDS'), findsOneWidget);
-    expect(find.text('Savings · Mariah Khatun'), findsNWidgets(2)); // this account, and the Prime Bank one
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} ACCOUNTS'), findsOneWidget);
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} CARDS'), findsOneWidget);
+    expect(find.text('Savings · Mariah Khatun'), findsNWidgets(2)); // this account, and the ${Brand.bank} one
     expect(find.text('Debit card · Mariah Khatun'), findsOneWidget);
     expect(find.text('Credit card · Mariah Khatun'), findsOneWidget);
     expect(find.textContaining('Add money'), findsNothing); // plain rows
@@ -273,7 +274,7 @@ void main() {
     expect(_control('Back'), findsOneWidget);
 
     await _tap(t, _startsWith('Account •• 5267'));
-    expect(find.text('Your Prime Bank savings account'), findsOneWidget);
+    expect(find.text('Your ${Brand.bank} savings account'), findsOneWidget);
     for (final row in ['Account number', 'Name', 'Branch', 'Type']) {
       expect(find.text(row), findsOneWidget, reason: row);
     }
@@ -284,14 +285,14 @@ void main() {
     // Add Money, with this account as From.
     expect(find.byType(AddMoneyScreen), findsOneWidget);
     expect(find.text('How much?'), findsOneWidget);
-    expect(find.text('Into your Prime NOW account •• 9621.'), findsOneWidget);
-    expect(_startsWith('From: Prime Bank account'), findsOneWidget);
+    expect(find.text('Into your ${Brand.app} account •• 9621.'), findsOneWidget);
+    expect(_startsWith('From: ${Brand.bank} account'), findsOneWidget);
     await _tap(t, _control('Close'));
     expect(find.text('Your accounts and cards'), findsOneWidget);
 
     // A card's details.
     await _tap(t, _startsWith('Visa •• 4242'));
-    expect(find.text('Your Prime Bank Visa debit card'), findsOneWidget);
+    expect(find.text('Your ${Brand.bank} Visa debit card'), findsOneWidget);
     expect(find.text('•••• •••• •••• 4242'), findsOneWidget);
     expect(find.text('Expires'), findsOneWidget);
     expect(find.text('08/29'), findsOneWidget);
@@ -312,7 +313,7 @@ void main() {
     await _tap(t, _startsWith('Mariah Khatun, you'));
     await _tap(t, _control('Add your account or card'));
     expect(find.text('Account or card?'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank']);
+    expect(_pinned(t), ['From: ${Brand.bank}']);
     await _tap(t, _startsWith('Account,'));
     await t.enterText(find.byKey(const ValueKey('source-number')), '2105318802764');
     await t.pump();
@@ -366,12 +367,12 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('edit a Prime Bank account: a new number shows its name from the bank before Save', (t) async {
+  testWidgets('edit a ${Brand.bank} account: a new number shows its name from the bank before Save', (t) async {
     await _pump(t);
-    await _editAccount(t, 'Farhan Kabir', 'Prime NOW, 2901');
+    await _editAccount(t, 'Farhan Kabir', '${Brand.app}, 2901');
     expect(find.text('Editing Farhan’s account'), findsOneWidget);
-    expect(_pinned(t), ['Bank: Prime NOW', 'Account number: 2901 2290 0421 9', 'Name: ✓ Verified · FARHAN KABIR']);
-    expect(find.text('From Prime Bank'), findsOneWidget);
+    expect(_pinned(t), ['Bank: ${Brand.app}', 'Account number: 2901 2290 0421 9', 'Name: ✓ Verified · FARHAN KABIR']);
+    expect(find.text('From ${Brand.bank}'), findsOneWidget);
     expect(_anyStarts('Name:'), findsNothing); // locked
     expect(_canSave(t), isFalse);
     await _tap(t, _startsWith('Account number:'));
@@ -382,12 +383,12 @@ void main() {
     expect(find.text('Looking it up…'), findsOneWidget);
     expect(_canSave(t), isFalse);
     await _settle(t);
-    expect(_pinned(t).last, 'Name: ✓ Verified · ${accountHolder('2901229009999', 'Prime NOW')}');
+    expect(_pinned(t).last, 'Name: ✓ Verified · ${accountHolder('2901229009999', '${Brand.app}')}');
     expect(_canSave(t), isTrue);
     await t.tap(find.widgetWithText(PNButton, 'Save changes'));
     await _settle(t);
     expect(find.text('Saved'), findsOneWidget);
-    expect(_anyStarts('Prime NOW, 2901 2290 0999 9'), findsOneWidget);
+    expect(_anyStarts('${Brand.app}, 2901 2290 0999 9'), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
   });
 
@@ -427,7 +428,7 @@ void main() {
     expect(_canSave(t), isTrue);
     // An edit that makes it another of his accounts is refused.
     await _tap(t, _startsWith('Account number:'));
-    await _type(t, '2901229004219'); // his Prime NOW account
+    await _type(t, '2901229004219'); // his ${Brand.app} account
     await _continue(t);
     expect(find.text('Farhan already has this account saved.'), findsOneWidget);
     expect(_canSave(t), isFalse);
@@ -506,18 +507,18 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('You page: this account first, above the Prime Bank sections; it opens the account sheet', (t) async {
+  testWidgets('You page: this account first, above the ${Brand.bank} sections; it opens the account sheet', (t) async {
     await _pump(t);
     await _tap(t, _startsWith('Mariah Khatun, you'));
     expect(find.text('THIS ACCOUNT'), findsOneWidget);
-    expect(find.text('Prime NOW •• 9621'), findsOneWidget);
-    final top = t.getTopLeft(find.text('Prime NOW •• 9621')).dy;
-    expect(top, lessThan(t.getTopLeft(find.text('YOUR PRIME BANK ACCOUNTS')).dy));
+    expect(find.text('${Brand.app} •• 9621'), findsOneWidget);
+    final top = t.getTopLeft(find.text('${Brand.app} •• 9621')).dy;
+    expect(top, lessThan(t.getTopLeft(find.text('YOUR ${Brand.bank.toUpperCase()} ACCOUNTS')).dy));
     expect(t.getTopLeft(find.text('THIS ACCOUNT')).dy, lessThan(top));
     // No menu on a hold: it can't be removed.
-    expect(t.widget<PNPressable>(_startsWith('Prime NOW •• 9621')).onLongPress, isNull);
+    expect(t.widget<PNPressable>(_startsWith('${Brand.app} •• 9621')).onLongPress, isNull);
 
-    await _tap(t, _startsWith('Prime NOW •• 9621'));
+    await _tap(t, _startsWith('${Brand.app} •• 9621'));
     expect(find.text('Available balance'), findsOneWidget); // the account sheet
     expect(find.textContaining('Remove'), findsNothing);
     // From My Bennys it has no Add money section (Home's still does).
@@ -545,7 +546,7 @@ void main() {
     );
     await _settle(t);
     await _tap(t, _startsWith('Mariah Khatun, you'));
-    await _tap(t, _startsWith('Prime NOW •• 9621'));
+    await _tap(t, _startsWith('${Brand.app} •• 9621'));
     await t.tap(find.textContaining('Upgrade', findRichText: true).first);
     await _settle(t);
     expect(upgrades, 1);

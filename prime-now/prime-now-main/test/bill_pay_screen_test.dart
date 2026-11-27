@@ -9,6 +9,7 @@ import 'package:prime_now/features/bills/biller_picker.dart' show savedLine;
 import 'package:prime_now/features/bills/otp_sheet.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart' show PinnedCard;
 import 'package:prime_now/features/transfer/transfer_keypad.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 final _today = DateTime(2026, 10, 8);
 
@@ -684,7 +685,7 @@ void main() {
     expect(find.text('Payment successful'), findsOneWidget);
     expect(find.text('৳2,413'), findsOneWidget);
     expect(find.text('Reaches the card next working day · BEFTN'), findsOneWidget);
-    expect(find.text('Prime NOW Transaction Account'), findsOneWidget);
+    expect(find.text('${Brand.app} Transaction Account'), findsOneWidget);
     expect(find.text('Mastercard •• 3346'), findsOneWidget);
     expect(find.text('MARIAH KHATUN · City Bank credit card'), findsOneWidget);
     expect(find.text('Transaction ID'), findsOneWidget);

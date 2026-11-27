@@ -17,6 +17,7 @@ import 'family_new_task.dart';
 import 'family_settings.dart';
 import 'family_task_sheet.dart';
 import 'family_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// Family: the parent's side of Prime NOW Kids. No children yet: what it
 /// is. One child: straight on their profile. Several: their cards, then the
@@ -236,7 +237,7 @@ class _FamilyPageState extends State<FamilyPage> {
         const Center(child: KidsAppPeek()),
         const SizedBox(height: 8),
         Text(
-          'Prime NOW Kids',
+          '${Brand.app} Kids',
           textAlign: TextAlign.center,
           style: PNTypography.caption1Semi.copyWith(color: c.textSecondary),
         ),
@@ -254,7 +255,7 @@ class _FamilyPageState extends State<FamilyPage> {
         ),
         const SizedBox(height: 10),
         Text(
-          'Your children get Prime NOW Kids. You set tasks, help them save and decide what they can spend, all '
+          'Your children get ${Brand.app} Kids. You set tasks, help them save and decide what they can spend, all '
           'from here.',
           textAlign: TextAlign.center,
           style: PNTypography.body.copyWith(color: c.textSecondary, fontSize: 14.5),

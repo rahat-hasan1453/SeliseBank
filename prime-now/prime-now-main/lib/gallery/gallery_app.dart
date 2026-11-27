@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../design_system/design_system.dart';
+import '../brand/brand_config.dart';
 
 /// Living style guide for the Prime NOW design system.
 class GalleryApp extends StatefulWidget {
@@ -16,7 +17,7 @@ class _GalleryAppState extends State<GalleryApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Prime NOW · Design System',
+      title: '${Brand.app} · Design System',
       debugShowCheckedModeBanner: false,
       theme: PNTheme.light(),
       darkTheme: PNTheme.dark(),
@@ -168,7 +169,7 @@ class _ComponentsPage extends StatelessWidget {
                           Center(
                             child: PNDock(
                               onScan: () => showPNToast(context, 'Scan QR'),
-                              onAssistant: () => showPNToast(context, 'Prime NOW AI'),
+                              onAssistant: () => showPNToast(context, '${Brand.app} AI'),
                             ),
                           ),
                           _section(context, 'Buttons'),
@@ -283,7 +284,7 @@ class _ComponentsPage extends StatelessWidget {
                                 size: PNButtonSize.sm,
                                 onPressed: () => showPNAlert(
                                   context,
-                                  title: 'Log out of Prime NOW?',
+                                  title: 'Log out of ${Brand.app}?',
                                   message: "You'll need your PIN to sign back in.",
                                   confirmLabel: 'Log out',
                                   destructive: true,
@@ -540,7 +541,7 @@ class _FoundationsPage extends StatelessWidget {
       child: ListView(
         padding: EdgeInsets.fromLTRB(16, MediaQuery.paddingOf(context).top + 16, 16, 140),
         children: [
-          Text('Prime NOW', style: PNTypography.greeting.copyWith(color: c.textPrimary)),
+          Text('${Brand.app}', style: PNTypography.greeting.copyWith(color: c.textPrimary)),
           Text(
             'Design System · Liquid Glass 2 · ${c.isDark ? 'Dark' : 'Light'}',
             style: PNTypography.caption1.copyWith(color: c.textSecondary),

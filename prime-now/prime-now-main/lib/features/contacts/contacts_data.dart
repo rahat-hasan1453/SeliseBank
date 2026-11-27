@@ -1,19 +1,22 @@
 import 'package:flutter/painting.dart';
 
 import '../transfer/transfer_data.dart';
+import '../../brand/brand_config.dart';
 
 /// What a saved account is for. [group] heads its section on a contact's
 /// page; [tag] is the small chip on the contacts list.
 enum AccountKind {
-  prime('Prime Bank', 'Prime Bank'),
+  prime('{bank}', '{bank}'),
   bank('Other bank', 'Other bank'),
   wallet('Wallet', 'Wallet'),
   topup('Top up', 'Top up'),
   card('Credit card', 'Credit card');
 
-  const AccountKind(this.group, this.tag);
-  final String group;
-  final String tag;
+  const AccountKind(this._group, this._tag);
+  final String _group;
+  final String _tag;
+  String get group => Brand.fill(_group);
+  String get tag => Brand.fill(_tag);
 }
 
 /// One of a contact's saved accounts.

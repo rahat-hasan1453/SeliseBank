@@ -12,6 +12,7 @@ import 'certificate_flow.dart';
 import 'services_data.dart';
 import 'services_ui.dart';
 import 'tax_return_flow.dart';
+import '../../brand/brand_config.dart';
 
 /// "Account Services" (App Settings): monthly interest (off only), the four
 /// certificates and the tax return upload. Only once the account is open:
@@ -92,7 +93,7 @@ class _AccountServicesPageState extends State<AccountServicesPage> {
             ),
             const SizedBox(height: 16),
             InfoLines([
-              (PNGlyph.lock, 'You can’t turn it back on in the app. To restart it, visit a branch or call 16218.'),
+              (PNGlyph.lock, 'You can’t turn it back on in the app. To restart it, visit a branch or call ${Brand.hotline}.'),
               (PNGlyph.shield, 'We’ll send a code to ${_p.maskedPhone} to confirm it’s you.'),
             ]),
             const SizedBox(height: 10),
@@ -124,7 +125,7 @@ class _AccountServicesPageState extends State<AccountServicesPage> {
             style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13),
           ),
           const SizedBox(height: 16),
-          const InfoLines([(PNGlyph.bank, 'To turn it back on, visit any Prime Bank branch or call 16218.')]),
+          const InfoLines([(PNGlyph.bank, 'To turn it back on, visit any $kBrandBank branch or call $kBrandHotline.')]),
           const SizedBox(height: 10),
           PNButton.secondary(label: 'Got it', expand: true, onPressed: () => Navigator.of(ctx).pop()),
         ],

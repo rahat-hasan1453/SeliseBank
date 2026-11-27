@@ -19,6 +19,7 @@ import '../upcoming/when_rows.dart' show WhenDraft;
 import 'transfer_data.dart';
 import 'transfer_flow.dart';
 import '../business/business_mode.dart' show businessName, inBusiness;
+import '../../brand/brand_config.dart';
 
 /// One line of the details card. [copy] adds a copy glyph and copies [value]
 /// on tap; [accent] draws the value green (a prepaid token).
@@ -104,7 +105,7 @@ class SuccessPage extends StatefulWidget {
   static SuccessParty account({required String name, required String number}) => (
     // Your Prime NOW account: always the NOW mark (never Prime Bank's PBL plate).
     avatar: BankLogo(bank: bankNamed(primeNow)!, size: 40),
-    title: inBusiness ? 'Prime NOW Business Account' : 'Prime NOW Transaction Account',
+    title: inBusiness ? '${Brand.app} Business Account' : '${Brand.app} Transaction Account',
     detail: '${inBusiness ? businessName : name} · ${group4(number.replaceAll(' ', ''))}',
   );
 
@@ -565,8 +566,8 @@ class _DoneStepState extends State<DoneStep> {
       onSchedule: _schedule,
       scheduled: _scheduledId != null,
       onDone: widget.onDone,
-      shareName: 'Prime NOW transfer ${f.reference}',
-      shareText: 'Prime NOW transfer · Transaction ID ${f.reference}',
+      shareName: '${Brand.app} transfer ${f.reference}',
+      shareText: '${Brand.app} transfer · Transaction ID ${f.reference}',
     );
   }
 }
@@ -588,7 +589,7 @@ class ResultBrandRow extends StatelessWidget {
             children: [
               const PNLogoMark(width: 28),
               const SizedBox(width: 10),
-              Text('Prime NOW', style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
+              Text('${Brand.app}', style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
               const Spacer(),
               Text('Receipt', style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13)),
             ],

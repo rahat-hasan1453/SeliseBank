@@ -7,6 +7,7 @@ import '../../design_system/design_system.dart';
 import '../dashboard/overlays/widget_sheets.dart' show GlassCircleButton;
 import 'flow_ui.dart' show popIfCurrent;
 import 'transfer_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Full-screen QR scanner. Returns the payee from a Prime NOW receive QR or a
 /// Bangla QR, or null ("Enter manually" / close). Split NOW's Connect gives
@@ -76,8 +77,8 @@ class _ScannerState extends State<_Scanner> {
       }
       setState(
         () => _unknown = widget.primeNowOnly
-            ? 'This isn’t a Prime NOW QR code.'
-            : 'This QR isn’t a Prime NOW or Bangla QR payment code.',
+            ? 'This isn’t a ${Brand.app} QR code.'
+            : 'This QR isn’t a ${Brand.app} or Bangla QR payment code.',
       );
     }
   }
@@ -154,7 +155,7 @@ class _ScannerState extends State<_Scanner> {
                   children: [
                     if (!noCamera || _unknown != null)
                       Text(
-                        _unknown ?? widget.hint ?? 'Point at a Prime NOW or Bangla QR',
+                        _unknown ?? widget.hint ?? 'Point at a ${Brand.app} or Bangla QR',
                         textAlign: TextAlign.center,
                         style: PNTypography.bodySemi.copyWith(color: Colors.white),
                       ),
@@ -183,7 +184,7 @@ class _ScannerState extends State<_Scanner> {
                         onTap: () => _leave(parseQr(widget.sample)),
                         semanticLabel: 'Use a sample QR',
                         child: Text(
-                          'Debug: use a sample Prime NOW QR',
+                          'Debug: use a sample ${Brand.app} QR',
                           style: PNTypography.caption1.copyWith(color: Colors.white.withValues(alpha: .7)),
                         ),
                       ),

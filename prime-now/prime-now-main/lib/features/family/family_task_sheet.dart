@@ -15,6 +15,7 @@ import '../transfer/flow_ui.dart' show FlowWarning, flowAmber;
 import 'family_data.dart';
 import 'family_parts.dart' show EmptyCard;
 import 'family_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// A task's sheet: who's where, the week, the checklist and what can still
 /// change. Review and Ask to redo swap the content inside this same sheet;
@@ -156,8 +157,8 @@ class _TaskSheetState extends State<TaskSheet> {
             ],
             share: !t.starsOnly,
             onDone: () => Navigator.of(ctx).maybePop(),
-            shareName: 'Prime NOW reward $ref',
-            shareText: 'Prime NOW reward to ${k.name} · Transaction ID $ref',
+            shareName: '${Brand.app} reward $ref',
+            shareText: '${Brand.app} reward to ${k.name} · Transaction ID $ref',
           ),
         ),
       ),

@@ -5,6 +5,7 @@ import 'package:prime_now/features/savings/savings_open_screen.dart';
 import 'package:prime_now/features/savings/savings_products.dart';
 import 'package:prime_now/features/transfer/transfer_keypad.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart' show FlowPanel;
+import 'package:prime_now/brand/brand_config.dart';
 
 Future<void> _pump(
   WidgetTester t, {
@@ -206,7 +207,7 @@ void main() {
     await _pump(t);
     await _fdToReview(t);
     expect(find.text('Rahima Begum and 2 more'), findsOneWidget);
-    expect(find.text('From your Prime NOW account. Tap to change for this savings.'), findsOneWidget);
+    expect(find.text('From your ${Brand.app} account. Tap to change for this savings.'), findsOneWidget);
     expect(find.text('Choose · required'), findsNothing);
     expect(find.byType(SlideToSend), findsOneWidget);
     expect(find.ancestor(of: find.byType(SlideToSend), matching: find.byType(FlowPanel)), findsOneWidget);
@@ -295,7 +296,7 @@ void main() {
     await _continue(t);
 
     expect(find.text('Which day each month?'), findsOneWidget);
-    expect(find.text('We’ll take $taka from Prime NOW ••9621.'), findsOneWidget);
+    expect(find.text('We’ll take $taka from ${Brand.app} ••9621.'), findsOneWidget);
     await _tap(t, 'Other…');
     await _tap(t, 'Day 7');
     expect(find.text('Ready to open'), findsOneWidget);

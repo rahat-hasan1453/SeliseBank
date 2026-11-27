@@ -21,6 +21,7 @@ import 'package:prime_now/features/dashboard/widgets/home_dock.dart';
 import 'package:prime_now/features/dashboard/widgets/home_grid.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart' show ContactFilter;
 import 'package:prime_now/features/transfer/transfer_screen.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 void _phone(WidgetTester t) {
   t.view.physicalSize = const Size(390, 844);
@@ -73,7 +74,7 @@ Future<void> _reveal(WidgetTester t, Finder f) async {
 Future<void> _longPressEmptySpace(WidgetTester t) async {
   await t.drag(find.byType(SingleChildScrollView), const Offset(0, -3000));
   await _settle(t);
-  final last = t.getRect(find.ancestor(of: _app('App NOW'), matching: find.byType(HomeCell)));
+  final last = t.getRect(find.ancestor(of: _app('All Apps'), matching: find.byType(HomeCell)));
   await t.longPressAt(Offset(4, last.center.dy));
 }
 
@@ -253,7 +254,7 @@ void main() {
     );
     for (final v in [
       '290122309621',
-      'Prime Bank PLC',
+      '${Brand.legal}',
       'Head Office',
       'Dhaka South',
       '170272689',
@@ -852,12 +853,12 @@ void main() {
     expect(find.text('Add to Dock'), findsNothing);
   });
 
-  group('App NOW', () {
+  group('All Apps', () {
     Finder inPanel(Finder f) => find.descendant(of: find.byType(AppNowPanel), matching: f);
 
     Future<void> openAppNow(WidgetTester t) async {
-      await _reveal(t, _app('App NOW'));
-      await t.tap(_app('App NOW'));
+      await _reveal(t, _app('All Apps'));
+      await t.tap(_app('All Apps'));
       await _settle(t);
     }
 
@@ -865,7 +866,7 @@ void main() {
       PNApp? opened;
       await _pumpHome(t, onOpen: (a) => opened = a);
       await openAppNow(t);
-      expect(inPanel(find.text('Every Prime NOW app in one place')), findsOneWidget);
+      expect(inPanel(find.text('Every ${Brand.app} app in one place')), findsOneWidget);
       expect(inPanel(find.text('Long press an app to add it back to Home.')), findsOneWidget);
       expect(inPanel(_app('Family')), findsOneWidget);
       expect(inPanel(_app('Statement')), findsNothing);
@@ -881,7 +882,7 @@ void main() {
       await _settle(t);
       await t.tap(find.text('Remove').last);
       await t.pump(const Duration(milliseconds: 300));
-      expect(find.text('Removed: find it in App NOW'), findsOneWidget);
+      expect(find.text('Removed: find it in All Apps'), findsOneWidget);
       await _settle(t);
       await openAppNow(t);
       expect(inPanel(_app('Statement')), findsOneWidget);
@@ -907,7 +908,7 @@ void main() {
       expect(find.text('+ Add Widget'), findsOneWidget);
     });
 
-    testWidgets('every app on Home: App NOW says so', (t) async {
+    testWidgets('every app on Home: All Apps says so', (t) async {
       final h = HomeController();
       for (final a in h.offHome) {
         h.addToHome(a);

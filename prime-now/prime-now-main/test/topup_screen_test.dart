@@ -4,6 +4,7 @@ import 'package:prime_now/design_system/design_system.dart';
 import 'package:prime_now/features/topup/topup_data.dart';
 import 'package:prime_now/features/topup/topup_screen.dart';
 import 'package:prime_now/features/transfer/transfer_keypad.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 Future<void> _pump(WidgetTester t) async {
   t.view.physicalSize = const Size(390, 844);
@@ -160,7 +161,7 @@ void main() {
     expect(find.text('Top-up successful'), findsOneWidget);
     expect(find.text('৳50'), findsOneWidget);
     expect(find.text('Added just now'), findsOneWidget);
-    expect(find.text('Prime NOW Transaction Account'), findsOneWidget);
+    expect(find.text('${Brand.app} Transaction Account'), findsOneWidget);
     expect(find.text('01845 223190'), findsOneWidget); // no name: the number is the title
     expect(find.text('Robi · Prepaid · 01845 223190'), findsOneWidget);
     expect(find.text('Transaction ID'), findsOneWidget);

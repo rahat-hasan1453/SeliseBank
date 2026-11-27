@@ -16,6 +16,7 @@ import 'onboarding_ui.dart';
 import 'opening_screen.dart';
 import 'signup_screen.dart';
 import '../dashboard/data/latest_release.dart' show latestAccount;
+import '../../brand/brand_config.dart';
 
 /// Everything before Home. Behind "Get started": the login, Home at stage 0,
 /// opening the account, Home at stage 1, ordering the card, then the real
@@ -340,7 +341,7 @@ class _Welcome extends StatelessWidget {
     top: ObLogo(width: 96, onHold: onLogoHold),
     gap: 26,
     title: 'Welcome to',
-    accent: 'Prime NOW',
+    accent: '${Brand.app}',
     text: 'Banking that moves with you.',
     button: 'Get started',
     onButton: () {
@@ -363,7 +364,7 @@ class _Hello extends StatelessWidget {
     top: const ObCheck(),
     title: 'Hi ${flow.greetName}!',
     accent: 'You’re in.',
-    text: 'You’re a Prime NOW member. Look around, then open an account when you’re ready to send, pay or save.',
+    text: 'You’re a ${Brand.app} member. Look around, then open an account when you’re ready to send, pay or save.',
     button: 'Go to Home',
     onButton: () {
       flow.stage = HomeStage.zero;

@@ -13,6 +13,7 @@ import 'package:prime_now/features/transfer/qr_scanner.dart' show sampleQr;
 import 'package:prime_now/features/transfer/transfer_data.dart';
 import 'package:prime_now/features/transfer/transfer_screen.dart';
 import 'package:prime_now/features/upcoming/upcoming_data.dart' show PayKind, seedSchedules;
+import 'package:prime_now/brand/brand_config.dart';
 
 /// Connected dummy data: every account number belongs to one person across
 /// the app, the lookup answers with that person, and a Prime NOW / Prime
@@ -80,7 +81,7 @@ void main() {
       final a = accountHolder('01689998769', bkash);
       expect(a, isNotNull);
       expect(accountHolder('01689998769', bkash), a); // the same every time
-      expect(accountHolder('017119991110', bkash), isNotNull); // …1110 is only for Prime NOW / Prime Bank
+      expect(accountHolder('017119991110', bkash), isNotNull); // …1110 is only for ${Brand.app} / ${Brand.bank}
       final everyone = accountDirectory.values.map((h) => h.name).toSet();
       expect(everyone.contains(a), isFalse);
     });
@@ -92,7 +93,7 @@ void main() {
     });
   });
 
-  test('you are Mariah Khatun everywhere: no old names or second Prime NOW account in lib', () {
+  test('you are Mariah Khatun everywhere: no old names or second ${Brand.app} account in lib', () {
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
       final s = f.readAsStringSync();
@@ -146,7 +147,7 @@ void main() {
   });
 
   group('My Bennys', () {
-    testWidgets('Farhan’s own Prime NOW again: already saved under Farhan', (t) async {
+    testWidgets('Farhan’s own ${Brand.app} again: already saved under Farhan', (t) async {
       await _bennys(t);
       await t.tap(_startsWith('Farhan Kabir'));
       await _settle(t);
@@ -158,7 +159,7 @@ void main() {
       expect(find.text('This account is already saved under Farhan'), findsOneWidget);
     });
 
-    testWidgets('a number that isn’t anyone’s: No Prime NOW account found; Edit number keeps it', (t) async {
+    testWidgets('a number that isn’t anyone’s: No ${Brand.app} account found; Edit number keeps it', (t) async {
       await _bennys(t);
       await t.tap(_startsWith('Imran Talukdar'));
       await _settle(t);
@@ -166,11 +167,11 @@ void main() {
       await _settle(t);
       await _type(t, '2901229911110');
       await _continue(t);
-      await t.tap(_all('Prime NOW').first);
+      await t.tap(_all('${Brand.app}').first);
       await _settle(t);
       expect(find.text('Is this the right person?'), findsOneWidget);
-      expect(find.text('No Prime NOW account found'), findsOneWidget);
-      expect(find.text('2901 2299 1111 0 isn’t a Prime NOW account. Check the number with Imran.'), findsOneWidget);
+      expect(find.text('No ${Brand.app} account found'), findsOneWidget);
+      expect(find.text('2901 2299 1111 0 isn’t a ${Brand.app} account. Check the number with Imran.'), findsOneWidget);
       expect(find.text('Yes, save it'), findsNothing);
       await t.tap(find.widgetWithText(PNButton, 'Edit number'));
       await _settle(t);
@@ -183,7 +184,7 @@ void main() {
       await t.tap(_startsWith('Farhan Kabir'));
       await _settle(t);
       final row = find.byWidgetPredicate(
-        (w) => w is PNPressable && (w.semanticLabel ?? '').startsWith('Prime NOW, 2901'),
+        (w) => w is PNPressable && (w.semanticLabel ?? '').startsWith('${Brand.app}, 2901'),
       );
       await t.scrollUntilVisible(row, 120, scrollable: find.byType(Scrollable).first);
       await t.pump();
@@ -195,8 +196,8 @@ void main() {
       await _settle(t);
       await _type(t, '2901229911110');
       await _continue(t);
-      expect(find.text('No Prime NOW account found'), findsOneWidget);
-      expect(find.text('2901 2299 1111 0 isn’t a Prime NOW account. Check the number with Farhan.'), findsOneWidget);
+      expect(find.text('No ${Brand.app} account found'), findsOneWidget);
+      expect(find.text('2901 2299 1111 0 isn’t a ${Brand.app} account. Check the number with Farhan.'), findsOneWidget);
       expect(t.widget<PNButton>(find.widgetWithText(PNButton, 'Save changes')).onPressed, isNull);
       await t.tap(find.widgetWithText(PNButton, 'Edit number'));
       await _settle(t);
@@ -214,11 +215,11 @@ void main() {
     await t.tap(_startsWith('Send to 2901 2299 1111 0'));
     await _settle(t);
     // Prime NOW accounts are Prime Bank's: "Another bank" no longer lists it.
-    await t.tap(_startsWith('Prime Bank account'));
+    await t.tap(_startsWith('${Brand.bank} account'));
     await _settle(t);
     expect(find.text('Is this the right person?'), findsOneWidget);
-    expect(find.text('No Prime Bank account found'), findsOneWidget);
-    expect(find.text('2901 2299 1111 0 isn’t a Prime Bank account. Check the number and try again.'), findsOneWidget);
+    expect(find.text('No ${Brand.bank} account found'), findsOneWidget);
+    expect(find.text('2901 2299 1111 0 isn’t a ${Brand.bank} account. Check the number and try again.'), findsOneWidget);
     await t.tap(find.widgetWithText(PNButton, 'Edit number'));
     await _settle(t);
     // Back at "Who are you sending to?" with the number in the field (its card shows).

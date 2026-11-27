@@ -10,6 +10,7 @@ import '../transfer/bank_step.dart' show BankLogo;
 import '../transfer/transfer_data.dart' show group4, ownBank, primeNow;
 import '../transfer/who_step.dart' show TransferLabel;
 import '../business/business_mode.dart' show businessLast4, inBusiness;
+import '../../brand/brand_config.dart';
 
 /// The customer's own accounts and cards in My Bennys: the "You" card on the
 /// list, its page, and one account's details. The same saved list Add Money
@@ -95,7 +96,7 @@ class YouCard extends StatelessWidget {
     // Business: the business account is "you" here.
     final line = inBusiness
         ? 'Business account •• $businessLast4'
-        : 'Prime NOW •• 9621 · ${sourcesCount(book)}';
+        : '${Brand.app} •• 9621 · ${sourcesCount(book)}';
     return PNPressable(
       onTap: onTap,
       scale: .98,
@@ -238,13 +239,13 @@ class YourAccounts extends StatelessWidget {
         const SizedBox(height: 18),
         const TransferLabel('This account'),
         ThisAccount(name: name, onTap: onThisAccount),
-        if (accounts.isNotEmpty) group('Your Prime Bank accounts', accounts),
-        if (cards.isNotEmpty) group('Your Prime Bank cards', cards),
+        if (accounts.isNotEmpty) group('Your ${Brand.bank} accounts', accounts),
+        if (cards.isNotEmpty) group('Your ${Brand.bank} cards', cards),
         if (accounts.isEmpty && cards.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 30),
             child: Text(
-              'Add a Prime Bank account or card of yours to add money from it in a few taps.',
+              'Add a ${Brand.bank} account or card of yours to add money from it in a few taps.',
               textAlign: TextAlign.center,
               style: PNTypography.caption1.copyWith(color: c.textSecondary, height: 1.4),
             ),
@@ -270,7 +271,7 @@ class ThisAccount extends StatelessWidget {
       child: PNPressable(
         onTap: onTap,
         scale: .98,
-        semanticLabel: 'Prime NOW •• 9621, $sub',
+        semanticLabel: '${Brand.app} •• 9621, $sub',
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -293,7 +294,7 @@ class ThisAccount extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Prime NOW •• 9621', style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
+                    Text('${Brand.app} •• 9621', style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
                     Text(sub, style: PNTypography.caption2.copyWith(color: Colors.white.withValues(alpha: .8))),
                   ],
                 ),
@@ -353,7 +354,7 @@ class _YourSourceSheet extends StatelessWidget {
                 children: [
                   Text(s.shortLine, style: PNTypography.titleL.copyWith(color: c.textPrimary)),
                   Text(
-                    s.isCard ? 'Your Prime Bank ${s.brand ?? ''} $kind'.replaceAll('  ', ' ') : 'Your Prime Bank $kind',
+                    s.isCard ? 'Your ${Brand.bank} ${s.brand ?? ''} $kind'.replaceAll('  ', ' ') : 'Your ${Brand.bank} $kind',
                     style: PNTypography.caption1.copyWith(color: c.textSecondary),
                   ),
                 ],

@@ -6,6 +6,7 @@ import 'package:prime_now/features/transfer/account_directory.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart';
 import 'package:prime_now/features/transfer/transfer_flow.dart';
 import 'package:prime_now/features/transfer/transfer_screen.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 /// "Who are you sending to?" with a typed number: the Send to card (or the
 /// Benny who has it), then "Where should it go?".
@@ -71,10 +72,10 @@ void main() {
   testWidgets('an account number: Bank account first; the wallets dimmed, not a choice', (t) async {
     await _toChannels(t, '123456789012', '1234 5678 9012');
     expect(_top(t, find.text('BANK ACCOUNT')), lessThan(_top(t, find.text('MOBILE WALLET'))));
-    final prime = _control('Prime Bank account, Instant · free');
+    final prime = _control('${Brand.bank} account, Instant · free');
     final other = _control('Another bank, Instant or next working day');
     expect(_top(t, prime), lessThan(_top(t, other)));
-    expect(_control('Prime NOW account, Linked to this mobile · Instant · free'), findsNothing);
+    expect(_control('${Brand.app} account, Linked to this mobile · Instant · free'), findsNothing);
     for (final w in [bkash, nagad]) {
       final row = _control('$w, Needs an 11-digit mobile number');
       expect(row, findsOneWidget, reason: w);
@@ -87,9 +88,9 @@ void main() {
     expect(find.text('Where should it go?'), findsOneWidget);
   });
 
-  testWidgets('an account number: Prime Bank account asks Is this the right person?', (t) async {
+  testWidgets('an account number: ${Brand.bank} account asks Is this the right person?', (t) async {
     await _toChannels(t, '123456789012', '1234 5678 9012');
-    await t.tap(_control('Prime Bank account, Instant · free'));
+    await t.tap(_control('${Brand.bank} account, Instant · free'));
     await _settle(t);
     expect(find.text('Where should it go?'), findsNothing);
     expect(find.text('Which bank?'), findsNothing);
@@ -104,7 +105,7 @@ void main() {
     expect(find.text('Which bank?'), findsOneWidget);
   });
 
-  testWidgets('an unlinked mobile: Mobile wallet first, no Prime NOW row', (t) async {
+  testWidgets('an unlinked mobile: Mobile wallet first, no ${Brand.app} row', (t) async {
     expect(primeNowFor('01912345678'), isNull);
     await _toChannels(t, '01912345678', '01912 345678');
     expect(_top(t, find.text('MOBILE WALLET')), lessThan(_top(t, find.text('BANK ACCOUNT'))));
@@ -113,8 +114,8 @@ void main() {
     final other = _control('Another bank, Enter their account number');
     expect(_top(t, bk), lessThan(_top(t, ng)));
     expect(_top(t, ng), lessThan(_top(t, other)));
-    expect(_startsWith('Prime NOW account'), findsNothing);
-    expect(_startsWith('Prime Bank account'), findsNothing);
+    expect(_startsWith('${Brand.app} account'), findsNothing);
+    expect(_startsWith('${Brand.bank} account'), findsNothing);
     // A wallet commits: the name is found, then How much?
     await t.tap(ng);
     await _settle(t);
@@ -133,7 +134,7 @@ void main() {
     expect(_startsWith('Send to'), findsNothing);
   });
 
-  test('the flow: a typed mobile asks the channel; the linked Prime NOW takes its place', () {
+  test('the flow: a typed mobile asks the channel; the linked ${Brand.app} takes its place', () {
     expect(primeNowFor('01711223344'), '2901229004219');
     final f = TransferFlow();
     f.enterAccount('01711223344', source: ToSource.typed, wallet: true);
@@ -146,14 +147,14 @@ void main() {
     expect(f.payee!.source, ToSource.typed);
   });
 
-  testWidgets('a mobile linked to Prime NOW: the Prime NOW row, then Is this the right person?', (t) async {
+  testWidgets('a mobile linked to ${Brand.app}: the ${Brand.app} row, then Is this the right person?', (t) async {
     // 01711223344 is Farhan's bKash: out of the Bennys, it's a plain typed number.
     final farhan = bennyBook.contacts.firstWhere((c) => c.phone == '01711223344');
     final at = bennyBook.contacts.indexOf(farhan);
     bennyBook.contacts.remove(farhan);
     addTearDown(() => bennyBook.contacts.insert(at, farhan));
     await _toChannels(t, '01711223344', '01711 223344');
-    final linked = _control('Prime NOW account, Linked to this mobile · Instant · free');
+    final linked = _control('${Brand.app} account, Linked to this mobile · Instant · free');
     expect(linked, findsOneWidget);
     expect(_top(t, find.text('MOBILE WALLET')), lessThan(_top(t, find.text('BANK ACCOUNT'))));
     expect(_top(t, linked), lessThan(_top(t, _control('Another bank, Enter their account number'))));

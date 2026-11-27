@@ -1,4 +1,5 @@
 import 'transfer_data.dart' show ownBank, primeNow;
+import '../../brand/brand_config.dart';
 
 /// A bank on "Which bank?". [short] is the label under its logo and its
 /// monogram ("DBBL"); [aliases] are what people type for it ("dbbl").
@@ -68,8 +69,9 @@ const bankDirectory = [
   BankInfo('NRB Commercial Bank', aliases: ['nrbc']),
   BankInfo('One Bank', aliases: ['obl']),
   BankInfo('Padma Bank'),
-  BankInfo(ownBank, short: 'Prime Bank', aliases: ['prime', 'pbl']),
-  BankInfo(primeNow, short: 'Prime NOW', aliases: ['prime now', 'pnow', 'primenow']),
+  BankInfo(ownBank, short: kBrandBank),
+  // The app as a bank of its own, only when the brand gives it its own name.
+  if (primeNow != ownBank) BankInfo(primeNow, short: kBrandApp),
   BankInfo('Probashi Kallyan Bank', aliases: ['pkb']),
   BankInfo('Pubali Bank', aliases: ['pubali']),
   BankInfo('Rajshahi Krishi Unnayan Bank', aliases: ['rakub']),
@@ -90,11 +92,10 @@ const bankDirectory = [
   BankInfo('Woori Bank'),
 ];
 
-/// The Popular grid, in order: Prime Bank and Prime NOW first (own bank:
-/// instant, free).
+/// The Popular grid, in order: the own bank first (instant, free).
 const popularBanks = [
   ownBank,
-  primeNow,
+  if (primeNow != ownBank) primeNow,
   'Dutch-Bangla Bank',
   'BRAC Bank',
   'City Bank',

@@ -22,6 +22,7 @@ import 'transfer_keypad.dart';
 import 'who_step.dart';
 import '../dashboard/data/latest_release.dart' show inLatest, latestRecord;
 import '../transactions/data/transactions.dart' show TxnCategory;
+import '../../brand/brand_config.dart';
 
 /// Transfer Money, as a conversation: one question at a time in large type,
 /// each answer pinned above as a glass card (tap to change it), and the
@@ -943,14 +944,14 @@ class _ChannelList extends StatelessWidget {
       if (mobile && linked != null)
         _ChannelRow(
           leading: BankLogo(bank: bankNamed(primeNow)!, size: 34),
-          title: 'Prime NOW account',
+          title: '${Brand.app} account',
           subtitle: 'Linked to this mobile · Instant · free',
           onTap: () => onPick(TransferChannel(linked: linked)),
         ),
       if (!mobile)
         _ChannelRow(
           leading: BankLogo(bank: bankNamed(ownBank)!, size: 34),
-          title: 'Prime Bank account',
+          title: '${Brand.bank} account',
           subtitle: 'Instant · free',
           onTap: () => onPick(const TransferChannel(own: true)),
         ),

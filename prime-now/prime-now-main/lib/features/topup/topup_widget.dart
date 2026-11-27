@@ -6,6 +6,7 @@ import '../transfer/flow_ui.dart' show flowAmber;
 import 'topup_data.dart';
 import 'topup_history.dart';
 import 'topup_who.dart' show OperatorLogo, PersonAvatar;
+import '../../brand/brand_config.dart';
 
 /// What the Top Up widget asks Home to open. Every way in that names a
 /// person and an amount or pack lands on the review; the PIN still follows.
@@ -435,7 +436,7 @@ class _TopUpWidgetState extends State<TopUpWidget> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Bought ${pack.at.day} ${_months[pack.at.month - 1]} in PrimeNOW', style: muted),
+                        child: Text('Bought ${pack.at.day} ${_months[pack.at.month - 1]} in ${Brand.app}', style: muted),
                       ),
                       _SmallPill(
                         label: 'Renew ${_taka(pack.price)}',

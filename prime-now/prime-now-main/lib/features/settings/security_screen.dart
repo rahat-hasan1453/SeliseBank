@@ -13,6 +13,7 @@ import '../onboarding/onboarding_ui.dart';
 import '../transfer/flow_ui.dart';
 import 'settings_data.dart';
 import 'settings_screen.dart' show SettingsGroup, SettingsInnerPage, SettingsRow;
+import '../../brand/brand_config.dart';
 
 /// Settings → Login and Security: Change mPIN and Reset username (each one
 /// stacking conversation: who you are, the new credential, a code), and Face
@@ -183,15 +184,15 @@ Future<bool> _toggle(BuildContext context, SettingsState settings, Biometric b, 
         context,
         icon: PNGlyph.alertCircle,
         iconColor: flowAmber,
-        title: enrol ? 'Set up ${b.label} on your phone first' : 'Allow Prime NOW to use ${b.label}',
+        title: enrol ? 'Set up ${b.label} on your phone first' : 'Allow ${Brand.app} to use ${b.label}',
         message: enrol
             ? 'Then come back and turn it on here.'
-            : 'It’s turned off for Prime NOW in your phone’s Settings.',
+            : 'It’s turned off for ${Brand.app} in your phone’s Settings.',
         confirmLabel: 'Open phone Settings',
         cancelLabel: 'Not now',
         stacked: true,
       );
-      if (open == true && context.mounted) showPNToast(context, 'Opens Prime NOW in the phone’s Settings');
+      if (open == true && context.mounted) showPNToast(context, 'Opens ${Brand.app} in the phone’s Settings');
   }
   return false;
 }
@@ -681,7 +682,7 @@ class _CredentialFlowState extends State<CredentialFlow> {
   (String, String?) get _question => switch (_step) {
     _Step.nominee => ('What’s your nominee’s full name?', 'As written on their NID.'),
     _Step.dob => ('Your date of birth?', 'As on your NID.'),
-    _Step.account => ('Your account number?', 'Your 13-digit Prime Bank account number.'),
+    _Step.account => ('Your account number?', 'Your 13-digit ${Brand.bank} account number.'),
     _Step.card when _card == CardQuestion.pin => (
       'Your debit card’s PIN?',
       'The 4 digits you use at ATMs and shops.',
@@ -730,7 +731,7 @@ class _CredentialFlowState extends State<CredentialFlow> {
             glyph: PNGlyph.shield,
             color: const Color(0xFF9ED8FF),
             title: 'Answer $n questions',
-            line: 'About you and your account, from your Prime Bank record',
+            line: 'About you and your account, from your ${Brand.bank} record',
           ),
           _mpin
               ? (
@@ -1006,7 +1007,7 @@ Future<void> showSecurityDemo(BuildContext context, SettingsState s) => showGlas
                 (v) => s.setDemo(enrolled: v),
               ),
               toggle(
-                'Turned off for Prime NOW in phone Settings',
+                'Turned off for ${Brand.app} in phone Settings',
                 'Next time you turn on Face ID or Touch ID',
                 s.permissionOff,
                 (v) => s.setDemo(permission: v),

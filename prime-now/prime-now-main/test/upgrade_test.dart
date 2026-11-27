@@ -8,6 +8,7 @@ import 'package:prime_now/features/onboarding/onboarding_flow.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart';
 import 'package:prime_now/features/upgrade/upgrade_data.dart';
 import 'package:prime_now/features/upgrade/upgrade_screen.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 Future<void> _pump(WidgetTester t, Widget home) async {
   t.view.physicalSize = const Size(390, 844);
@@ -144,7 +145,7 @@ void main() {
     expect(find.text('Step 1 of 2 · Your income'), findsOneWidget);
     expect(_all('Back'), findsNothing);
     expect(find.text('Confirm your income'), findsOneWidget);
-    expect(find.text('ON FILE AT PRIME BANK'), findsOneWidget);
+    expect(find.text('ON FILE AT ${Brand.bank.toUpperCase()}'), findsOneWidget);
     expect(find.text('Service holder · Officer / Executive'), findsOneWidget);
     expect(find.text('৳1,20,000'), findsOneWidget);
     expect(find.text('Something changed? Visit a branch to update it first.'), findsOneWidget);
@@ -190,7 +191,7 @@ void main() {
     expect(_all('Close'), findsOneWidget);
     expect(find.text('Confirm your address'), findsOneWidget);
     expect(find.text('House 20/3, Road 03, Block E, Dhanmondi, Dhaka 1209'), findsOneWidget);
-    expect(find.text('From your Prime Bank account · tap to change'), findsOneWidget);
+    expect(find.text('From your ${Brand.bank} account · tap to change'), findsOneWidget);
     expect(t.widget<PinnedCard>(find.byType(PinnedCard)).wrap, isTrue);
     expect(_enabled(t, 'Apply for the upgrade'), isFalse);
 
@@ -261,7 +262,7 @@ void main() {
     expect(find.text('Where does it come from?'), findsOneWidget);
     await _tap(t, _startsWith('Salary'));
     expect(find.text('Confirm your income'), findsOneWidget);
-    expect(find.text('ON FILE AT PRIME BANK'), findsNothing);
+    expect(find.text('ON FILE AT ${Brand.bank.toUpperCase()}'), findsNothing);
     expect(find.text('৳85,000'), findsOneWidget);
     expect(find.text('Manager'), findsOneWidget);
 

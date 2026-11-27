@@ -13,6 +13,7 @@ import '../transfer/transfer_keypad.dart' show SlideToSend;
 import 'loan_data.dart';
 import 'loan_detail_screen.dart';
 import 'loan_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// Opens Add Money with [amount] filled in.
 typedef AddMoneyFor = void Function(int amount);
@@ -164,7 +165,7 @@ class _LoanScreenState extends State<LoanScreen> {
           const SizedBox(height: 12),
           Text(
             'The bank pays your supplier the invoice amount. You repay the amount and the lending cost on the '
-            'repayment date, automatically from your Prime NOW account. If there isn’t enough in the account, '
+            'repayment date, automatically from your ${Brand.app} account. If there isn’t enough in the account, '
             'the loan is overdue and a late fee may apply.',
             style: PNTypography.body.copyWith(color: c.textPrimary, height: 1.4),
           ),
@@ -402,7 +403,7 @@ class _LoanScreenState extends State<LoanScreen> {
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           child: Column(
             children: [
-              const LoanKv('Auto-repaid from', 'Prime NOW $repayAccount'),
+              const LoanKv('Auto-repaid from', '$kBrandApp $repayAccount'),
               LoanKv('${p.name} limit after', taka(_book.available(p) - i.amount)),
             ],
           ),

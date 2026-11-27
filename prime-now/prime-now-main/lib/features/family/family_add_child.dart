@@ -16,6 +16,7 @@ import 'family_data.dart';
 import 'family_doc_camera.dart';
 import 'family_parts.dart' show confirmMpin;
 import 'family_ui.dart' show FamilyHost, showFamSheet;
+import '../../brand/brand_config.dart';
 
 /// Adding a child: the parent's side of Prime NOW Kids onboarding.
 /// Their document first (a birth certificate, or their NID if they have one),
@@ -182,7 +183,7 @@ class _AddChildState extends State<_AddChild> {
     if (_f.createFails) {
       _f.createFails = false;
       setState(() {
-        _error = 'This $_docName already has a Prime NOW Kids account. Check it’s the right one.';
+        _error = 'This $_docName already has a ${Brand.app} Kids account. Check it’s the right one.';
         _step = _Step.review;
       });
       return;
@@ -397,7 +398,7 @@ class _AddChildState extends State<_AddChild> {
           ('Name', _parentName),
           ('NID', '•••• •••• 7731'),
           ('Mobile', '01795 942968'),
-          ('Account', 'Prime NOW •• 9621'),
+          ('Account', '$kBrandApp •• 9621'),
         ]),
         const SizedBox(height: 10),
         const InfoLines([(PNGlyph.shield, 'From your verified account, so there’s nothing to fill in.')]),
@@ -430,9 +431,9 @@ class _AddChildState extends State<_AddChild> {
         'Its number and date of birth aren’t in the government’s birth register. Check it’s the latest certificate and scan it again.',
       ),
       _Problem.tooOld => (
-        'Prime NOW Kids is ',
+        '${Brand.app} Kids is ',
         'for under-18s',
-        '$_first is $_age. At 18 they can open their own Prime NOW account.',
+        '$_first is $_age. At 18 they can open their own ${Brand.app} account.',
       ),
       _Problem.alreadyAdded => (
         '$_first is already ',
@@ -541,7 +542,7 @@ class _AddChildState extends State<_AddChild> {
             top: const ObCheck(),
             title: '${k.possessive} account is ',
             accent: 'ready',
-            text: 'Now give ${k.name} their sign-in. Prime NOW Kids opens only through this link or QR. '
+            text: 'Now give ${k.name} their sign-in. ${Brand.app} Kids opens only through this link or QR. '
                 'It stays on ${k.possessive} card in Family until they sign in.',
             extra: SignInCard(kid: k, invite: inv),
             button: 'Done',
@@ -780,7 +781,7 @@ class _SignInCardState extends State<SignInCard> {
             onPressed: () => SharePlus.instance.share(
               ShareParams(
                 text:
-                    'Hi ${widget.kid.name}! Sign in to Prime NOW Kids with this link (it only opens in the app):\n'
+                    'Hi ${widget.kid.name}! Sign in to ${Brand.app} Kids with this link (it only opens in the app):\n'
                     'https://primenow.app/kids/sign-in/${inv.username}\nYour username: ${inv.username}',
               ),
             ),

@@ -15,6 +15,7 @@ import '../transfer/transfer_keypad.dart';
 import 'savings_data.dart';
 import 'savings_flow.dart';
 import 'savings_products.dart';
+import '../../brand/brand_config.dart';
 
 /// Open a savings plan (FD, Fixed DPS, Flexi DPS), in Transfer's
 /// conversational style. The first screen asks what the customer wants to do
@@ -270,7 +271,7 @@ class _SavingsOpenScreenState extends State<SavingsOpenScreen> {
             : ('For how long?', 'The rate depends on how long.'),
       SavingsSteps.autoDebit => (
         'Turn on auto debit?',
-        'We can take it from Prime NOW ••$_last4 on a day you pick each month.',
+        'We can take it from ${Brand.app} ••$_last4 on a day you pick each month.',
       ),
       SavingsSteps.monthly =>
         f.isFlexi && f.autoDebit != true
@@ -284,7 +285,7 @@ class _SavingsOpenScreenState extends State<SavingsOpenScreen> {
                 'To reach ${_taka(f.amount!)} by ${shortDate(maturityFor(f.today, f.days!))} '
                     'at ${_rate(f.draftPlan.rate)} a year.',
               ),
-      SavingsSteps.day => ('Which day each month?', 'We’ll take ${_taka(f.monthly!)} from Prime NOW ••$_last4.'),
+      SavingsSteps.day => ('Which day each month?', 'We’ll take ${_taka(f.monthly!)} from ${Brand.app} ••$_last4.'),
       _ => ('Ready to open', 'Tap any card or row to change it.'),
     };
     final cards = _cards();
@@ -721,11 +722,11 @@ class _SavingsOpenScreenState extends State<SavingsOpenScreen> {
           'What happens at maturity?',
           switch (f.renewal) {
             Renewal.none =>
-              '${_taka(pr.beforeTax)}, before tax on interest, goes to your Prime NOW account on '
+              '${_taka(pr.beforeTax)}, before tax on interest, goes to your ${Brand.app} account on '
                   '${shortDate(pr.maturity)}. We remind you 7 days before.',
             Renewal.principal =>
               'Your ${_taka(f.amount!)} renews for another ${termLabel(pr.days)} at the rate on that day; '
-                  'the interest goes to your Prime NOW account.',
+                  'the interest goes to your ${Brand.app} account.',
             Renewal.withInterest =>
               'Principal and interest renew together for another ${termLabel(pr.days)} at the rate on that day.',
           },
@@ -739,7 +740,7 @@ class _SavingsOpenScreenState extends State<SavingsOpenScreen> {
         ('Need the money early?', 'You can close it early. Interest is then paid at the bank’s early-closure rate.'),
         (
           'What happens at maturity?',
-          '${_taka(pr.beforeTax)}, before tax on interest, goes to your Prime NOW account on ${shortDate(pr.maturity)}.',
+          '${_taka(pr.beforeTax)}, before tax on interest, goes to your ${Brand.app} account on ${shortDate(pr.maturity)}.',
         ),
       ],
       SavingsProduct.flexi => [
@@ -753,7 +754,7 @@ class _SavingsOpenScreenState extends State<SavingsOpenScreen> {
           ('When do I deposit?', 'Any amount, any time, until ${shortDate(pr.maturity)}.'),
         (
           'What happens at maturity?',
-          '${_taka(pr.beforeTax)}, before tax on interest, goes to your Prime NOW account on ${shortDate(pr.maturity)}.',
+          '${_taka(pr.beforeTax)}, before tax on interest, goes to your ${Brand.app} account on ${shortDate(pr.maturity)}.',
         ),
       ],
     };
@@ -848,7 +849,7 @@ class _SavingsOpenScreenState extends State<SavingsOpenScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('From Prime NOW ••$_last4', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
+                child: Text('From ${Brand.app} ••$_last4', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
               ),
               Text('Available ${_taka(f.balance)}', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
             ],
@@ -925,8 +926,8 @@ class _SavingsOpenScreenState extends State<SavingsOpenScreen> {
         ),
       ],
       onDone: () => Navigator.of(context).maybePop(),
-      shareName: 'Prime NOW ${p.name} $account',
-      shareText: 'Prime NOW ${p.name} opened · ••${account.substring(account.length - 4)}',
+      shareName: '${Brand.app} ${p.name} $account',
+      shareText: '${Brand.app} ${p.name} opened · ••${account.substring(account.length - 4)}',
     );
   }
 }
@@ -1258,7 +1259,7 @@ class _NomineeRow extends StatelessWidget {
         ? 'Tap to add one for this savings.'
         : own
         ? 'For this savings only. Tap to change.'
-        : 'From your Prime NOW account. Tap to change for this savings.';
+        : 'From your ${Brand.app} account. Tap to change for this savings.';
     return PNPressable(
       onTap: onTap,
       scale: .98,

@@ -50,7 +50,7 @@ void main() {
     expect((r(year.inflow), r(year.outflow)), ('101902339.06', '2219062.43'));
   });
 
-  test('the Home layout is the release’s; App NOW holds only release apps', () {
+  test('the Home layout is the release’s; All Apps holds only release apps', () {
     final h = HomeController(latest: true);
     expect(h.layout.map((i) => (i.id, i.size)), [
       ('transfer', TileSize.m),
@@ -69,7 +69,7 @@ void main() {
       ('settings', TileSize.icon),
       ('support', TileSize.m),
     ]);
-    expect(h.offHome, [PNApp.upcoming]); // as in the release's App NOW
+    expect(h.offHome, [PNApp.upcoming]); // as in the release's All Apps
   });
 
   test('the modules read the release data while it shows, and theirs again after', () {

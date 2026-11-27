@@ -7,6 +7,7 @@ import 'package:prime_now/design_system/design_system.dart';
 import 'package:prime_now/features/transfer/done_step.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart';
 import 'package:prime_now/features/transfer/transfer_flow.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 /// A sent transfer to a new BRAC Bank account (other bank).
 TransferFlow _newAccount({TransferSpeed? speed}) {
@@ -78,10 +79,10 @@ void main() {
     expect(find.text('Transfer successful'), findsOneWidget);
     expect(find.text('৳500'), findsOneWidget);
     expect(find.text('Arrived just now'), findsOneWidget);
-    expect(find.text('Prime NOW Transaction Account'), findsOneWidget);
+    expect(find.text('${Brand.app} Transaction Account'), findsOneWidget);
     expect(find.text('Mariah Khatun · 2901 2230 9621'), findsOneWidget);
     expect(find.text('Rafi Hasan'), findsOneWidget);
-    expect(find.text('Prime Bank · 2901 2230 0044 10'), findsOneWidget);
+    expect(find.text('${Brand.bank} · 2901 2230 0044 10'), findsOneWidget);
     expect(find.text('Fee'), findsNothing);
     expect(find.text('Notes'), findsNothing); // no note
     expect(find.text('11 Oct 2026, 6:48 PM'), findsOneWidget);

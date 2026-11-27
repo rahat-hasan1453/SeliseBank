@@ -11,6 +11,7 @@ import 'package:prime_now/features/login/login_screens.dart' show LoginGreeting;
 import 'package:prime_now/features/onboarding/onboarding_flow.dart';
 import 'package:prime_now/features/settings/profile_screen.dart' show ProfilePhoto;
 import 'package:prime_now/features/transfer/flow_ui.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 // 3:15 in the afternoon.
 final _now = DateTime(2026, 10, 15, 15, 15);
@@ -68,7 +69,7 @@ Future<void> _code(WidgetTester t) async {
 }
 
 Future<void> _holdLogo(WidgetTester t) async {
-  final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Prime NOW').first));
+  final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('${Brand.app}').first));
   await t.pump(const Duration(milliseconds: 800));
   await g.up();
   await _settle(t);
@@ -86,7 +87,7 @@ void main() {
     await _pump(t, f);
     await _tap(t, _control('I already have an account'));
     expect(find.text('What’s your username?'), findsOneWidget);
-    expect(find.text('The one you created when you joined Prime NOW.'), findsOneWidget);
+    expect(find.text('The one you created when you joined ${Brand.app}.'), findsOneWidget);
     expect(_glass('Close'), findsOneWidget);
     expect(_glass('Back'), findsNothing);
     await _tap(t, _control('Having trouble?'));
@@ -301,7 +302,7 @@ void main() {
     expect(find.text('Mariah Khatun'), findsWidgets);
     await _tap(t, _control('Log out'));
     // Confirmed first, in an action sheet.
-    expect(find.text('Log out of Prime NOW? You’ll need your mPIN or Face ID to come back.'), findsOneWidget);
+    expect(find.text('Log out of ${Brand.app}? You’ll need your mPIN or Face ID to come back.'), findsOneWidget);
     await _tap(t, find.text('Log out').last);
     expect(_all('Log in with mPIN'), findsOneWidget);
     expect(find.text('Logged out. This phone remembers Mariah.'), findsOneWidget);
@@ -325,7 +326,7 @@ void main() {
 
     // From the greeting too.
     await _holdLogo(t);
-    await _tap(t, _startsWith('A Prime NOW customer, new to this phone'));
+    await _tap(t, _startsWith('A ${Brand.app} customer, new to this phone'));
     expect(find.text('Banking that moves with you.'), findsOneWidget);
     expect(f.owner, PhoneOwner.fresh);
     await _settle(t, 30);

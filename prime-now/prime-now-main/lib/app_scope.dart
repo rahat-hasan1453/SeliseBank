@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'brand/brand_config.dart';
 import 'design_system/theme/pn_skins.dart';
 import 'design_system/tokens/pn_tokens.dart';
 
@@ -24,6 +25,7 @@ class AppSettings extends ChangeNotifier {
   static const _skinKey = 'skin';
   static const _glassKey = 'glass';
   static const _motionKey = 'motion';
+  static const _brandKey = 'brand';
 
   /// Glass style, as released: Tinted. Every theme draws its glass in it.
   GlassLook _glass = GlassLook.tinted;
@@ -53,8 +55,20 @@ class AppSettings extends ChangeNotifier {
     PNMotion.level = _motion;
   }
 
-  /// The background colour family, separate from the theme. Purple first.
-  PNSkin _skin = PNSkin.purple;
+  /// The bank this app is dressed as. Picking one also switches to its
+  /// colour family.
+  BrandConfig get brand => Brand.current;
+
+  set brand(BrandConfig b) {
+    if (b == Brand.current) return;
+    Brand.current = b;
+    skin = b.skin;
+    notifyListeners();
+    SharedPreferences.getInstance().then((p) => p.setString(_brandKey, b.id));
+  }
+
+  /// The background colour family, separate from the theme. The brand's first.
+  PNSkin _skin = Brand.current.skin;
   PNSkin get skin => _skin;
 
   set skin(PNSkin s) {
@@ -84,6 +98,11 @@ class AppSettings extends ChangeNotifier {
   /// Restores the saved theme and skin (Transparent, Purple when none).
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
+    final b = prefs.getString(_brandKey);
+    if (b != null && b != Brand.current.id) {
+      Brand.current = BrandConfig.byId(b);
+      notifyListeners();
+    }
     final t = AppTheme.values.asNameMap()[prefs.getString(_key)];
     if (t != null) themeMode = t.mode;
     final g = GlassLook.values.asNameMap()[prefs.getString(_glassKey)];

@@ -12,6 +12,7 @@ import 'package:prime_now/features/onboarding/onboarding_flow.dart';
 import 'package:prime_now/features/transfer/done_step.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart';
 import 'package:prime_now/features/transfer/transfer_keypad.dart' show SlideToSend;
+import 'package:prime_now/brand/brand_config.dart';
 
 /// Scan & pay from the remembered-phone greeting: the check, the scanner,
 /// paying the shop, and Home logged in.
@@ -122,7 +123,7 @@ void main() {
     expect(find.text('How much?'), findsOneWidget);
     expect(find.text('Thai Emerald'), findsOneWidget);
     expect(find.text('Merchant · 1023 9000 0909 0230'), findsOneWidget);
-    expect(find.text('Prime NOW Transaction Account ••9621'), findsOneWidget);
+    expect(find.text('${Brand.app} Transaction Account ••9621'), findsOneWidget);
     // To and From can't change here: not buttons.
     expect(find.byWidgetPredicate((w) => w is PNPressable && (w.semanticLabel ?? '').startsWith('To:')), findsNothing);
     expect(

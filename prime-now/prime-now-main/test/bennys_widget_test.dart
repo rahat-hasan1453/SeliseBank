@@ -7,6 +7,7 @@ import 'package:prime_now/features/contacts/contacts_data.dart' show mockContact
 import 'package:prime_now/features/contacts/contacts_screen.dart';
 import 'package:prime_now/features/dashboard/data/home_controller.dart';
 import 'package:prime_now/features/dashboard/widgets/home_tiles.dart' show HomeGrid;
+import 'package:prime_now/brand/brand_config.dart';
 
 final _now = DateTime(2026, 10, 20, 10);
 BennyBook _book() => BennyBook(contacts: mockContacts(), clock: () => _now);
@@ -99,7 +100,7 @@ void main() {
     await t.tap(_pressable('Show amounts'));
     await t.pump();
     expect(find.text('Sent ৳8,000 · Received ৳0'), findsOneWidget);
-    expect(find.text('Prime NOW'), findsOneWidget);
+    expect(find.text('${Brand.app}'), findsOneWidget);
     expect(find.text('+2'), findsOneWidget);
     await t.tap(_pressable('bKash'));
     expect(opened.last, BennyAction.pay(1, 2));

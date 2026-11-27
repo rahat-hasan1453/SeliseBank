@@ -12,6 +12,7 @@ import '../transactions/transactions_sheet.dart' show showTransactionsSheet;
 import '../transfer/flow_ui.dart' show FlowHeader;
 import '../upcoming/upcoming_screen.dart' show OpenDetails, UpcomingIntent;
 import 'wealth_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Opens an app (Home's own way in), with an optional action.
 typedef WealthOpen = void Function(PNApp app, [String? action]);
@@ -1503,7 +1504,7 @@ class _BuddyBar extends StatelessWidget {
     final c = context.pn.colors;
     return PNPressable(
       onTap: onTap,
-      semanticLabel: 'Ask NOW Buddy about $month',
+      semanticLabel: 'Ask Assistant about $month',
       child: PNNativeGlass(
         radius: 28,
         interactive: true,
@@ -1515,7 +1516,7 @@ class _BuddyBar extends StatelessWidget {
               PNIcon(PNGlyph.sparkles, size: 20, color: c.accentWord),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('Ask NOW Buddy about $month', style: _st(PNTypography.body, c.textSecondary)),
+                child: Text('Ask Assistant about $month', style: _st(PNTypography.body, c.textSecondary)),
               ),
               PNIcon(PNGlyph.arrowUp, size: 18, color: c.textSecondary),
               const SizedBox(width: 18),
@@ -2299,7 +2300,7 @@ Future<void> showHealthSheet(BuildContext context, int score) => showGlassSheet<
               const SizedBox(height: 6),
               Text(
                 'A number from 1 to 10 for how your money is doing. '
-                'Prime Bank works it out from how you use Prime NOW.',
+                '${Brand.bank} works it out from how you use ${Brand.app}.',
                 textAlign: TextAlign.center,
                 style: _st(PNTypography.body, c.textSecondary),
               ),

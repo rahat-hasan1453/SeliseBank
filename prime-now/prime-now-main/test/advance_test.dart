@@ -8,6 +8,7 @@ import 'package:prime_now/features/bills/otp_sheet.dart';
 import 'package:prime_now/features/dashboard/dashboard_screen.dart';
 import 'package:prime_now/features/transfer/done_step.dart';
 import 'package:prime_now/features/transfer/transfer_keypad.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 final _today = DateTime(2026, 10, 13);
 final _far = DateTime(2029, 1, 15);
@@ -455,7 +456,7 @@ void main() {
     expect(find.text('In your account now'), findsOneWidget);
     expect(find.text('NOW Advance · ৳10,000'), findsOneWidget);
     expect(find.text('Backed by FD ••0644'), findsOneWidget);
-    expect(find.text('Prime NOW Transaction Account'), findsOneWidget);
+    expect(find.text('${Brand.app} Transaction Account'), findsOneWidget);
     expect(find.text('৳5,075 × 2 months'), findsOneWidget);
     expect(find.text('First auto-debit'), findsOneWidget);
     expect(find.text('Total to repay'), findsOneWidget);
@@ -466,7 +467,7 @@ void main() {
     expect(find.textContaining('favorites'), findsNothing);
     // From the advance to the account.
     final page = t.widget<SuccessPage>(find.byType(SuccessPage));
-    expect((page.from!.title, page.toTitle), ('NOW Advance · ৳10,000', 'Prime NOW Transaction Account'));
+    expect((page.from!.title, page.toTitle), ('NOW Advance · ৳10,000', '${Brand.app} Transaction Account'));
 
     await _tap(t, _control('Done'));
     expect(find.text('Available to borrow'), findsOneWidget);
@@ -566,7 +567,7 @@ void main() {
     expect(find.text('Left to repay'), findsOneWidget);
     expect(find.text('৳6,090'), findsOneWidget);
     final page = t.widget<SuccessPage>(find.byType(SuccessPage));
-    expect(page.from!.title, 'Prime NOW Transaction Account');
+    expect(page.from!.title, '${Brand.app} Transaction Account');
     expect((page.toTitle, page.toDetail), ('NOW Advance · ৳18,000', 'Backed by FD ••0528'));
     expect(find.text('Schedule'), findsNothing);
 
@@ -653,7 +654,7 @@ void main() {
     }
   });
 
-  testWidgets('NOW Advance (in App NOW, as released) opens the module', (t) async {
+  testWidgets('NOW Advance (in All Apps, as released) opens the module', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);

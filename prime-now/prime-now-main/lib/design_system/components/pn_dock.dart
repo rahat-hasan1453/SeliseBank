@@ -5,9 +5,11 @@ import 'package:flutter/material.dart';
 import '../theme/pn_theme.dart';
 import '../tokens/pn_palette.dart';
 import '../tokens/pn_tokens.dart';
+import 'pn_background.dart';
 import 'pn_glass.dart';
 import 'pn_icons.dart';
 import 'pn_pressable.dart';
+import '../../brand/brand_config.dart';
 
 /// Floating dock: Scan QR · separator · Prime NOW AI (logo + sparkle),
 /// plus up to two pinned [extra] apps. Light = violet CTA gradient; dark = glass.
@@ -57,16 +59,13 @@ class PNDock extends StatelessWidget {
           Container(width: 1, height: 23, color: c.dockSeparator),
           slot(
             onTap: onAssistant,
-            label: 'Prime NOW assistant',
+            label: '${Brand.app} assistant',
             child:
                 assistantIcon ??
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    ColorFiltered(
-                      colorFilter: ColorFilter.mode(c.dockFg, BlendMode.srcIn),
-                      child: Image.asset(pn.logo, width: 32, height: 20),
-                    ),
+                    PNLogoMark(width: 32, color: c.dockFg),
                     Positioned(right: -7, top: -6, child: _Sparkle(color: c.dockFg)),
                   ],
                 ),

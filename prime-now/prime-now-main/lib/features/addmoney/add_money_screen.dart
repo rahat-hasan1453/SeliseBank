@@ -18,6 +18,7 @@ import '../transfer/transfer_keypad.dart';
 import '../transfer/who_step.dart' show TransferLabel;
 import 'add_money_data.dart';
 import '../business/business_mode.dart' show inBusiness;
+import '../../brand/brand_config.dart';
 
 /// The sample customer's saved sources and history, kept for the session.
 final personalAddMoneyBook = AddMoneyBook.sample();
@@ -296,7 +297,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     final found = await _bank.lookup(digits, _kind!);
     if (!mounted) return;
     if (found == null) {
-      setState(() => _notFound = 'No Prime Bank ${_kind!.noun} has this number. Check it and try again.');
+      setState(() => _notFound = 'No ${Brand.bank} ${_kind!.noun} has this number. Check it and try again.');
       return;
     }
     _notFound = null;
@@ -588,8 +589,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
               children: [
                 const SizedBox(height: 14),
                 _firstQuestion(),
-                if (accounts.isNotEmpty) group('Your Prime Bank accounts', accounts),
-                if (cards.isNotEmpty) group('Your Prime Bank cards', cards),
+                if (accounts.isNotEmpty) group('Your ${Brand.bank} accounts', accounts),
+                if (cards.isNotEmpty) group('Your ${Brand.bank} cards', cards),
               ],
             ),
           ),
@@ -608,7 +609,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     title: 'Where’s it coming from?',
     subtitle: inBusiness
         ? 'It goes into your business account •• $_toLast4.'
-        : 'It goes into your Prime NOW account •• $_toLast4.',
+        : 'It goes into your ${Brand.app} account •• $_toLast4.',
   );
 
   /// Lit while it is the tapped answer, faded while another is.
@@ -631,7 +632,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
       ),
     _Pill(
       leading: BankLogo(bank: bankNamed(ownBank)!, size: 34),
-      title: 'Prime Bank',
+      title: '${Brand.bank}',
       line: 'An account or a card',
       state: _tapState('where:prime'),
       onTap: () => _settle('where:prime', () => _pickWhere(_Where.prime)),
@@ -671,7 +672,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
           leading: where == _Where.prime
               ? BankLogo(bank: bankNamed(ownBank)!, size: 38)
               : const SourceAvatar(MoneySource.other(), size: 38),
-          value: where == _Where.prime ? 'Prime Bank' : 'Another bank, card or wallet',
+          value: where == _Where.prime ? '${Brand.bank}' : 'Another bank, card or wallet',
           detail: where == _Where.other ? 'You’ll choose on the secure payment page' : null,
           // With nothing saved, "Where's it coming from?" is the question that asks it.
           // Saving one of your own: it's Prime Bank, nothing to change.
@@ -754,7 +755,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         'Expiry and CVV?',
         'Both are on the card. Save the card afterwards and you won’t be asked again.',
       ),
-      _Step.amount => ('How much?', widget.from != null ? 'Into your Prime NOW account •• $_toLast4.' : null),
+      _Step.amount => ('How much?', widget.from != null ? 'Into your ${Brand.app} account •• $_toLast4.' : null),
       _Step.review => ('Ready to add', 'Check everything above. Tap any card to change it.'),
       // The note question sits at the bottom with its options (NoteStep).
       _Step.note => null,
@@ -771,14 +772,14 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
         _Pill(
           leading: const GlyphAvatar(PNGlyph.bank),
           title: 'Account',
-          line: 'A Prime Bank account number',
+          line: 'A ${Brand.bank} account number',
           state: _tapState('kind:account'),
           onTap: () => _settle('kind:account', () => _pickKind(SourceKind.account)),
         ),
         _Pill(
           leading: const GlyphAvatar(PNGlyph.card),
           title: 'Card',
-          line: 'A Prime Bank debit or credit card',
+          line: 'A ${Brand.bank} debit or credit card',
           state: _tapState('kind:card'),
           onTap: () => _settle('kind:card', () => _pickKind(SourceKind.card)),
         ),
@@ -862,7 +863,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
               children: [
                 Expanded(child: Text('To', style: muted)),
                 Text(
-                  'Prime NOW account •• $_toLast4',
+                  '${Brand.app} account •• $_toLast4',
                   style: PNTypography.caption1Semi.copyWith(color: c.textPrimary, letterSpacing: 0),
                 ),
               ],
@@ -927,8 +928,8 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
               ),
           ],
           onDone: _fromHistory ? null : close,
-          shareName: 'Prime NOW add money ${r.reference}',
-          shareText: 'Prime NOW · Money added · Transaction ID ${r.reference}',
+          shareName: '${Brand.app} add money ${r.reference}',
+          shareText: '${Brand.app} · Money added · Transaction ID ${r.reference}',
         );
       case AddOutcome.failed:
         return SuccessPage(
@@ -1639,7 +1640,7 @@ class _PaymentPage extends StatelessWidget {
         ),
         const SizedBox(height: 28),
         Text(
-          'Paying Prime Bank PLC',
+          'Paying ${Brand.legal}',
           textAlign: TextAlign.center,
           style: PNTypography.caption1.copyWith(color: c.textSecondary),
         ),

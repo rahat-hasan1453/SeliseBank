@@ -8,6 +8,7 @@ import 'package:prime_now/features/contacts/contacts_screen.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart' show wallets;
 import 'package:prime_now/features/transfer/account_directory.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 Future<void> _pump(WidgetTester t) async {
   t.view.physicalSize = const Size(390, 844);
@@ -88,9 +89,9 @@ void main() {
     expect(titled.initials, 'FK');
     // The sample people, and none of the earlier names.
     expect(mockContacts().map((x) => x.name), ['Farhan Kabir', 'Sumaiya Rahman', 'Imran Talukdar', 'Pritom Saha']);
-    expect(c.tags, ['Prime Bank', 'Other bank', 'Wallet', 'Top up', 'Credit card']);
+    expect(c.tags, ['${Brand.bank}', 'Other bank', 'Wallet', 'Top up', 'Credit card']);
     // Nothing of Add Money lives in My Contacts.
-    expect(AccountKind.values.map((k) => k.group), ['Prime Bank', 'Other bank', 'Wallet', 'Top up', 'Credit card']);
+    expect(AccountKind.values.map((k) => k.group), ['${Brand.bank}', 'Other bank', 'Wallet', 'Top up', 'Credit card']);
     expect(contactMobile('+880 1711-223344'), '01711223344');
     expect(contactMobile('0171122334'), isNull);
     expect(matchContacts(mockContacts(), '0165').single.name, 'Imran Talukdar');
@@ -174,13 +175,13 @@ void main() {
     expect(find.text('Who are you sending to?'), findsNothing);
   });
 
-  testWidgets('a Prime Bank account opens Transfer at How much?', (t) async {
+  testWidgets('a ${Brand.bank} account opens Transfer at How much?', (t) async {
     await _pump(t);
     await _open(t, 'Farhan Kabir');
-    await t.tap(_startsWith('Prime NOW, 2901'));
+    await t.tap(_startsWith('${Brand.app}, 2901'));
     await _settle(t);
     expect(find.text('How much?'), findsOneWidget);
-    expect(find.text('Prime NOW •• 4219'), findsOneWidget);
+    expect(find.text('${Brand.app} •• 4219'), findsOneWidget);
   });
 
   testWidgets('a wallet opens Transfer with the To card and the Wallet transfer card', (t) async {
@@ -275,7 +276,7 @@ void main() {
     expect(find.text('Banglalink · Postpaid'), findsOneWidget); // its type, in Pick how
   });
 
-  testWidgets('add a Prime Bank account: the name is looked up; Yes saves it, No edits the number', (t) async {
+  testWidgets('add a ${Brand.bank} account: the name is looked up; Yes saves it, No edits the number', (t) async {
     await _pump(t);
     await _open(t, 'Imran Talukdar');
     await t.tap(_control('Bank account'));
@@ -286,13 +287,13 @@ void main() {
     await _type(t, '2103441796214455');
     await _continue(t);
     expect(find.text('Which bank?'), findsOneWidget);
-    await t.tap(_all('Prime Bank').first);
+    await t.tap(_all('${Brand.bank}').first);
     await _settle(t);
     expect(find.text('Is this the right person?'), findsOneWidget);
-    expect(find.text(accountHolder('2103441796214455', 'Prime Bank')!), findsOneWidget);
-    expect(find.text('Prime Bank •• 4455'), findsOneWidget);
+    expect(find.text(accountHolder('2103441796214455', '${Brand.bank}')!), findsOneWidget);
+    expect(find.text('${Brand.bank} •• 4455'), findsOneWidget);
     expect(_startsWith('Account number: 2103 4417 9621 4455'), findsOneWidget);
-    expect(_startsWith('Bank: Prime Bank'), findsOneWidget);
+    expect(_startsWith('Bank: ${Brand.bank}'), findsOneWidget);
     // No: back to the number, still in the field; the bank stays answered.
     await t.tap(_control('No, edit number'));
     await _settle(t);
@@ -303,7 +304,7 @@ void main() {
     await t.tap(_control('Yes, save it'));
     await _settle(t);
     expect(find.text('BANK ACCOUNTS'), findsOneWidget);
-    expect(_all('Prime Bank, 2103 4417 9621 4455'), findsOneWidget);
+    expect(_all('${Brand.bank}, 2103 4417 9621 4455'), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
   });
 
@@ -483,8 +484,8 @@ void main() {
     expect(find.text('Who are you sending to?'), findsNothing);
     // Only what Transfer can pay: Prime NOW, other bank and wallet accounts.
     expect(_all('BRAC Bank, 1501 1037 3410 5001 · Gulshan branch, selected'), findsOneWidget);
-    expect(_all('Prime Bank, 2118'), findsNothing); // Farhan has no Prime Bank account
-    for (final a in ['Prime NOW, 2901', 'bKash, 01711', 'Nagad, 01711']) {
+    expect(_all('${Brand.bank}, 2118'), findsNothing); // Farhan has no ${Brand.bank} account
+    for (final a in ['${Brand.app}, 2901', 'bKash, 01711', 'Nagad, 01711']) {
       expect(_startsWith(a), findsOneWidget, reason: a);
     }
     expect(find.textContaining('Grameenphone'), findsNothing);
@@ -710,7 +711,7 @@ void main() {
     await _type(t, '1501103734105001'); // his BRAC account
     expect(find.text('This account is already saved under Farhan'), findsOneWidget);
     expect(t.widget<PNButton>(go).onPressed, isNull);
-    await _type(t, '2901229004219'); // his Prime NOW account
+    await _type(t, '2901229004219'); // his ${Brand.app} account
     expect(find.text('This account is already saved under Farhan'), findsOneWidget);
     await _type(t, '1501009988223');
     expect(find.textContaining('already saved'), findsNothing);
@@ -797,7 +798,7 @@ void main() {
     await t.tap(find.text('Remove'));
     await _settle(t);
     expect(_anyStarts('BRAC Bank, 1501'), findsNothing);
-    expect(_startsWith('Prime NOW, 2901'), findsOneWidget);
+    expect(_startsWith('${Brand.app}, 2901'), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
   });
 

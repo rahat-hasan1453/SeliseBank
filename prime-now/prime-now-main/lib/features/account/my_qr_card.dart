@@ -3,6 +3,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../design_system/design_system.dart';
 import '../addmoney/add_money_data.dart' show titleCase;
+import '../../brand/brand_config.dart';
 
 /// The receive QR card (white, never glass, so it always scans): the NOW
 /// mark and the Bangla QR logo on top, the code, then whose it is. My QR,
@@ -51,13 +52,13 @@ class MyQrCard extends StatelessWidget {
             backgroundColor: Colors.white,
             eyeStyle: const QrEyeStyle(eyeShape: QrEyeShape.square, color: _ink),
             dataModuleStyle: const QrDataModuleStyle(dataModuleShape: QrDataModuleShape.square, color: _ink),
-            semanticsLabel: 'Your Prime NOW QR code',
+            semanticsLabel: 'Your ${Brand.app} QR code',
           ),
           // Whose it is, under the code: it balances the logos above.
           const SizedBox(height: 18),
           Text(who, textAlign: TextAlign.center, style: PNTypography.title.copyWith(color: _ink)),
           const SizedBox(height: 1),
-          Text('Prime NOW •• $last4', style: PNTypography.caption1.copyWith(color: _grey)),
+          Text('${Brand.app} •• $last4', style: PNTypography.caption1.copyWith(color: _grey)),
         ],
       ),
     );

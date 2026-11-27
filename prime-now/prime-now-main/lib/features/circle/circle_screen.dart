@@ -12,6 +12,7 @@ import 'circle_data.dart';
 import 'circle_sheets.dart';
 import 'circle_ui.dart';
 import 'new_request.dart';
+import '../../brand/brand_config.dart';
 
 /// What the Home widget asks Split NOW to open on top of its landing page.
 abstract final class CircleAction {
@@ -143,7 +144,7 @@ class _MyCirclePageState extends State<MyCirclePage> {
                   ])
                     _WelcomeRow(glyph: k.glyph, title: t, line: d),
                   const SizedBox(height: 4),
-                  const ServiceInfo('You both see the same requests. Everyone you connect with banks with Prime NOW.'),
+                  const ServiceInfo('You both see the same requests. Everyone you connect with banks with $kBrandApp.'),
                   const Spacer(),
                 ],
               ),
@@ -939,7 +940,7 @@ class _EveryoneRow extends StatelessWidget {
                 children: [
                   Text(person.name, style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
                   Text(
-                    'Prime NOW •• ${person.last4}',
+                    '${Brand.app} •• ${person.last4}',
                     style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11.5),
                   ),
                 ],
@@ -1060,7 +1061,7 @@ class ProfilePage extends StatelessWidget {
                           const PnMark(size: 14),
                           const SizedBox(width: 4),
                           Text(
-                            'Prime NOW •• ${p.last4}',
+                            '${Brand.app} •• ${p.last4}',
                             style: PNTypography.caption1.copyWith(color: c.textSecondary),
                           ),
                         ],

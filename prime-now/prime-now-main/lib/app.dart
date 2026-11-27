@@ -6,6 +6,7 @@ import 'features/dashboard/dashboard_screen.dart';
 import 'features/onboarding/onboarding_flow.dart';
 import 'gallery/gallery_app.dart';
 import 'gallery/widget_lab.dart';
+import 'brand/brand_config.dart';
 
 class PrimeNowApp extends StatefulWidget {
   /// Dark is the default Prime NOW theme.
@@ -39,7 +40,7 @@ class _PrimeNowAppState extends State<PrimeNowApp> {
       child: ListenableBuilder(
         listenable: _settings,
         builder: (context, _) => MaterialApp(
-          title: 'Prime NOW',
+          title: Brand.app,
           // Animations: below Full the decorative loops stand still (they
           // follow disableAnimations); Off also zeroes every PNMotion time.
           builder: (context, child) => MediaQuery(

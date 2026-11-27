@@ -18,6 +18,7 @@ import 'package:prime_now/features/settings/settings_data.dart' show AppRelease;
 import 'package:prime_now/features/topup/topup_history.dart';
 import 'package:prime_now/features/topup/topup_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 /// The audit of the Demo sheet's Examples: every switch that used to be in
 /// Profile is here with every one of its choices, and every choice really
@@ -167,7 +168,7 @@ void main() {
     // Test build: Released takes the Feedback widget off the default Home.
     topics['Test build']!.pick(1);
     await _settle(t, 8);
-    expect(find.text('Your feedback shapes PrimeNOW.'), findsNothing);
+    expect(find.text('Your feedback shapes ${Brand.app}.'), findsNothing);
     expect(find.textContaining('alpha'), findsNothing);
     topics['Test build']!.pick(0);
     await _settle(t, 8);
@@ -223,7 +224,7 @@ void main() {
   ) async {
     await _home(t);
     Future<void> hold() async {
-      final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Prime NOW').first));
+      final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('${Brand.app}').first));
       await t.pump(const Duration(milliseconds: 800));
       await g.up();
       await _settle(t);

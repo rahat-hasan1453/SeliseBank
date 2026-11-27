@@ -17,6 +17,7 @@ import 'savings_close_screen.dart';
 import 'savings_data.dart';
 import 'savings_open_screen.dart' show SavingsCalcCard, pickFdPayout, pickFdRenewal;
 import 'savings_products.dart';
+import '../../brand/brand_config.dart';
 
 /// One savings: what's in and its rate, progress and what it'll be at the
 /// end; close today vs maturity; the next debit (DPS) or the interest (FD);
@@ -343,7 +344,7 @@ class _SavingsDetailScreenState extends State<SavingsDetailScreen> {
         children: [
           Row(
             children: [
-              Expanded(child: Text('From Prime NOW ••$last4', style: muted)),
+              Expanded(child: Text('From ${Brand.app} ••$last4', style: muted)),
               Text('Available ${savingsTaka(widget.from.balance)}', style: muted),
             ],
           ),
@@ -437,7 +438,7 @@ class _SavingsDetailScreenState extends State<SavingsDetailScreen> {
         successDetail('Date & time', receiptDateTime(_doneAt ?? DateTime.now())),
       ],
       onDone: () => setState(() => _done = null),
-      shareName: 'Prime NOW ${h.product.name} $last4',
+      shareName: '${Brand.app} ${h.product.name} $last4',
       shareText: 'Paid ${savingsTaka(_doneAmount)} to ${h.title}',
     );
   }

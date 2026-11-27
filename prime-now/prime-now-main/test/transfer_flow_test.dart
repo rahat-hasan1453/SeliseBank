@@ -2,13 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prime_now/features/transfer/bank_data.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart';
 import 'package:prime_now/features/transfer/transfer_flow.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 void main() {
   group('flow order', () {
-    test('favourite: straight to amount, no speed for Prime Bank (same bank), then note and review', () {
+    test('favourite: straight to amount, no speed for ${Brand.bank} (same bank), then note and review', () {
       final f = TransferFlow();
       expect(f.step, TransferStep.who);
-      f.pickFavorite(mockFavorites.first); // Rafi, Prime Bank
+      f.pickFavorite(mockFavorites.first); // Rafi, ${Brand.bank}
       expect(f.step, TransferStep.amount);
       f.setAmount(500);
       expect(f.step, TransferStep.note);
@@ -24,7 +25,7 @@ void main() {
       f.pickBank('BRAC Bank');
       expect(f.step, TransferStep.name);
       await f.lookup();
-      expect(f.candidateName, isNull); // names are only looked up inside Prime Bank
+      expect(f.candidateName, isNull); // names are only looked up inside ${Brand.bank}
       f.setName('Rafiqul Hasan');
       expect(f.payee!.name, 'RAFIQUL HASAN');
       expect(f.payee!.verified, isFalse);
@@ -38,7 +39,7 @@ void main() {
       expect(f.step, TransferStep.review);
     });
 
-    test('same bank from a routing number: Prime Bank keeps the branch and skips speed', () async {
+    test('same bank from a routing number: ${Brand.bank} keeps the branch and skips speed', () async {
       final f = TransferFlow()..enterAccount('1501009988223', source: ToSource.typed);
       final br = const StubRoutingDirectory().lookup('170272689')!;
       f.pickBank(br.bank, branch: br.branch);
@@ -55,7 +56,7 @@ void main() {
       expect(f.step, TransferStep.note);
     });
 
-    test('Prime NOW picked on "Which bank?": looked up like Prime Bank, no speed, no fee', () async {
+    test('${Brand.app} picked on "Which bank?": looked up like ${Brand.bank}, no speed, no fee', () async {
       final f = TransferFlow()..enterAccount('290122304455', source: ToSource.typed);
       f.pickBank(primeNow);
       expect(f.payee!.bank, primeNow);
@@ -99,12 +100,12 @@ void main() {
       expect(accountDisplay('290122309621', ownBank), '2901 2230 9621');
     });
 
-    test('pasted Prime NOW details fill the bank and skip the bank question', () {
+    test('pasted ${Brand.app} details fill the bank and skip the bank question', () {
       final f = TransferFlow()..enterAccount('290122309621', source: ToSource.paste, bank: ownBank);
       expect(f.step, TransferStep.verify);
     });
 
-    test('a Prime NOW QR pins a verified recipient and its amount', () {
+    test('a ${Brand.app} QR pins a verified recipient and its amount', () {
       final q = parseQr('primenow://pay?ac=290122309621&name=Mariah&bank=Prime%20NOW&amt=750')!;
       final f = TransferFlow()..scanned(q);
       expect(f.payee!.verified, isTrue);
@@ -178,7 +179,7 @@ void main() {
     f.setSpeed(TransferSpeed.nextDay);
     expect(f.step, TransferStep.review);
     expect(f.fee, 0);
-    expect(TransferFlow(to: mockFavorites.first).speed, isNull); // Prime Bank: no speed
+    expect(TransferFlow(to: mockFavorites.first).speed, isNull); // ${Brand.bank}: no speed
     expect(TransferFlow(to: mockFavorites.firstWhere((f) => f.bank == bkash)).speed, isNull); // wallet: no speed
   });
 
@@ -237,9 +238,9 @@ void main() {
   });
 
   group('parsing', () {
-    test('Prime NOW shared details', () {
+    test('${Brand.app} shared details', () {
       const shared =
-          'Account name: Mariah\nAccount number: 2901 2230 9621\nBank & branch: Prime NOW · Gulshan\nRouting number: 170 261 724';
+          'Account name: Mariah\nAccount number: 2901 2230 9621\nBank & branch: $kBrandApp · Gulshan\nRouting number: 170 261 724';
       expect(parseSharedDetails(shared), (account: '290122309621', bank: ownBank));
       expect(parseSharedDetails('2901-2230-9621'), isNull);
     });

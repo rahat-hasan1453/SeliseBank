@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../design_system/design_system.dart';
+import '../../brand/brand_config.dart';
 
 /// NOW Buddy (the Dock's assistant): a chat that answers simple questions and
 /// sends you to the right place in the app. Mock: scripted replies and a
@@ -411,11 +412,11 @@ class BuddyController extends ChangeNotifier {
     });
     _later(const Duration(milliseconds: 2400), () {
       chat.items.removeWhere((x) => x is BuddyWaiting);
-      chat.items.add(BuddyEvent('$agentName from Prime Bank joined the chat'));
+      chat.items.add(BuddyEvent('$agentName from ${Brand.bank} joined the chat'));
       chat.agent = AgentState.live;
       chat.updated = now;
       _later(const Duration(milliseconds: 900), () {
-        _agentSays(chat, 'Hi $firstName, I’m $agentName. I can see your chat with NOW Buddy. How can I help?');
+        _agentSays(chat, 'Hi $firstName, I’m $agentName. I can see your chat with Assistant. How can I help?');
       });
     });
   }
@@ -543,7 +544,7 @@ class BuddyController extends ChangeNotifier {
           items: [
             const BuddyMine('I was charged twice for a transfer'),
             const BuddyBot('Sorry about that. I can open a complaint, or connect you to our team.'),
-            BuddyEvent('$agentName from Prime Bank joined the chat'),
+            BuddyEvent('$agentName from ${Brand.bank} joined the chat'),
             BuddyAgent(
               'Hi $firstName, I can see the two charges. I’ve started the refund; it should reach you today. Anything else?',
             ),

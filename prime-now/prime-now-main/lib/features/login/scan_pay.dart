@@ -15,6 +15,7 @@ import '../transfer/transfer_data.dart';
 import '../transfer/transfer_flow.dart' show receiptDateTime, transactionId;
 import '../transfer/transfer_keypad.dart' show SlideToSend;
 import 'login_screens.dart' show showBiometricCheck;
+import '../../brand/brand_config.dart';
 
 /// Scan & pay from the remembered-phone greeting: the check first (Face ID,
 /// Touch ID, or the mPIN sheet on an mPIN-only phone), then the scanner, then
@@ -219,7 +220,7 @@ class _ScanPayViewState extends State<ScanPayView> {
         key: const ValueKey('from'),
         label: 'From',
         leading: const GlyphAvatar(PNGlyph.bank),
-        value: 'Prime NOW Transaction Account ••${widget.account.last4}',
+        value: '${Brand.app} Transaction Account ••${widget.account.last4}',
         onEdit: null,
         locked: true,
       ),
@@ -325,8 +326,8 @@ class _ScanPayViewState extends State<ScanPayView> {
         when,
       ],
       share: !failed,
-      shareName: 'Prime NOW payment $_reference',
-      shareText: 'Prime NOW · Paid ${_taka(_amount!)} to $_shop · Transaction ID $_reference',
+      shareName: '${Brand.app} payment $_reference',
+      shareText: '${Brand.app} · Paid ${_taka(_amount!)} to $_shop · Transaction ID $_reference',
       doneLabel: failed ? 'Try again' : 'Go to Home',
       secondary: failed ? (label: 'Close', onTap: () => popIfCurrent<bool>(context)) : null,
       onDone: failed ? _again : () => popIfCurrent(context, true),

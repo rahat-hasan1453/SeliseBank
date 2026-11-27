@@ -87,6 +87,7 @@ import 'widgets/home_grid.dart';
 import 'widgets/home_tiles.dart';
 import 'widgets/onboarding_header.dart';
 import 'demo_examples.dart';
+import '../../brand/brand_config.dart';
 
 /// Prime NOW Dashboard — Figma "PrimeNOW-UX-Central-File" › dark (3555:53170).
 ///
@@ -254,7 +255,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     receiveDetails: [
       (label: 'Account No', value: businessAccountNo.replaceAll(' ', '')),
       (label: 'Account Name', value: businessName.toUpperCase()),
-      (label: 'Bank Name', value: 'Prime Bank PLC'),
+      (label: 'Bank Name', value: '${Brand.legal}'),
       (label: 'Branch Name', value: 'Moulvibazar'),
       (label: 'District Name', value: 'Dhaka South'),
       (label: 'Routing Number', value: '170272689'),
@@ -1181,7 +1182,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
           ? 'Removing this widget won’t delete any of your data.'
           : item is FolderItem
           ? 'Its apps go back on Home.'
-          : 'It stays in App NOW, so you can add it back any time.',
+          : 'It stays in All Apps, so you can add it back any time.',
       confirmLabel: 'Remove',
       destructive: true,
     );
@@ -1353,7 +1354,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const PNSheetHeader(title: 'Instant loans'),
-          line('Use Prime NOW for $loanUnlockMonths months: add money, pay and send.'),
+          line('Use ${Brand.app} for $loanUnlockMonths months: add money, pay and send.'),
           line('NOW Advance and WeGrow unlock on Home, with your limit.'),
           line('Borrow in minutes; repay from your account.'),
           const SizedBox(height: PNSpace.x3),
@@ -1850,7 +1851,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
       builder: (ctx) => CupertinoTheme(
         data: const CupertinoThemeData(primaryColor: CupertinoColors.systemBlue),
         child: CupertinoActionSheet(
-          message: const Text('Log out of Prime NOW? You’ll need your mPIN or Face ID to come back.'),
+          message: const Text('Log out of $kBrandApp? You’ll need your mPIN or Face ID to come back.'),
           actions: [
             CupertinoActionSheetAction(
               isDestructiveAction: true,
@@ -1972,7 +1973,7 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                     Navigator.of(ctx).pop();
                     final ok = await showPNAlert(
                       context,
-                      title: 'Log out of Prime NOW?',
+                      title: 'Log out of ${Brand.app}?',
                       message: 'You’ll need your mPIN to log back in.',
                       confirmLabel: 'Log out',
                       destructive: true,

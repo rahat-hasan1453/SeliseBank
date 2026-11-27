@@ -5,6 +5,7 @@ import '../dashboard/data/home_controller.dart' show TileSize;
 import '../settings/settings_data.dart' show AppRelease;
 import 'feedback_data.dart';
 import 'feedback_screen.dart' show StatusPill;
+import '../../brand/brand_config.dart';
 
 /// What the Feedback widget asks Home to open. Null: the hub.
 abstract final class FeedbackAction {
@@ -205,7 +206,7 @@ class FeedbackWidget extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             AppRelease.isAlpha
-                ? 'PrimeNOW is in alpha. Tell us what to fix or improve.'
+                ? '${Brand.app} is in alpha. Tell us what to fix or improve.'
                 : 'Tell us what to fix or improve.',
             style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 12),
           ),
@@ -230,7 +231,7 @@ class FeedbackWidget extends StatelessWidget {
           const _Header(),
           const SizedBox(height: 4),
           Text(
-            AppRelease.isAlpha ? 'PrimeNOW is in alpha. Your feedback shapes it.' : 'Your feedback shapes PrimeNOW.',
+            AppRelease.isAlpha ? '${Brand.app} is in alpha. Your feedback shapes it.' : 'Your feedback shapes ${Brand.app}.',
             style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 12),

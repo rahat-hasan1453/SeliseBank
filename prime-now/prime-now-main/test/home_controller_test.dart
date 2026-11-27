@@ -22,7 +22,7 @@ void main() {
   setUp(() => h = HomeController());
 
   test('remove sends app to hidden, add brings it back at the end', () {
-    expect(h.remove('statement'), 'Removed: find it in App NOW');
+    expect(h.remove('statement'), 'Removed: find it in All Apps');
     expect(h.find('statement'), isNull);
     expect(h.hidden, [PNApp.statement]);
     h.addFromHidden(PNApp.statement);
@@ -31,7 +31,7 @@ void main() {
   });
 
   test('removing a widget says so; Quick actions can be added back', () {
-    expect(h.remove('transactions'), 'Removed: find it in App NOW');
+    expect(h.remove('transactions'), 'Removed: find it in All Apps');
     expect(h.hasWidget('shortcuts'), isFalse); // not on Home by default
     h.addWidget('shortcuts', TileSize.s);
     expect(h.remove('shortcuts'), 'Widget removed — add it again from Add Widget');
@@ -40,7 +40,7 @@ void main() {
     expect(h.layout.first, isA<ShortcutsItem>().having((x) => x.size, 'size', TileSize.m));
   });
 
-  test('App NOW cannot be removed', () {
+  test('All Apps cannot be removed', () {
     h.remove('appnow');
     expect(h.find('appnow'), isNotNull);
   });
@@ -52,7 +52,7 @@ void main() {
     expect(h.hasWidget('savings'), isTrue);
   });
 
-  test('App NOW lists the apps not on Home; Add to Home puts one back; widgets count as on Home', () {
+  test('All Apps lists the apps not on Home; Add to Home puts one back; widgets count as on Home', () {
     // As released, NOW Advance and Family wait in App NOW.
     expect(h.offHome, containsAll([PNApp.nowadvance, PNApp.family]));
     expect(h.offHome, isNot(contains(PNApp.appnow)));
@@ -100,7 +100,7 @@ void main() {
     for (var k = 1; k < sizes.length; k++) {
       expect(sizes[k] == TileSize.m && sizes[k - 1] == TileSize.m, isFalse);
     }
-    expect(h.dock, isEmpty); // the Dock is Bangla QR and NOW Buddy
+    expect(h.dock, isEmpty); // the Dock is Bangla QR and Assistant
   });
 
   test('not alpha: no Feedback widget; leaving alpha takes it off only where the default put it', () {

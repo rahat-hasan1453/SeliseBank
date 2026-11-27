@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prime_now/design_system/design_system.dart';
 import 'package:prime_now/features/buddy/buddy_data.dart';
 import 'package:prime_now/features/buddy/buddy_screen.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 /// NOW Buddy: the welcome, a chat, sending you to existing flows, a person,
 /// open and past chats.
@@ -82,7 +83,7 @@ void main() {
     expect(_startsWith('Talk to a person, Our team usually replies in a few minutes'), findsOneWidget);
     expect(find.text('OPEN CHATS'), findsNothing);
     expect(find.text('How do I add a payee?'), findsOneWidget);
-    expect(find.text('Ask NOW Buddy'), findsOneWidget);
+    expect(find.text('Ask Assistant'), findsOneWidget);
   });
 
   testWidgets('two open chats: both rows, no See all; a person’s reply first, with its dot', (t) async {
@@ -156,7 +157,7 @@ void main() {
     await _tap(t, _all('Connect me'));
     expect(find.text('Connecting you to a person'), findsOneWidget);
     await _settle(t, 30);
-    expect(find.text('Nusrat from Prime Bank joined the chat'), findsOneWidget);
+    expect(find.text('Nusrat from ${Brand.bank} joined the chat'), findsOneWidget);
     expect(find.textContaining('Hi Mariah, I’m Nusrat'), findsOneWidget);
     expect(find.text('Message Nusrat'), findsOneWidget);
 
@@ -167,7 +168,7 @@ void main() {
     expect(_startsWith('Talk to a person, With Nusrat'), findsOneWidget);
     await _tap(t, _startsWith('Talk to a person, Our team'));
     expect(find.text('Connect me'), findsNothing);
-    expect(find.text('Nusrat from Prime Bank joined the chat'), findsOneWidget);
+    expect(find.text('Nusrat from ${Brand.bank} joined the chat'), findsOneWidget);
 
     await _say(t, 'I was charged twice');
     await _settle(t, 16);
@@ -180,12 +181,12 @@ void main() {
     expect(find.byKey(const ValueKey('buddy-field')), findsOneWidget);
   });
 
-  testWidgets('after hours: call 16218, or a message for the morning', (t) async {
+  testWidgets('after hours: call ${Brand.hotline}, or a message for the morning', (t) async {
     await _pump(t, online: false);
-    expect(_startsWith('Talk to a person, Back at 9 AM · or call 16218'), findsOneWidget);
+    expect(_startsWith('Talk to a person, Back at 9 AM · or call ${Brand.hotline}'), findsOneWidget);
     await _tap(t, _startsWith('Talk to a person'));
     expect(find.text('Our chat team is back at 9 AM. For something urgent, call us any time.'), findsOneWidget);
-    expect(_all('Call 16218'), findsOneWidget);
+    expect(_all('Call ${Brand.hotline}'), findsOneWidget);
     await _tap(t, _all('Leave a message for the morning'));
     expect(find.text('We’ll reply here after 9 AM. We’ll let you know.'), findsOneWidget);
   });

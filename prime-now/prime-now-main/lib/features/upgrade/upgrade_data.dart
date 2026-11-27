@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../onboarding/onboarding_data.dart' show BdAddress;
+import '../../brand/brand_config.dart';
 
 /// Upgrading a Simplified account to Regular ("Full KYC"): proof of income,
 /// then proof of address. Mocked: the bank's checks are simulations, and the
@@ -10,7 +11,7 @@ import '../onboarding/onboarding_data.dart' show BdAddress;
 /// onboarding, and the intro's Demo pill can change it.
 enum UpgradeCase {
   /// Banks with Prime Bank, and the bank has their income on file.
-  existing('Existing customer', 'Income on file at Prime Bank'),
+  existing('Existing customer', 'Income on file at {bank}'),
 
   /// Banks with Prime Bank, but the income couldn't be fetched.
   existingNoIncome('Existing customer, income not on file', 'They fill in their income'),
@@ -18,9 +19,10 @@ enum UpgradeCase {
   /// New to Prime Bank: everything is asked.
   fresh('New customer', 'Everything from scratch');
 
-  const UpgradeCase(this.label, this.line);
+  const UpgradeCase(this.label, this._line);
   final String label;
-  final String line;
+  final String _line;
+  String get line => Brand.fill(_line);
 
   /// Their present address comes from the bank (not from onboarding).
   bool get banksWithUs => this != fresh;

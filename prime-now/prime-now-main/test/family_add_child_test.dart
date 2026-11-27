@@ -6,6 +6,7 @@ import 'package:prime_now/features/family/family_data.dart';
 import 'package:prime_now/features/family/family_screen.dart';
 import 'package:prime_now/features/family/family_ui.dart';
 import 'package:prime_now/features/onboarding/address_sheet.dart' show SheetInput;
+import 'package:prime_now/brand/brand_config.dart';
 
 /// Family: adding a child with their document (birth certificate or NID),
 /// your face check and, with an NID, theirs; then their side as you see it.
@@ -158,7 +159,7 @@ void main() {
     _f.createFails = true;
     await _toReview(t);
     await _toReady(t);
-    expect(find.textContaining('already has a Prime NOW Kids account'), findsOneWidget);
+    expect(find.textContaining('already has a ${Brand.app} Kids account'), findsOneWidget);
     expect(find.text('Is this Nayeem?'), findsOneWidget);
   });
 

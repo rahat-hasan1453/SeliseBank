@@ -9,6 +9,7 @@ import 'package:prime_now/features/settings/profile_screen.dart' show MyProfileP
 import 'package:prime_now/features/settings/settings_data.dart';
 import 'package:prime_now/features/services/services_screen.dart';
 import 'package:prime_now/features/settings/settings_screen.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 /// The app's settings (its theme), as the app gives them.
 late AppSettings _app;
@@ -141,7 +142,7 @@ void main() {
     await _tap(t, _control('My QR'));
     expect(find.text('Anyone can scan this to send you money.'), findsOneWidget);
     expect(find.text('Rafiq Uddin'), findsOneWidget); // Settings behind shows it in capitals
-    expect(find.text('Prime NOW •• 9621'), findsOneWidget);
+    expect(find.text('${Brand.app} •• 9621'), findsOneWidget);
     await _tap(t, _control('Share'));
     expect(find.text('Share · coming soon'), findsOneWidget);
     await _settle(t, 30);
@@ -257,7 +258,7 @@ void main() {
   testWidgets('Log out asks first, then goes to the remembered-phone login', (t) async {
     final f = await _settings(t);
     await _tap(t, _control('Log out'));
-    expect(find.text('Log out of Prime NOW?'), findsOneWidget);
+    expect(find.text('Log out of ${Brand.app}?'), findsOneWidget);
     expect(find.text('You’ll need Face ID or your mPIN to get back in.'), findsOneWidget);
     await _tap(t, _control('Cancel'));
     expect(find.byType(SettingsView), findsOneWidget);

@@ -15,6 +15,7 @@ import 'package:prime_now/features/transfer/bank_step.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart';
 import 'package:prime_now/features/transfer/transfer_screen.dart';
 import 'package:prime_now/features/transfer/who_step.dart' show FilledStar;
+import 'package:prime_now/brand/brand_config.dart';
 
 // ── Helpers ──
 
@@ -183,7 +184,7 @@ void main() {
 
     testWidgets('a Benny’s last 4 digits find that account and go straight to it', (t) async {
       await host(t, const TransferScreen());
-      await type(t, '4410'); // Rafi's Prime Bank, a favourite but not a recent
+      await type(t, '4410'); // Rafi's ${Brand.bank}, a favourite but not a recent
       expect(find.text('LAST 4 DIGITS MATCH'), findsOneWidget);
       expect(find.text('Rafi Hasan'), findsOneWidget);
       await tap(t, startsWith('Rafi Hasan'));
@@ -211,7 +212,7 @@ void main() {
       await tap(t, control('Farhan'));
       expect(find.text('Send to Farhan'), findsOneWidget);
       expect(find.text('Pick how'), findsOneWidget);
-      await tap(t, startsWith('Prime NOW,'));
+      await tap(t, startsWith('${Brand.app},'));
       expect(find.text('How much?'), findsOneWidget);
 
       await host(t, const TransferScreen());
@@ -255,7 +256,7 @@ void main() {
       expect(find.text('Who are you sending to?'), findsOneWidget);
     });
 
-    testWidgets('Another bank stays pinned; Which bank? leaves out Prime Bank and Prime NOW', (t) async {
+    testWidgets('Another bank stays pinned; Which bank? leaves out ${Brand.bank} and ${Brand.app}', (t) async {
       await host(t, const TransferScreen());
       await tap(t, circle('New transfer'));
       await type(t, '1234567890123');

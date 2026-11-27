@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../design_system/design_system.dart';
-import '../dashboard/dashboard_assets.dart';
 import '../transfer/flow_ui.dart';
 import '../transfer/transfer_keypad.dart' show TransferKeypad;
 import 'onboarding_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Building blocks shared by onboarding's pages. The rules they carry:
 /// an expected answer with an exception is a filled button docked at the
@@ -848,13 +848,13 @@ class ObLogo extends StatelessWidget {
             top: -15 * k,
             width: 111 * k,
             height: 79 * k,
-            child: IgnorePointer(child: Image.asset(DashAssets.logo, fit: BoxFit.fill)),
+            child: IgnorePointer(child: Padding(padding: EdgeInsets.fromLTRB(18 * k, 18 * k, 0, 0), child: Align(alignment: Alignment.topLeft, child: PNLogoMark(width: width)))),
           ),
         ],
       ),
     );
     final hold = onHold;
-    if (hold == null) return Semantics(label: 'Prime NOW', child: mark);
+    if (hold == null) return Semantics(label: '${Brand.app}', child: mark);
     return RawGestureDetector(
       behavior: HitTestBehavior.opaque,
       gestures: {
@@ -866,7 +866,7 @@ class ObLogo extends StatelessWidget {
           },
         ),
       },
-      child: Semantics(label: 'Prime NOW', hint: 'Press and hold to restart the demo', child: mark),
+      child: Semantics(label: '${Brand.app}', hint: 'Press and hold to restart the demo', child: mark),
     );
   }
 }

@@ -18,6 +18,7 @@ import 'topup_flow.dart';
 import 'topup_who.dart';
 import '../dashboard/data/latest_release.dart' show inLatest, latestRecord;
 import '../transactions/data/transactions.dart' show TxnCategory;
+import '../../brand/brand_config.dart';
 
 /// Mobile top-up, in Transfer's conversational style: who, the operator
 /// (detected from the number, changeable), prepaid or postpaid (once per
@@ -647,8 +648,8 @@ class _TopUpScreenState extends State<TopUpScreen> {
       inFavorites: !f.canSave || _saved,
       onFavorite: _toggleSave,
       onDone: () => Navigator.of(context).maybePop(),
-      shareName: 'Prime NOW top-up ${f.reference}',
-      shareText: 'Prime NOW top-up · Transaction ID ${f.reference}',
+      shareName: '${Brand.app} top-up ${f.reference}',
+      shareText: '${Brand.app} top-up · Transaction ID ${f.reference}',
     );
   }
 

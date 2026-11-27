@@ -10,6 +10,7 @@ import 'holding_row.dart';
 import 'my_savings_screen.dart' show SavingsFrom;
 import 'savings_data.dart';
 import 'savings_products.dart';
+import '../../brand/brand_config.dart';
 
 /// Close early, as a full page: the withdrawal summary (amount, interest
 /// earned till today, tax on it, what's receivable and the credit account),
@@ -202,7 +203,7 @@ class _SavingsCloseScreenState extends State<SavingsCloseScreen> {
                 Expanded(
                   child: Text('Credit account', style: PNTypography.caption1Semi.copyWith(color: c.textSecondary)),
                 ),
-                Text('Prime NOW ••$_last4', style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
+                Text('${Brand.app} ••$_last4', style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
               ],
             ),
           ),
@@ -274,11 +275,11 @@ class _SavingsCloseScreenState extends State<SavingsCloseScreen> {
     return SuccessPage(
       title: partial ? 'Withdrawn from ${h.product.name}' : '${h.product.name} closed',
       amount: q.receive,
-      status: 'Credited to Prime NOW ••$_last4',
+      status: 'Credited to ${Brand.app} ••$_last4',
       fromName: widget.from.name,
       fromAccount: widget.from.account,
       toAvatar: SuccessPage.account(name: widget.from.name, number: widget.from.account).avatar,
-      toTitle: 'Prime NOW Transaction Account',
+      toTitle: '${Brand.app} Transaction Account',
       toDetail: '••$_last4',
       details: [
         successDetail('From', h.title),
@@ -289,7 +290,7 @@ class _SavingsCloseScreenState extends State<SavingsCloseScreen> {
         successDetail('Date & time', receiptDateTime(_doneAt ?? DateTime.now())),
       ],
       onDone: () => Navigator.of(context).maybePop(),
-      shareName: 'Prime NOW ${h.product.name} ${h.id}',
+      shareName: '${Brand.app} ${h.product.name} ${h.id}',
       shareText: '${partial ? 'Withdrew' : 'Closed'} ${h.title} · ${savingsTaka(q.receive)} to ••$_last4',
     );
   }

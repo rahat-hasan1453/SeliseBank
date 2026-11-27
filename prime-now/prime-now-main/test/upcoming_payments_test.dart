@@ -8,6 +8,7 @@ import 'package:prime_now/features/transfer/transfer_keypad.dart';
 import 'package:prime_now/features/transfer/transfer_screen.dart';
 import 'package:prime_now/features/upcoming/upcoming_data.dart';
 import 'package:prime_now/features/upcoming/upcoming_screen.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 /// Upcoming Payments: the list, details and Cancel, Activities, scheduling
 /// from the module and from a success screen, and Edit. The demo's day:
@@ -168,7 +169,7 @@ void main() {
       await _pump(t);
       expect(find.text('To pay this month'), findsOneWidget);
       expect(find.text('৳46,230'), findsOneWidget);
-      expect(find.text('12 payments · from Prime NOW ••9621'), findsOneWidget);
+      expect(find.text('12 payments · from ${Brand.app} ••9621'), findsOneWidget);
       expect(find.text('Transfers (9)'), findsOneWidget);
       expect(find.text('Bills (3)'), findsOneWidget);
       expect(find.text('2 · ৳3,500'), findsOneWidget); // tomorrow: weekly and a one-off
@@ -190,7 +191,7 @@ void main() {
       await _pump(t);
       await _tap(t, _startsWith('Bills'));
       expect(find.text('৳3,330'), findsOneWidget);
-      expect(find.text('3 payments · from Prime NOW ••9621'), findsOneWidget);
+      expect(find.text('3 payments · from ${Brand.app} ••9621'), findsOneWidget);
       expect(find.text('Transfers (9)'), findsNothing);
       expect(_card('Rina Akter'), findsNothing);
       await _tap(t, _startsWith('All'));

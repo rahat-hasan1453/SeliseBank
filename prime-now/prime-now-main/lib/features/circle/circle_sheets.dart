@@ -13,6 +13,7 @@ import 'circle_data.dart';
 import 'circle_ui.dart';
 import '../dashboard/data/latest_release.dart' show inLatest, latestRecord;
 import '../transactions/data/transactions.dart' show TxnCategory;
+import '../../brand/brand_config.dart';
 
 /// Split NOW's sheets: a request's details, a group request, the pay sheet
 /// and its receipt, Connect, your Split NOW QR and the demo controls.
@@ -128,7 +129,7 @@ class _PersonBlock extends StatelessWidget {
                       const PnMark(size: 13),
                       const SizedBox(width: 4),
                       Text(
-                        'Prime NOW •• ${person.last4}',
+                        '${Brand.app} •• ${person.last4}',
                         style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11.5),
                       ),
                     ],
@@ -939,7 +940,7 @@ Future<CirclePerson?> connectSomeone(BuildContext context, CircleBook book) asyn
     final q = await showQrScanner(
       context,
       title: 'Scan to Connect',
-      hint: 'Point your camera at their Prime NOW QR code. You’ll find it in their app under My QR.',
+      hint: 'Point your camera at their ${Brand.app} QR code. You’ll find it in their app under My QR.',
       manual: false,
       primeNowOnly: true,
       sample: 'primenow://pay?ac=290122304471&name=ARNOB%20CHOWDHURY&bank=Prime%20Bank',
@@ -970,7 +971,7 @@ class _Found extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Found on Prime NOW', style: PNTypography.titleL.copyWith(color: c.textPrimary)),
+        Text('Found on ${Brand.app}', style: PNTypography.titleL.copyWith(color: c.textPrimary)),
         const SizedBox(height: 12),
         CircleGlass(padding: const EdgeInsets.all(14), child: _PersonBlock(label: 'Connect with', person: p)),
         const SizedBox(height: 10),

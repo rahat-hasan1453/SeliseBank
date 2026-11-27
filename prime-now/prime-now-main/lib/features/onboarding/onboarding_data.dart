@@ -3,6 +3,7 @@ import '../dashboard/data/latest_release.dart' show setLatestRelease;
 import 'package:flutter/painting.dart' show Color;
 
 import '../dashboard/data/home_data_state.dart' as dash;
+import '../../brand/brand_config.dart';
 
 /// Onboarding, mocked end to end: the login, opening the account and ordering
 /// the card. Everything lives in one [Onboarding] so leaving midway and
@@ -254,7 +255,7 @@ const openingSteps = [
   (title: 'Quick compliance check', line: 'Two quick questions for tax rules'),
   (title: 'Your NID', line: 'Photos of the front and back'),
   (title: 'Face check', line: 'A 10-second selfie video'),
-  (title: 'Your Prime Bank account', line: 'Only if you already bank with us'),
+  (title: 'Your $kBrandBank account', line: 'Only if you already bank with us'),
   (title: 'A few more details', line: 'Address, family and work'),
   (title: 'Your nominee', line: 'Up to 10 people, and their shares'),
 ];
@@ -552,14 +553,15 @@ enum ObScreen {
 
 /// Who this phone's owner is (the demo's choice; the device decides in the app).
 enum PhoneOwner {
-  fresh('A Prime NOW customer, new to this phone', 'Username, then mPIN'),
+  fresh('A {app} customer, new to this phone', 'Username, then mPIN'),
   migrate('An old-app customer', 'Updates how they log in, once'),
   face('Remembered, Face ID on', 'Welcome back, log in with a glance'),
   touch('Remembered, Touch ID on', 'Same, with a fingerprint'),
   pin('Remembered, mPIN only', 'Welcome back, six digits');
 
-  const PhoneOwner(this.label, this.line);
-  final String label;
+  const PhoneOwner(this._label, this.line);
+  final String _label;
+  String get label => Brand.fill(_label);
   final String line;
 
   /// This phone remembers them: it opens on "Good morning, Mariah".
@@ -1018,7 +1020,7 @@ class Onboarding extends ChangeNotifier {
 
   /// The account opened (mock).
   static const accountNumber = '2901 2230 9421 9';
-  static const accountType = 'Prime NOW Simplified';
+  static const accountType = '$kBrandApp Simplified';
   String get accountLast4 => accountNumber.replaceAll(' ', '').substring(9);
 
   // ── The card ──

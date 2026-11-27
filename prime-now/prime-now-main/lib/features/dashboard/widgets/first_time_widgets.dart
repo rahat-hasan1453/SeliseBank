@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/design_system.dart';
 import '../data/home_data_state.dart';
+import '../../../brand/brand_config.dart';
 
 /// Rocket (Lucide geometry, 24×24) for Getting started.
 const _rocket =
@@ -62,7 +63,7 @@ class _GettingStartedWidgetState extends State<GettingStartedWidget> {
             Text('You’re all set', style: PNTypography.titleL.copyWith(color: c.textPrimary)),
             const SizedBox(height: 4),
             Text(
-              'Your Prime NOW account is ready to use.',
+              'Your ${Brand.app} account is ready to use.',
               style: PNTypography.caption1.copyWith(color: c.textSecondary),
             ),
           ],

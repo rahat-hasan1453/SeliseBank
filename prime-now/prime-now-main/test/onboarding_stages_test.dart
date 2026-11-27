@@ -5,6 +5,7 @@ import 'package:prime_now/features/dashboard/dashboard_screen.dart';
 import 'package:prime_now/features/dashboard/data/home_controller.dart';
 import 'package:prime_now/features/card/card_state.dart';
 import 'package:prime_now/features/dashboard/data/home_data_state.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 class _MemoryStore implements HomeStore {
   @override
@@ -87,7 +88,7 @@ void main() {
     await _pump(t, OnboardingStage.resume);
     expect(find.textContaining('Finish opening', findRichText: true), findsOneWidget);
     expect(find.bySemanticsLabel('Step 4 of 6'), findsOneWidget);
-    expect(find.text('Next: Your Prime Bank account · ~3 min left'), findsOneWidget);
+    expect(find.text('Next: Your ${Brand.bank} account · ~3 min left'), findsOneWidget);
     expect(find.text('Resume'), findsOneWidget);
     expect(find.text('3 steps away'), findsOneWidget);
 
@@ -113,7 +114,7 @@ void main() {
     expect(find.text('Finish opening your account to use Transfer Money'), findsOneWidget);
     await t.tap(find.text('Resume').last);
     await _settle(t);
-    expect(find.text('Resuming at Your Prime Bank account…'), findsOneWidget);
+    expect(find.text('Resuming at Your ${Brand.bank} account…'), findsOneWidget);
     await t.pump(const Duration(seconds: 4));
   });
 

@@ -12,6 +12,7 @@ import '../data/quick_actions.dart';
 import '../widgets/home_tiles.dart';
 import '../../business/business_mode.dart' show inBusiness;
 import '../../settings/settings_screen.dart' show SettingsGroup, ThemeRow;
+import '../../../brand/brand_config.dart';
 
 /// Bottom sheet on real Liquid Glass (r34, dark scrim inside in dark mode),
 /// sliding up from the bottom. [tall] sheets take most of the screen; the
@@ -317,7 +318,7 @@ class _GalleryState extends State<_Gallery> {
             padding: EdgeInsets.zero,
             children: [
               if (featured.isNotEmpty) ...[
-                section('Prime NOW widgets'),
+                section('${Brand.app} widgets'),
                 LayoutBuilder(
                   builder: (context, box) {
                     final w = (box.maxWidth - 12) / 2;

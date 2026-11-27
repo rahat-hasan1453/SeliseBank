@@ -14,6 +14,7 @@ import '../onboarding/onboarding_data.dart' show occupations;
 import '../onboarding/onboarding_ui.dart';
 import '../transfer/flow_ui.dart';
 import 'upgrade_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Gets the file for a proof from the camera, Photos or Files. Null:
 /// cancelled.
@@ -385,10 +386,10 @@ class _Income extends StatelessWidget {
                   const FlowQuestion(
                     key: ValueKey('q-proof-income'),
                     title: 'Confirm your income',
-                    subtitle: 'Before raising your limits, Prime Bank needs proof of what you earn.',
+                    subtitle: 'Before raising your limits, $kBrandBank needs proof of what you earn.',
                   ),
                   if (fetched) ...[
-                    const ObLabel('On file at Prime Bank'),
+                    const ObLabel('On file at $kBrandBank'),
                     ReadOut([
                       ('Occupation', '${r.occupation} · ${r.role}'),
                       ('Monthly income', pnTaka(r.monthly, decimals: false).replaceFirst(' ', '')),
@@ -486,7 +487,7 @@ class _Address extends StatelessWidget {
               const FlowQuestion(
                 key: ValueKey('q-proof-address'),
                 title: 'Confirm your address',
-                subtitle: 'Prime Bank needs proof of where you live now.',
+                subtitle: '$kBrandBank needs proof of where you live now.',
               ),
               const SizedBox(height: 14),
               PinnedCard(
@@ -498,7 +499,7 @@ class _Address extends StatelessWidget {
                 detail: moved
                     ? 'Replaces the old one once verified'
                     : u.kase.banksWithUs
-                    ? 'From your Prime Bank account · tap to change'
+                    ? 'From your $kBrandBank account · tap to change'
                     : 'From when you opened your account · tap to change',
                 onEdit: onChangeAddress,
               ),

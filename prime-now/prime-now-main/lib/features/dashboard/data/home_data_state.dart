@@ -4,6 +4,7 @@ import '../../contacts/benny_book.dart' show BennysDemo, bennyBook;
 import '../../upcoming/upcoming_data.dart' show upcomingBook;
 import '../../card/card_state.dart';
 import '../../transfer/transfer_data.dart' show Favorite;
+import '../../../brand/brand_config.dart';
 
 /// Where a customer is with Prime NOW, for previewing Home: a brand-new
 /// account, the same account after its first Add Money, and a regular.
@@ -45,7 +46,7 @@ const onboardingSteps = [
   'Your mobile number',
   'Your NID',
   'A selfie',
-  'Your Prime Bank account',
+  'Your $kBrandBank account',
   'Your details',
   'Your mPIN',
 ];

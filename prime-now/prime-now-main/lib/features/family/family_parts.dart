@@ -15,6 +15,7 @@ import '../transfer/transfer_flow.dart' show receiptDateTime;
 import 'family_data.dart';
 import 'family_task_sheet.dart' show SheetTop;
 import 'family_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// Part 2's shared pieces: the amount stepper, the sheet with a sticky
 /// footer, the view swap, paying from the parent's account, success pages
@@ -310,8 +311,8 @@ void famSuccess(
           details: [...details, successDetail('Date & time', receiptDateTime(DateTime.now()))],
           share: share,
           onDone: () => Navigator.of(ctx).maybePop(),
-          shareName: 'Prime NOW $title $ref',
-          shareText: 'Prime NOW · $title · $ref',
+          shareName: '${Brand.app} $title $ref',
+          shareText: '${Brand.app} · $title · $ref',
         ),
       ),
     ),

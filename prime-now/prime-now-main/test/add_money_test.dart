@@ -9,6 +9,7 @@ import 'package:prime_now/features/dashboard/dashboard_screen.dart';
 import 'package:prime_now/features/transfer/done_step.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart';
 import 'package:prime_now/features/transfer/transfer_keypad.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 final _now = DateTime(2026, 10, 13, 9, 41);
 
@@ -102,7 +103,7 @@ Future<void> _security(WidgetTester t, {String expiry = '0829', String cvv = '31
 /// New source → Prime Bank → [kind] → [digits] → "Yes, that's mine".
 Future<void> _newPrime(WidgetTester t, String digits, {bool card = false}) async {
   await _tap(t, _control('New source'));
-  await _tap(t, _startsWith('Prime Bank'));
+  await _tap(t, _startsWith('${Brand.bank}'));
   await _tap(t, _startsWith(card ? 'Card,' : 'Account,'));
   await _number(t, digits);
   await _tap(t, _control('Continue'));
@@ -154,8 +155,8 @@ void main() {
         ('Account •• 5267', '•• 5267 · Mariah Khatun'),
       ]);
       expect([for (final s in book.cards) (s.shortLine, s.title)], [
-        ('Visa •• 4242', 'Prime Bank Visa card'),
-        ('Mastercard •• 3346', 'Prime Bank Mastercard card'),
+        ('Visa •• 4242', '${Brand.bank} Visa card'),
+        ('Mastercard •• 3346', '${Brand.bank} Mastercard card'),
       ]);
       expect(book.saved.map((s) => s.name).toSet(), {'MARIAH KHATUN'});
       expect(book.nothingSaved, isFalse);
@@ -179,9 +180,9 @@ void main() {
     test('the mock bank: the customer’s name for any number of the kind asked, none for one ending 0000', () async {
       const bank = MockAddMoneyBank(holder: 'MARIAH KHATUN');
       final account = await bank.lookup('2105318802764', SourceKind.account);
-      expect((account!.name, account.kindLabel), ('MARIAH KHATUN', 'Prime Bank account'));
-      expect((await bank.lookup('4594120077315508', SourceKind.card))!.kindLabel, 'Prime Bank Visa card');
-      expect((await bank.lookup('5412750019283346', SourceKind.card))!.kindLabel, 'Prime Bank Mastercard card');
+      expect((account!.name, account.kindLabel), ('MARIAH KHATUN', '${Brand.bank} account'));
+      expect((await bank.lookup('4594120077315508', SourceKind.card))!.kindLabel, '${Brand.bank} Visa card');
+      expect((await bank.lookup('5412750019283346', SourceKind.card))!.kindLabel, '${Brand.bank} Mastercard card');
       expect(await bank.lookup('2105318800000', SourceKind.account), isNull);
       expect(await bank.lookup('2105318802764', SourceKind.card), isNull); // 13 digits isn't a card
       expect(await bank.debit(account, 500), isNull);
@@ -195,15 +196,15 @@ void main() {
   testWidgets('the first page: your saved accounts and cards, New source docked, history at the top', (t) async {
     await _pump(t, _sample());
     expect(find.text('Where’s it coming from?'), findsOneWidget);
-    expect(find.text('It goes into your Prime NOW account •• 9621.'), findsOneWidget);
-    expect(find.text('YOUR PRIME BANK ACCOUNTS'), findsOneWidget);
-    expect(find.text('YOUR PRIME BANK CARDS'), findsOneWidget);
+    expect(find.text('It goes into your ${Brand.app} account •• 9621.'), findsOneWidget);
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} ACCOUNTS'), findsOneWidget);
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} CARDS'), findsOneWidget);
     for (final row in ['Account •• 5267', 'Visa •• 4242', 'Mastercard •• 3346']) {
       expect(find.text(row), findsOneWidget, reason: row);
     }
     expect(find.text('Mariah Khatun'), findsNWidgets(3));
-    final cardsTop = t.getTopLeft(find.text('YOUR PRIME BANK CARDS')).dy;
-    expect(t.getTopLeft(find.text('YOUR PRIME BANK ACCOUNTS')).dy, lessThan(cardsTop));
+    final cardsTop = t.getTopLeft(find.text('YOUR ${Brand.bank.toUpperCase()} CARDS')).dy;
+    expect(t.getTopLeft(find.text('YOUR ${Brand.bank.toUpperCase()} ACCOUNTS')).dy, lessThan(cardsTop));
     // No favourites, no recents, no other people.
     expect(find.text('FAVORITES'), findsNothing);
     expect(find.text('RECENT'), findsNothing);
@@ -216,23 +217,23 @@ void main() {
       book.remove(c);
     }
     await _pump(t, book);
-    expect(find.text('YOUR PRIME BANK ACCOUNTS'), findsOneWidget);
-    expect(find.text('YOUR PRIME BANK CARDS'), findsNothing);
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} ACCOUNTS'), findsOneWidget);
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} CARDS'), findsNothing);
     expect(t.takeException(), isNull);
   });
 
   testWidgets('nothing saved: “Where’s the new source?” answers are the page, with no bar', (t) async {
     await _pump(t, AddMoneyBook());
     expect(find.text('Where’s it coming from?'), findsOneWidget);
-    expect(_startsWith('Prime Bank, An account or a card'), findsOneWidget);
+    expect(_startsWith('${Brand.bank}, An account or a card'), findsOneWidget);
     expect(_startsWith('Another bank, card or wallet'), findsOneWidget);
     expect(_all('New source'), findsNothing);
-    expect(find.text('YOUR PRIME BANK ACCOUNTS'), findsNothing);
-    await _tap(t, _startsWith('Prime Bank, An account'));
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} ACCOUNTS'), findsNothing);
+    await _tap(t, _startsWith('${Brand.bank}, An account'));
     expect(find.text('Account or card?'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank']);
+    expect(_pinned(t), ['From: ${Brand.bank}']);
     // From reopens the first page's question when nothing is saved.
-    await _tap(t, _startsWith('From: Prime Bank'));
+    await _tap(t, _startsWith('From: ${Brand.bank}'));
     expect(find.text('Where’s it coming from?'), findsOneWidget);
   });
 
@@ -248,14 +249,14 @@ void main() {
     expect(bar.opacity, lessThan(1));
     await _settle(t);
     expect(find.text('How much?'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank account']);
+    expect(_pinned(t), ['From: ${Brand.bank} account']);
     expect(find.text('•• 5267 · Mariah Khatun'), findsOneWidget);
     await _toReview(t, '5000', note: 'Rent');
-    expect(_pinned(t), ['From: Prime Bank account', 'Amount: ৳5,000', 'Note: Rent']);
+    expect(_pinned(t), ['From: ${Brand.bank} account', 'Amount: ৳5,000', 'Note: Rent']);
     // No To card: a line in the panel.
-    expect(find.text('Prime NOW Transaction Account'), findsNothing);
+    expect(find.text('${Brand.app} Transaction Account'), findsNothing);
     expect(find.text('To'), findsOneWidget);
-    expect(find.text('Prime NOW account •• 9621'), findsOneWidget);
+    expect(find.text('${Brand.app} account •• 9621'), findsOneWidget);
     expect(find.text('You’re adding'), findsOneWidget);
     expect(find.text('Next, we text a code to your registered number.'), findsOneWidget);
     expect(t.widget<SlideToSend>(find.byType(SlideToSend)).label, 'Slide to add');
@@ -264,7 +265,7 @@ void main() {
     expect(find.textContaining('+880 17•• ••• 344'), findsOneWidget);
     await _code(t);
     expect(find.text('Money added'), findsOneWidget);
-    expect((_page(t).from!.title, _page(t).from!.detail), ('Prime Bank account', '•• 5267 · Mariah Khatun'));
+    expect((_page(t).from!.title, _page(t).from!.detail), ('${Brand.bank} account', '•• 5267 · Mariah Khatun'));
     expect(find.text('Rent'), findsOneWidget);
     expect(find.textContaining('favorites'), findsNothing);
     expect(find.text('Schedule'), findsNothing);
@@ -284,7 +285,7 @@ void main() {
     await _tap(t, _startsWith('Visa •• 4242'));
     expect(find.text('How much?'), findsOneWidget);
     expect(find.text('Expiry and CVV?'), findsNothing);
-    expect(_pinned(t), ['From: Prime Bank Visa card']);
+    expect(_pinned(t), ['From: ${Brand.bank} Visa card']);
   });
 
   testWidgets('a new account: one card per answer, beneath the last, none of them changing', (t) async {
@@ -296,20 +297,20 @@ void main() {
     expect(_control('Back'), findsOneWidget);
     expect(_all('Add Money history'), findsNothing);
     await _tap(t, _control('Back'));
-    expect(find.text('YOUR PRIME BANK ACCOUNTS'), findsOneWidget);
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} ACCOUNTS'), findsOneWidget);
     await _tap(t, _control('New source'));
-    await _tap(t, _startsWith('Prime Bank'));
+    await _tap(t, _startsWith('${Brand.bank}'));
 
     expect(find.text('Account or card?'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank']);
-    expect(_startsWith('Account, A Prime Bank account number'), findsOneWidget);
-    expect(_startsWith('Card, A Prime Bank debit or credit card'), findsOneWidget);
+    expect(_pinned(t), ['From: ${Brand.bank}']);
+    expect(_startsWith('Account, A ${Brand.bank} account number'), findsOneWidget);
+    expect(_startsWith('Card, A ${Brand.bank} debit or credit card'), findsOneWidget);
     final from = t.getRect(find.byType(PinnedCard).first);
     await _tap(t, _startsWith('Account,'));
 
     expect(find.text('What’s the account number?'), findsOneWidget);
     expect(find.text('13 digits.'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank', 'Account or card: Account']);
+    expect(_pinned(t), ['From: ${Brand.bank}', 'Account or card: Account']);
     expect(t.getRect(find.byType(PinnedCard).first), from); // earlier cards stay put
     bool canContinue() => t.widget<FlowChip>(find.widgetWithText(FlowChip, 'Continue')).onTap != null;
     await _number(t, '21053');
@@ -322,7 +323,7 @@ void main() {
     // Not found: stays, in the error colour.
     await _number(t, '2105318800000');
     await _tap(t, _control('Continue'));
-    final error = find.text('No Prime Bank account has this number. Check it and try again.');
+    final error = find.text('No ${Brand.bank} account has this number. Check it and try again.');
     expect(error, findsOneWidget);
     expect(t.widget<Text>(error).style!.color, t.element(error).pn.colors.danger);
     await _number(t, '2105318802764');
@@ -331,9 +332,9 @@ void main() {
 
     expect(find.text('Is this the right account?'), findsOneWidget);
     expect(find.text('It’s already one of your saved accounts.'), findsNothing);
-    expect(_pinned(t), ['From: Prime Bank', 'Account or card: Account', 'Account number: 2105 3188 0276 4']);
+    expect(_pinned(t), ['From: ${Brand.bank}', 'Account or card: Account', 'Account number: 2105 3188 0276 4']);
     expect(find.text('MARIAH KHATUN'), findsOneWidget); // waiting in the panel
-    expect(find.text('Prime Bank account •• 2764'), findsOneWidget);
+    expect(find.text('${Brand.bank} account •• 2764'), findsOneWidget);
     // No: back to the number, still in the field.
     await _tap(t, _control('No, edit number'));
     expect(find.text('What’s the account number?'), findsOneWidget);
@@ -343,7 +344,7 @@ void main() {
 
     expect(find.text('How much?'), findsOneWidget);
     expect(_pinned(t), [
-      'From: Prime Bank',
+      'From: ${Brand.bank}',
       'Account or card: Account',
       'Account number: 2105 3188 0276 4',
       'Account name: ✓ Verified · MARIAH KHATUN',
@@ -370,7 +371,7 @@ void main() {
     // The number reopens with the number filled and clears the name until confirmed again.
     await _tap(t, _startsWith('Account number:'));
     expect(find.text('What’s the account number?'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank', 'Account or card: Account', 'Amount: ৳5,000', 'Note: No note']);
+    expect(_pinned(t), ['From: ${Brand.bank}', 'Account or card: Account', 'Amount: ৳5,000', 'Note: No note']);
     await _tap(t, _control('Continue'));
     await _tap(t, _control('Yes, that’s mine'));
     expect(find.text('Ready to add'), findsOneWidget);
@@ -424,13 +425,13 @@ void main() {
     expect(find.text('Account or card?'), findsOneWidget);
     await _tap(t, _startsWith('Account,'));
     expect(find.text('What’s the account number?'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank', 'Account or card: Account', 'Amount: ৳900', 'Note: No note']);
+    expect(_pinned(t), ['From: ${Brand.bank}', 'Account or card: Account', 'Amount: ৳900', 'Note: No note']);
     await _number(t, '2105318802764');
     await _tap(t, _control('Continue'));
     await _tap(t, _control('Yes, that’s mine'));
     expect(find.text('Ready to add'), findsOneWidget);
     // From reopens "Where's the new source?"; another bank keeps the amount and note.
-    await _tap(t, _startsWith('From: Prime Bank'));
+    await _tap(t, _startsWith('From: ${Brand.bank}'));
     expect(find.text('Where’s the new source?'), findsOneWidget);
     await _tap(t, _startsWith('Another bank'));
     expect(find.text('Ready to add'), findsOneWidget);
@@ -441,7 +442,7 @@ void main() {
   testWidgets('a saved card’s number typed in again: said so, and no expiry or CVV', (t) async {
     await _pump(t, _sample());
     await _tap(t, _control('New source'));
-    await _tap(t, _startsWith('Prime Bank'));
+    await _tap(t, _startsWith('${Brand.bank}'));
     await _tap(t, _startsWith('Card,'));
     expect(find.text('What’s the card number?'), findsOneWidget);
     expect(find.text('16 digits, on the front of the card.'), findsOneWidget);
@@ -449,18 +450,18 @@ void main() {
     await _tap(t, _control('Continue'));
     expect(find.text('Is this the right card?'), findsOneWidget);
     expect(find.text('It’s already one of your saved cards.'), findsOneWidget);
-    expect(find.text('Prime Bank Visa card •• 4242'), findsOneWidget);
+    expect(find.text('${Brand.bank} Visa card •• 4242'), findsOneWidget);
     await _tap(t, _control('Yes, that’s mine'));
     expect(find.text('How much?'), findsOneWidget);
     // A saved account from the first page: From goes back there.
     await _pump(t, _sample());
     await _tap(t, _startsWith('Account •• 5267'));
     await _toReview(t, '100');
-    await _tap(t, _startsWith('From: Prime Bank account'));
-    expect(find.text('YOUR PRIME BANK ACCOUNTS'), findsOneWidget);
+    await _tap(t, _startsWith('From: ${Brand.bank} account'));
+    expect(find.text('YOUR ${Brand.bank.toUpperCase()} ACCOUNTS'), findsOneWidget);
     await _tap(t, _startsWith('Mastercard •• 3346'));
     expect(find.text('Ready to add'), findsOneWidget); // amount and note kept
-    expect(_pinned(t).first, 'From: Prime Bank Mastercard card');
+    expect(_pinned(t).first, 'From: ${Brand.bank} Mastercard card');
   });
 
   testWidgets('press and hold a saved source: Remove saved source', (t) async {
@@ -541,7 +542,7 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('a Prime Bank source that fails after the code; a new card re-asks its CVV on Try again', (t) async {
+  testWidgets('a ${Brand.bank} source that fails after the code; a new card re-asks its CVV on Try again', (t) async {
     await _pump(t, _sample());
     await _newPrime(t, '2105318801111');
     await _toReview(t, '15000');
@@ -553,7 +554,7 @@ void main() {
     await _tap(t, _control('Try again'));
     expect(find.text('Ready to add'), findsOneWidget);
     expect(_pinned(t).take(4).toList(), [
-      'From: Prime Bank',
+      'From: ${Brand.bank}',
       'Account or card: Account',
       'Account number: 2105 3188 0111 1',
       'Account name: ✓ Verified · MARIAH KHATUN',
@@ -578,8 +579,8 @@ void main() {
       expect(find.text(m), findsOneWidget, reason: m);
     }
     expect(find.text('Didn’t go through'), findsOneWidget);
-    expect(find.text('Prime Bank account •• 5267'), findsOneWidget);
-    expect(find.text('Prime Bank Visa card •• 4242'), findsOneWidget);
+    expect(find.text('${Brand.bank} account •• 5267'), findsOneWidget);
+    expect(find.text('${Brand.bank} Visa card •• 4242'), findsOneWidget);
     expect(find.text('bKash'), findsOneWidget);
     await _tap(t, _startsWith('৳15,000'));
     expect(find.text('Added to your account'), findsOneWidget);
@@ -590,7 +591,7 @@ void main() {
     await _tap(t, _startsWith('৳15,000'));
     await _tap(t, _control('Add again'));
     expect(find.text('Ready to add'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank account', 'Amount: ৳15,000', 'Note: Rent']);
+    expect(_pinned(t), ['From: ${Brand.bank} account', 'Amount: ৳15,000', 'Note: Rent']);
     // A saved card goes straight to the review too.
     await _pump(t, _sample());
     await _tap(t, _control('Add Money history'));
@@ -615,7 +616,7 @@ void main() {
   testWidgets('the account sheet’s From card opens on Account or card?', (t) async {
     await _pump(t, _sample(), start: AddMoneyStart.primeNumber);
     expect(find.text('Account or card?'), findsOneWidget);
-    expect(_pinned(t), ['From: Prime Bank']);
+    expect(_pinned(t), ['From: ${Brand.bank}']);
   });
 
   testWidgets('light theme and a narrow phone fit', (t) async {

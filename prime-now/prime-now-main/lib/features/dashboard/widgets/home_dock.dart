@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../design_system/design_system.dart';
-import '../dashboard_assets.dart';
 import '../data/home_controller.dart';
 import '../overlays/home_menu.dart' show GlassMenuRow, showAnchoredMenu;
 
@@ -76,7 +75,7 @@ class _HomeDockState extends State<HomeDock> {
       anchor: _rectOf(itemContext),
       rows: (close) => [
         GlassMenuRow(
-          label: 'Ask NOW Buddy',
+          label: 'Ask Assistant',
           icon: PNGlyph.sparkles,
           onTap: () {
             close();
@@ -181,7 +180,7 @@ class _HomeDockState extends State<HomeDock> {
       height: _h,
       compact: _compact,
       selected: false,
-      label: 'NOW Buddy',
+      label: 'Assistant',
       glyph: SizedBox(
         width: 36,
         height: 25,
@@ -196,14 +195,14 @@ class _HomeDockState extends State<HomeDock> {
                 ? const [Color(0xFFFFFFFF), Color(0xD9FFFFFF)]
                 : const [PNPalette.violetSoft, PNPalette.violet],
           ).createShader(r),
-          child: OverflowBox(maxWidth: 52, maxHeight: 39, child: Image.asset(DashAssets.aiLogo, width: 52, height: 39)),
+          child: const PNLogoMark(width: 36, color: Colors.white),
         ),
       ),
     );
     if (h.editing) {
       // Pinned: no jiggle, no −, can't be dragged; a lock says so.
       return Semantics(
-        label: 'NOW Buddy, pinned',
+        label: 'Assistant, pinned',
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -218,7 +217,7 @@ class _HomeDockState extends State<HomeDock> {
         onTap: widget.onAssistant,
         onLongPress: () => _aiMenu(itemContext),
         scale: PNMotion.iconPressScale,
-        semanticLabel: 'NOW Buddy',
+        semanticLabel: 'Assistant',
         child: item,
       ),
     );

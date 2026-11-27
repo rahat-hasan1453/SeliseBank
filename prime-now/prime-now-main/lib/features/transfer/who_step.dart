@@ -16,6 +16,7 @@ import 'bank_step.dart' show BankLogo;
 import 'flow_ui.dart' show FlowEmptyLine, WalletAvatar;
 import 'transfer_data.dart';
 import 'transfer_flow.dart';
+import '../../brand/brand_config.dart';
 
 const transferMatch = Color(0xFFA6E88A);
 
@@ -377,7 +378,7 @@ class _WhoStepState extends State<WhoStep> {
         _OptionRow(
           glyph: PNGlyph.qrCode,
           title: 'Scan their QR',
-          line: 'Prime NOW, Bangla QR or a bank’s',
+          line: '${Brand.app}, Bangla QR or a bank’s',
           onTap: widget.onScan,
         ),
         _OptionRow(

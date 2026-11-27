@@ -509,7 +509,7 @@ void main() {
     expect(find.text('DESCO'), findsNWidgets(3));
   });
 
-  testWidgets('the NOW Buddy bar names the month and opens Buddy on it', (t) async {
+  testWidgets('the Assistant bar names the month and opens Buddy on it', (t) async {
     final asked = <String>[];
     _phone(t);
     await t.pumpWidget(
@@ -525,7 +525,7 @@ void main() {
       ),
     );
     await _settle(t, 5);
-    await t.tap(find.text('Ask NOW Buddy about November'));
+    await t.tap(find.text('Ask Assistant about November'));
     expect(asked, ['November']);
     final topic = BuddyTopic.money('November');
     expect(topic.questions.first, 'Where did my money go in November?');

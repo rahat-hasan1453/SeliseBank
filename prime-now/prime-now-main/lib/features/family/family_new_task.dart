@@ -9,6 +9,7 @@ import '../upcoming/upcoming_data.dart' show RepeatUnit;
 import '../upcoming/when_rows.dart';
 import 'family_data.dart';
 import 'family_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// New Task (or Edit Task): one stacking conversation, built like Card
 /// Management's Block. What, who, money, stars, when, the checklist, then
@@ -197,7 +198,7 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
             top: const ObCheck(),
             title: 'Task',
             accent: 'assigned',
-            text: '${_names(_kids)} will see $_name in their Prime NOW Kids app.',
+            text: '${_names(_kids)} will see $_name in their ${Brand.app} Kids app.',
             button: 'Done',
             onButton: () => Navigator.of(ctx).pop(),
           ),

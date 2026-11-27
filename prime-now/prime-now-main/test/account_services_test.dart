@@ -16,6 +16,7 @@ import 'package:prime_now/features/settings/settings_data.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart';
 import 'package:prime_now/features/upgrade/upgrade_data.dart' show ProofFile;
 import 'package:prime_now/features/upgrade/upgrade_screen.dart' show pickProofFile, proofPicker;
+import 'package:prime_now/brand/brand_config.dart';
 
 final _today = DateTime(2026, 10, 18, 11, 42);
 
@@ -93,7 +94,7 @@ void main() {
     for (final c in Cert.values) {
       expect(find.text('${c.title} certificate'), findsOneWidget);
     }
-    expect(find.text('Your balance right now, on Prime Bank letterhead'), findsOneWidget);
+    expect(find.text('Your balance right now, on ${Brand.bank} letterhead'), findsOneWidget);
     expect(find.text('Your proof of submission for this year'), findsOneWidget);
     expect(find.text('Certificates are free and ready in seconds, as a PDF you can share or save.'), findsOneWidget);
   });
@@ -125,7 +126,7 @@ void main() {
     // Off: the row explains how to turn it back on (not in the app).
     await _tap(t, _startsWith('Monthly interest'));
     expect(find.text('Since 18 Oct 2026. Your Transaction Account doesn’t earn interest.'), findsOneWidget);
-    expect(find.text('To turn it back on, visit any Prime Bank branch or call 16218.'), findsOneWidget);
+    expect(find.text('To turn it back on, visit any ${Brand.bank} branch or call ${Brand.hotline}.'), findsOneWidget);
     await _tap(t, find.widgetWithText(PNButton, 'Got it'));
     expect(_s.interestOn, isFalse);
   });
@@ -275,7 +276,7 @@ void main() {
     await _pump(t);
     await _tap(t, _startsWith('Upload tax return'));
     final tin = _pin(t, 'TIN');
-    expect((tin.value, tin.locked, tin.detail), ('6918 0082 8215', true, 'From your Prime Bank record'));
+    expect((tin.value, tin.locked, tin.detail), ('6918 0082 8215', true, 'From your ${Brand.bank} record'));
     expect(find.text('Which year’s return is it?'), findsOneWidget);
     await _tap(t, _startsWith('2025–26'));
     expect(_pin(t, 'Income year').detail, 'Return due by 30 Nov 2026');

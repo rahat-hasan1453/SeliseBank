@@ -1,13 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import '../../brand/brand_config.dart';
 
 /// Feedback & Support: the customer submits feedback or a complaint, then
 /// sees what they submitted. No thread: the bank doesn't reply in the app.
 /// Mocked until the support API.
 
 /// Lost card or fraud: the 24/7 line (to come from the bank).
-const fraudHotline = '16218';
+const fraudHotline = '$kBrandHotline';
 
 /// What can be attached: one image, up to 5 MB (the live app's rules).
 const attachTypes = ['jpg', 'jpeg', 'jpe', 'png', 'heic', 'heif', 'webp', 'gif', 'bmp', 'tif', 'tiff', 'avif'];
@@ -84,7 +85,7 @@ const complaintTree = <String, Map<String, List<String>>>{
   'Fund Transfer': {
     'To a bank account': ['Debited, not received', 'Sent to the wrong account', 'Delayed', 'Something else'],
     'To bKash or Nagad': ['Debited, not received', 'Sent to the wrong number', 'Something else'],
-    'Within Prime Bank': ['Debited, not received', 'Sent to the wrong account', 'Something else'],
+    'Within $kBrandBank': ['Debited, not received', 'Sent to the wrong account', 'Something else'],
   },
   'Card': {
     'Debit card': ['Card blocked', 'Charged twice', 'Transaction declined', 'Card not received', 'Something else'],

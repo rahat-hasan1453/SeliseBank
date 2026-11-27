@@ -17,6 +17,7 @@ import '../transfer/transfer_data.dart' show Favorite, mockFavorites, mockRecent
 import '../transfer/transfer_screen.dart';
 import 'upcoming_data.dart';
 import 'when_rows.dart';
+import '../../brand/brand_config.dart';
 
 /// What Upcoming Payments opens on, past the list.
 sealed class UpcomingIntent {
@@ -243,7 +244,7 @@ class _UpcomingScreenState extends State<UpcomingScreen> {
         to: Favorite(
           name: p.name,
           account: p.account ?? '',
-          bank: p.bank ?? 'Prime Bank',
+          bank: p.bank ?? '${Brand.bank}',
           color: p.color ?? const Color(0xFFB9A7FF),
           lastAmount: p.amount,
         ),
@@ -1671,8 +1672,8 @@ class _ActivitySheetState extends State<_ActivitySheet> {
             onPressed: () => shareReceiptImage(
               context,
               _receipt,
-              name: 'Prime NOW scheduled payment',
-              text: 'Prime NOW · Paid ${taka(p.amount)} to ${p.name}',
+              name: '${Brand.app} scheduled payment',
+              text: '${Brand.app} · Paid ${taka(p.amount)} to ${p.name}',
             ),
           ),
         ],

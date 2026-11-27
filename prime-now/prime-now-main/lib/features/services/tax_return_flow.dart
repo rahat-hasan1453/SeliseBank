@@ -8,6 +8,7 @@ import '../upgrade/upgrade_data.dart' show ProofFile;
 import '../upgrade/upgrade_screen.dart' show ProofFileRow, ProofPicker, UploadButton, pickProof;
 import 'services_data.dart';
 import 'services_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// Opens Upload Tax Return full screen (from Account Services, or Savings'
 /// "Upload tax return"); ✕ goes back.
@@ -97,7 +98,7 @@ class _TaxReturnFlowState extends State<TaxReturnFlow> {
     );
     return [
       if (_s.tinOnFile)
-        pin('tin', PNGlyph.fileText, 'TIN', _s.tinLabel, detail: 'From your Prime Bank record')
+        pin('tin', PNGlyph.fileText, 'TIN', _s.tinLabel, detail: 'From your ${Brand.bank} record')
       else if (_tin != null)
         pin('tin', PNGlyph.fileText, 'TIN', _spaced(_tin!), onEdit: () => setState(() => _tin = null)),
       if (_year != null)

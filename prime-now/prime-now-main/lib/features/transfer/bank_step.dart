@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../design_system/design_system.dart';
 import 'bank_data.dart';
-import 'transfer_data.dart' show ownBank, primeNow;
+import 'transfer_data.dart' show isOwnBank;
 import 'who_step.dart' show MatchHighlight, TransferLabel, transferMatch;
 
 /// "Which bank?", built like Q1: the pinned To card and the question, a list
@@ -276,9 +276,8 @@ class _BankStepState extends State<BankStep> {
   }
 }
 
-/// A bank's logo: content, like an avatar, on a white round plate. Prime Bank
-/// shows its mark in violet, Prime NOW its green N; banks without artwork
-/// show their monogram ("DBBL").
+/// A bank's logo: content, like an avatar, on a white round plate. The own
+/// bank shows the brand mark; other banks their monogram ("DBBL").
 class BankLogo extends StatelessWidget {
   const BankLogo({super.key, required this.bank, required this.size});
   final BankInfo bank;
@@ -286,18 +285,15 @@ class BankLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Prime Bank's plate: its short code, like the other banks' (its name is
-    // too long for the plate, and its logo isn't the Prime NOW one).
-    final mono = bank.name == ownBank ? 'PBL' : bank.monogram;
+    final mono = bank.monogram;
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
       decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-      // Prime NOW has its logo; Prime Bank's own logo is a different one, so
-      // its plate is the name, like any other bank's.
-      child: bank.name == primeNow
-          ? Image.asset('assets/dashboard/logo.png', width: size * .72)
+      // The app's own bank shows the brand mark; others their monogram.
+      child: isOwnBank(bank.name)
+          ? PNLogoMark(width: size * .62)
           : Padding(
               padding: EdgeInsets.all(size * .12),
               child: FittedBox(

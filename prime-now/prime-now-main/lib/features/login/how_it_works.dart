@@ -4,6 +4,7 @@ import '../../design_system/design_system.dart';
 import '../onboarding/onboarding_ui.dart';
 import '../transfer/flow_ui.dart' show FlowHeader, SpringIn;
 import 'login_screens.dart' show PillTag;
+import '../../brand/brand_config.dart';
 
 /// "How it works": the login update on one scrolling page. A numbered
 /// timeline of five glass cards, each with a light looping picture of the
@@ -39,7 +40,7 @@ class HowItWorksView extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       children: [
-                        const TextSpan(text: 'Same Prime NOW, '),
+                        const TextSpan(text: 'Same $kBrandApp, '),
                         TextSpan(
                           text: 'updated',
                           style: TextStyle(color: c.accentWord),

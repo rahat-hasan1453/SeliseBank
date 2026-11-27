@@ -4,6 +4,7 @@ import 'package:prime_now/design_system/design_system.dart';
 import 'package:prime_now/features/account/my_qr_card.dart';
 import 'package:prime_now/features/settings/settings_screen.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 Future<void> _open(
   WidgetTester t, {
@@ -50,7 +51,7 @@ void main() {
     expect(qr.errorCorrectionLevel, QrErrorCorrectLevel.H);
     expect(t.widget<MyQrCard>(find.byType(MyQrCard)).data, contains('9621'));
     expect(find.text('Mariah Khatun'), findsOneWidget);
-    expect(find.text('Prime NOW •• 9621'), findsOneWidget);
+    expect(find.text('${Brand.app} •• 9621'), findsOneWidget);
     // The sheet around it is unchanged.
     expect(find.text('Save image'), findsOneWidget);
     expect(find.text('Share'), findsOneWidget);
@@ -63,7 +64,7 @@ void main() {
     expect(find.byType(MyQrCard), findsOneWidget);
     expect(find.byType(QrImageView), findsOneWidget);
     expect(find.text('Rahman Traders'), findsOneWidget);
-    expect(find.text('Prime NOW •• 4471'), findsOneWidget);
+    expect(find.text('${Brand.app} •• 4471'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 

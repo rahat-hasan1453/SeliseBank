@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../design_system/design_system.dart';
 import '../bills/bill_data.dart' show BillConfig;
 import '../business/business_mode.dart' show businessData, inBusiness;
+import '../../brand/brand_config.dart';
 
 /// Upcoming Payments: transfers and bill payments scheduled to pay
 /// automatically, once or on repeat, and what happened to the ones that
@@ -319,7 +320,7 @@ class UpcomingBook extends ChangeNotifier {
   DateTime get today => dayOf(now);
 
   /// The account payments leave from.
-  String from = 'Prime NOW ••9621';
+  String from = '${Brand.app} ••9621';
 
   /// Show the demo schedules and history (customers with history; Home turns
   /// it off for a new customer, who sees only what they schedule). Home sets
@@ -526,7 +527,7 @@ List<ScheduledPayment> seedSchedules(DateTime Function(int y, int m, int d) d) =
     id: 'nabil',
     kind: PayKind.transfer,
     name: 'Nabil Hasan',
-    sub: 'Prime Bank · A/C ••7781',
+    sub: '${Brand.bank} · A/C ••7781',
     initials: 'NH',
     color: const Color(0xFFE2D2FF),
     amount: 3000,
@@ -537,7 +538,7 @@ List<ScheduledPayment> seedSchedules(DateTime Function(int y, int m, int d) d) =
     minute: 0,
     note: 'Paying back',
     account: '2101447781',
-    bank: 'Prime Bank',
+    bank: '${Brand.bank}',
     seed: true,
   ),
   ScheduledPayment(
@@ -674,7 +675,7 @@ List<ScheduledPayment> seedSchedules(DateTime Function(int y, int m, int d) d) =
     id: 'ammu',
     kind: PayKind.transfer,
     name: 'Ammu',
-    sub: 'Prime Bank · A/C ••4402',
+    sub: '${Brand.bank} · A/C ••4402',
     initials: 'AM',
     color: const Color(0xFFFFC9B0),
     amount: 10000,
@@ -684,14 +685,14 @@ List<ScheduledPayment> seedSchedules(DateTime Function(int y, int m, int d) d) =
     minute: 0,
     note: 'Monthly allowance',
     account: '2101004402',
-    bank: 'Prime Bank',
+    bank: '${Brand.bank}',
     seed: true,
   ),
   ScheduledPayment(
     id: 'karim',
     kind: PayKind.transfer,
     name: 'Karim Uddin',
-    sub: 'Prime Bank · A/C ••0120',
+    sub: '${Brand.bank} · A/C ••0120',
     initials: 'KU',
     color: const Color(0xFFB9E4FF),
     amount: 18000,
@@ -701,7 +702,7 @@ List<ScheduledPayment> seedSchedules(DateTime Function(int y, int m, int d) d) =
     minute: 0,
     note: 'House rent',
     account: '2101000120',
-    bank: 'Prime Bank',
+    bank: '${Brand.bank}',
     seed: true,
   ),
   ScheduledPayment(

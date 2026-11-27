@@ -20,6 +20,7 @@ import 'security_screen.dart';
 import '../business/business_mode.dart' show businessLast4, businessName, inBusiness;
 import '../business/business_settings.dart';
 import '../business/business_ui.dart' show BusinessSeal;
+import '../../brand/brand_config.dart';
 
 export 'security_screen.dart' show SecurityPage;
 
@@ -195,7 +196,7 @@ class SettingsView extends StatelessWidget {
   Future<void> _logout(BuildContext context) async {
     final ok = await showPNAlert(
       context,
-      title: 'Log out of Prime NOW?',
+      title: 'Log out of ${Brand.app}?',
       message: 'You’ll need ${settings.profile.biometric} or your mPIN to get back in.',
       confirmLabel: 'Log out',
     );
@@ -701,7 +702,7 @@ class PreferencesPage extends StatelessWidget {
               title: 'Notifications',
               line: '${settings.notifications ? 'On' : 'Off'} · change it in your phone’s Settings',
               external: true,
-              onTap: () => showPNToast(context, 'Opens Prime NOW in your phone’s Settings'),
+              onTap: () => showPNToast(context, 'Opens ${Brand.app} in your phone’s Settings'),
             ),
             SettingsRow(
               glyph: PNGlyph.globe,
@@ -718,6 +719,7 @@ class PreferencesPage extends StatelessWidget {
             const ThemeRow(),
           ],
         ),
+        if (!inBusiness) const SettingsGroup(label: 'Bank', rows: [BrandDiscs()]),
         if (!inBusiness) const SettingsGroup(label: 'Skin', rows: [SkinDiscs()]),
         Builder(
           builder: (context) => SettingsGroup(
@@ -789,7 +791,7 @@ class HelpPage extends StatelessWidget {
         SettingsGroup(
           label: 'Learn',
           rows: [
-            web(PNGlyph.info, 'About Prime NOW'),
+            web(PNGlyph.info, 'About ${Brand.app}'),
             web(PNGlyph.helpCircle, 'FAQ'),
             web(PNGlyph.lightbulb, 'Security tips'),
           ],
@@ -868,6 +870,74 @@ void _inner(BuildContext context, Widget page) =>
     Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => ObPage(child: page)));
 
 
+
+/// Bank: the sample brands as circles of their own mark, the name under each.
+/// Picking one re-brands the whole app (names, logo and colours): the pitch's
+/// "this is your bank" moment.
+class BrandDiscs extends StatelessWidget {
+  const BrandDiscs({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = AppScope.maybeOf(context);
+    final current = settings?.brand ?? Brand.current;
+    final c = context.pn.colors;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 15, 16, 11),
+      child: Row(
+        children: [
+          for (final b in BrandConfig.all)
+            Expanded(
+              child: PNPressable(
+                onTap: () {
+                  if (settings == null || b == current) return;
+                  settings.brand = b;
+                  showPNToast(context, 'Now ${b.appName}');
+                },
+                scale: .96,
+                semanticLabel: '${b.appName}${b == current ? ', selected' : ''}',
+                child: Column(
+                  children: [
+                    AnimatedContainer(
+                      duration: PNMotion.base,
+                      width: 51,
+                      height: 51,
+                      padding: EdgeInsets.all(b == current ? 4 : 4.5),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: b == current ? Colors.white : Colors.white.withValues(alpha: .16),
+                          width: b == current ? 2.5 : 1,
+                        ),
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [b.markTop, b.markBottom],
+                          ),
+                        ),
+                        child: const Center(child: PNLogoMark(width: 24, color: Colors.white)),
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      b.appName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: PNTypography.caption1Semi.copyWith(color: c.textPrimary, fontSize: 13),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 /// Skin: four circles in the skins' own colours, the name under each; the
 /// picked one has a white ring and a tick.

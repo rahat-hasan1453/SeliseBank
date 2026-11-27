@@ -39,16 +39,15 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('the logo is Prime NOW’s: its plate draws the whole mark; Prime Bank’s is its name', (t) async {
+  testWidgets('the logo mark keeps its box; the own bank’s plate is the mark', (t) async {
     // The mark itself: the whole logo, dot included.
     await pump(t, const Center(child: PNLogoMark(width: 30)));
     expect(t.getSize(find.byType(PNLogoMark)).aspectRatio, closeTo(PNLogoMark.aspect, .01));
-    // Prime NOW's plate is its logo artwork (dot included).
-    await pump(t, Center(child: BankLogo(bank: bankNamed(primeNow)!, size: 38)));
-    expect(find.text('Prime NOW'), findsNothing);
-    // Prime Bank has a different logo: its plate is the name, like any bank's.
+    // The own bank's plate is the brand mark.
     await pump(t, Center(child: BankLogo(bank: bankNamed(ownBank)!, size: 38)));
+    expect(find.byType(PNLogoMark), findsOneWidget);
+    // Another bank's plate is its monogram.
+    await pump(t, Center(child: BankLogo(bank: bankNamed('BRAC Bank')!, size: 38)));
     expect(find.byType(PNLogoMark), findsNothing);
-    expect(find.text('PBL'), findsOneWidget);
   });
 }

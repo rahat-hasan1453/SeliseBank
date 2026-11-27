@@ -12,6 +12,7 @@ import '../dashboard/dashboard_assets.dart';
 import '../onboarding/onboarding_ui.dart' show Choice;
 import '../transfer/flow_ui.dart';
 import 'services_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Building blocks for Account Services' conversations: a question whose
 /// answer lands as a pin on the same page, the certificate paper, and its
@@ -254,7 +255,7 @@ class CertificatePaper extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Image.asset(DashAssets.logo, height: 22 * k),
-                  Text('Prime NOW', style: PNTypography.bodySemi.copyWith(color: _brand, fontSize: 13 * k)),
+                  Text('${Brand.app}', style: PNTypography.bodySemi.copyWith(color: _brand, fontSize: 13 * k)),
                 ],
               ),
               SizedBox(height: 4 * k),
@@ -373,7 +374,7 @@ Future<Uint8List> certificatePdf(Certificate c) async {
   // Poppins has no ৳: the Bengali font draws it.
   final bengali = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSansBengali-Regular.ttf'));
   final logo = pw.MemoryImage((await rootBundle.load(DashAssets.logo)).buffer.asUint8List());
-  final doc = pw.Document(title: '${c.cert.title} Certificate', author: 'Prime Bank PLC');
+  final doc = pw.Document(title: '${c.cert.title} Certificate', author: '${Brand.legal}');
   final label = pw.TextStyle(font: bold, fontSize: 8, color: PdfColor.fromInt(0xFF6B6674), fontFallback: [bengali]);
   final value = pw.TextStyle(font: bold, fontSize: 9.5, color: PdfColor.fromInt(0xFF1D1A22), fontFallback: [bengali]);
   doc.addPage(
@@ -388,7 +389,7 @@ Future<Uint8List> certificatePdf(Certificate c) async {
             children: [
               pw.Image(logo, height: 30),
               pw.Text(
-                'Prime NOW',
+                '${Brand.app}',
                 style: pw.TextStyle(font: bold, fontSize: 18, color: PdfColor.fromInt(0xFF5B2EE0)),
               ),
             ],
@@ -428,7 +429,7 @@ Future<Uint8List> certificatePdf(Certificate c) async {
           ],
           pw.Spacer(),
           pw.Text(
-            'This is a system-generated certificate from Prime Bank PLC and needs no signature.',
+            'This is a system-generated certificate from ${Brand.legal} and needs no signature.',
             style: pw.TextStyle(font: regular, fontSize: 8, color: PdfColor.fromInt(0xFF6B6674)),
           ),
         ],

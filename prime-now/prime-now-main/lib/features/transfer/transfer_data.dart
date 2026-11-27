@@ -2,16 +2,17 @@ import 'package:flutter/painting.dart';
 
 import 'bank_data.dart';
 import 'account_directory.dart' show accountHolder;
+import '../../brand/brand_config.dart';
 
-/// The user's own bank. Prime NOW is Prime Bank's app: "Prime NOW" is the
-/// brand, "Prime Bank" is the bank name shown on accounts and transfers.
-const ownBank = 'Prime Bank';
+/// The user's own bank: the name shown on accounts and transfers.
+const ownBank = kBrandBank;
 
-/// Prime NOW accounts, listed as their own bank on "Which bank?". Same bank
-/// group as [ownBank]: instant, no speed to pick, names looked up.
-const primeNow = 'Prime NOW';
+/// The app's accounts, when the brand names the app apart from the bank
+/// (listed as a bank of their own on "Which bank?"). Same bank group as
+/// [ownBank]: instant, no speed to pick, names looked up.
+const primeNow = kBrandApp;
 
-/// Transfers that stay inside Prime Bank (Prime Bank or Prime NOW).
+/// Transfers that stay inside the own bank.
 bool isOwnBank(String? bank) => bank == ownBank || bank == primeNow;
 
 /// A bank name as received (QR, pasted details): the app's brand name means

@@ -8,6 +8,7 @@ import 'package:prime_now/features/card/card_state.dart';
 import 'package:prime_now/features/onboarding/onboarding_data.dart' show easyCardPin;
 import 'package:prime_now/features/settings/settings_data.dart';
 import 'package:prime_now/features/transfer/transfer_keypad.dart' show SlideToSend;
+import 'package:prime_now/brand/brand_config.dart';
 
 /// Card Management: the card's states on Home and its five flows.
 
@@ -294,7 +295,7 @@ void main() {
       );
       await t.tap(find.text('open'));
       await _settle(t);
-      expect(find.text('Allow Prime NOW to use the camera'), findsOneWidget);
+      expect(find.text('Allow ${Brand.app} to use the camera'), findsOneWidget);
       await _tap(t, find.text('Type the code instead'));
       expect(find.text('Enter the code under the QR'), findsOneWidget);
     });

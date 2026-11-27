@@ -25,6 +25,7 @@ import 'biller_picker.dart';
 import 'otp_sheet.dart';
 import '../dashboard/data/latest_release.dart' show inLatest, latestRecord;
 import '../transactions/data/transactions.dart' show TxnCategory;
+import '../../brand/brand_config.dart';
 
 /// Pay Bill, in Transfer's conversational style: "Which bill are you
 /// paying?", then the biller's own questions one at a time (from its schema),
@@ -814,8 +815,8 @@ class _BillPayScreenState extends State<BillPayScreen> {
       onSchedule: _scheduleThis,
       scheduled: _scheduledFromSuccess != null,
       onDone: () => Navigator.of(context).maybePop(),
-      shareName: 'Prime NOW bill ${f.reference}',
-      shareText: 'Prime NOW bill payment · Transaction ID ${f.reference}',
+      shareName: '${Brand.app} bill ${f.reference}',
+      shareText: '${Brand.app} bill payment · Transaction ID ${f.reference}',
     );
   }
 

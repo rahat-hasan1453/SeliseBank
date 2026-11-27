@@ -8,6 +8,7 @@ import 'package:prime_now/features/onboarding/onboarding_ui.dart';
 import 'package:prime_now/features/settings/security_screen.dart';
 import 'package:prime_now/features/settings/settings_data.dart';
 import 'package:prime_now/features/transfer/flow_ui.dart' show PinnedCard;
+import 'package:prime_now/brand/brand_config.dart';
 
 /// Settings → Login and Security: Change mPIN, Reset username, Face ID and
 /// Touch ID (the approved prototype's behaviour).
@@ -412,7 +413,7 @@ void main() {
       expect(find.text('Enter your mPIN'), findsOneWidget);
     });
 
-    testWidgets('not set up on the phone, or off for Prime NOW: Open phone Settings', (t) async {
+    testWidgets('not set up on the phone, or off for ${Brand.app}: Open phone Settings', (t) async {
       await _pump(t);
       _s.setHardware(PhoneBiometrics.touch);
       _s.setDemo(enrolled: true);
@@ -426,7 +427,7 @@ void main() {
       expect(_s.notEnrolled, isFalse); // shown once, then off
       expect(find.text('Then come back and turn it on here.'), findsOneWidget);
       await _tap(t, _all('Open phone Settings'));
-      expect(find.text('Opens Prime NOW in the phone’s Settings'), findsOneWidget);
+      expect(find.text('Opens ${Brand.app} in the phone’s Settings'), findsOneWidget);
       await _settle(t, 30);
 
       _s.setDemo(permission: true);
@@ -434,8 +435,8 @@ void main() {
       await _settle(t);
       await _keys(t, '482915');
       await _settle(t);
-      expect(find.text('Allow Prime NOW to use Touch ID'), findsOneWidget);
-      expect(find.text('It’s turned off for Prime NOW in your phone’s Settings.'), findsOneWidget);
+      expect(find.text('Allow ${Brand.app} to use Touch ID'), findsOneWidget);
+      expect(find.text('It’s turned off for ${Brand.app} in your phone’s Settings.'), findsOneWidget);
       await _tap(t, _all('Not now'));
       expect(_s.isOn(Biometric.touch), isFalse);
       expect(_checks, isEmpty);

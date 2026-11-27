@@ -6,6 +6,7 @@ import '../../addmoney/add_money_data.dart';
 import '../../addmoney/add_money_screen.dart' show SourceAvatar, sampleAddMoneyBook;
 import '../data/home_controller.dart';
 import '../overlays/widget_sheets.dart' show showGlassSheet;
+import '../../../brand/brand_config.dart';
 
 /// Opens Add Money from the widget: [from] prefilled (on the amount step), or
 /// with an [amount] too (on the review; the code check still runs), or
@@ -107,7 +108,7 @@ class AddMoneyWidget extends StatelessWidget {
                     const PNAccentTitle('Add', ' Money', compact: true),
                     // The balance stays hidden on Home, as everywhere.
                     Text(
-                      'To Prime NOW ••${last4.substring(last4.length - 4)} · ৳ ••••',
+                      'To ${Brand.app} ••${last4.substring(last4.length - 4)} · ৳ ••••',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: PNTypography.caption1.copyWith(color: c.textSecondary),
@@ -124,7 +125,7 @@ class AddMoneyWidget extends StatelessWidget {
             _SourceRow(
               avatar: PNGlassIcon(size: 34, child: PNIcon(PNGlyph.plus, size: 16, color: c.textPrimary)),
               title: 'Add your first source',
-              line: 'A Prime Bank account or card',
+              line: 'A ${Brand.bank} account or card',
               onTap: () => add(newSource: true),
             )
           else

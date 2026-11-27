@@ -12,6 +12,7 @@ import 'family_data.dart';
 import 'family_kid_card.dart';
 import 'family_task_sheet.dart' show SheetTop;
 import 'family_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// A child's settings: their card, their limits, and when they need the
 /// parent's OK. Anything that gives the child more freedom asks for the
@@ -131,8 +132,8 @@ class _KidSettingsPageState extends State<KidSettingsPage> {
             Text('A card for ${_k.name}', style: PNTypography.titleL.copyWith(color: c.textPrimary)),
             const SizedBox(height: 14),
             InfoLines([
-              (PNGlyph.card, 'Free. A numberless Prime NOW debit card.'),
-              (PNGlyph.eye, 'The card details live in ${_k.possessive} Prime NOW Kids app.'),
+              (PNGlyph.card, 'Free. A numberless ${Brand.app} debit card.'),
+              (PNGlyph.eye, 'The card details live in ${_k.possessive} ${Brand.app} Kids app.'),
               (PNGlyph.shield, 'You set the limits and when ${_k.name} needs your OK.'),
             ]),
             const SizedBox(height: 14),

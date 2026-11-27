@@ -6,6 +6,7 @@ import 'package:prime_now/features/addmoney/add_money_screen.dart';
 import 'package:prime_now/features/dashboard/data/home_controller.dart';
 import 'package:prime_now/features/dashboard/widgets/add_money_widget.dart';
 import 'package:prime_now/features/dashboard/widgets/home_tiles.dart' show HomeGrid;
+import 'package:prime_now/brand/brand_config.dart';
 
 final _now = DateTime(2026, 10, 15, 10);
 
@@ -122,7 +123,7 @@ void main() {
   testWidgets('Large: destination, three recent sources with their last add, quick amounts', (t) async {
     final book = AddMoneyBook.sample(now: _now);
     final calls = await _pump(t, TileSize.l, book);
-    expect(find.text('To Prime NOW ••9621 · ৳ ••••'), findsOneWidget);
+    expect(find.text('To ${Brand.app} ••9621 · ৳ ••••'), findsOneWidget);
     expect(find.text('Your sources'), findsOneWidget);
     expect(find.text('Account ••5267'), findsOneWidget);
     expect(find.text('Last added ৳15,000 · 4 Oct'), findsOneWidget);

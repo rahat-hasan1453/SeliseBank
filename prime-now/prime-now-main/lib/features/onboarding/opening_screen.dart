@@ -10,6 +10,7 @@ import 'nominee_list.dart';
 import 'nominee_sheet.dart';
 import 'onboarding_data.dart';
 import 'onboarding_ui.dart';
+import '../../brand/brand_config.dart';
 
 const _stepCards = <Ready>[
   (
@@ -23,7 +24,7 @@ const _stepCards = <Ready>[
   (
     glyph: PNGlyph.bank,
     color: Color(0xFFFFD59E),
-    title: 'Your Prime Bank account',
+    title: 'Your $kBrandBank account',
     line: 'Only if you already bank with us',
   ),
   (glyph: PNGlyph.home, color: Color(0xFF9EE6C4), title: 'A few more details', line: 'Address, family and work'),
@@ -296,7 +297,7 @@ class _OpeningViewState extends State<OpeningView> {
         ]),
         const SizedBox(height: 4),
         Text(
-          'By answering, you agree Prime Bank may share this with tax authorities if required, and you’ll tell us '
+          'By answering, you agree ${Brand.bank} may share this with tax authorities if required, and you’ll tell us '
           'within 30 days if it changes.',
           style: PNTypography.caption2.copyWith(color: c.textSecondary.withValues(alpha: .8), height: 1.5),
         ),
@@ -438,7 +439,7 @@ class _OpeningViewState extends State<OpeningView> {
       return (
         [
           const SizedBox(height: 14),
-          const FlowQuestion(key: ValueKey('link-done'), title: 'Your Prime Bank account is linked'),
+          const FlowQuestion(key: ValueKey('link-done'), title: 'Your $kBrandBank account is linked'),
           const SizedBox(height: 14),
           ReadOut([('Number on record', _f.nid?.recordPhone ?? '')]),
           const SizedBox(height: 14),
@@ -453,7 +454,7 @@ class _OpeningViewState extends State<OpeningView> {
         FlowQuestion(
           key: const ValueKey('link'),
           title: 'Welcome back, ${_f.greetName}. You already bank with us.',
-          subtitle: 'We’ll link your Prime Bank account to Prime NOW. The code goes to the number on your bank record.',
+          subtitle: 'We’ll link your ${Brand.bank} account to ${Brand.app}. The code goes to the number on your bank record.',
         ),
         const SizedBox(height: 14),
         ReadOut([('Number on record', _f.nid?.recordPhone ?? '')]),
@@ -623,7 +624,7 @@ class _OpeningViewState extends State<OpeningView> {
             key: const ValueKey('details-review'),
             title: lock ? 'Is this still right?' : 'All good?',
             subtitle: lock
-                ? 'From your Prime Bank record. Marital status and occupation can change, tap either to update it.'
+                ? 'From your ${Brand.bank} record. Marital status and occupation can change, tap either to update it.'
                 : 'Tap any answer to change it.',
           ),
         ];
@@ -645,7 +646,7 @@ class _OpeningViewState extends State<OpeningView> {
             key: ValueKey('nom-empty'),
             title: 'Add your nominees',
             subtitle:
-                'A nominee is the person Prime Bank pays your account’s money to if you pass away. You can add up to '
+                'A nominee is the person $kBrandBank pays your account’s money to if you pass away. You can add up to '
                 '10 and decide each one’s share.',
           ),
           const SizedBox(height: 16),

@@ -39,7 +39,7 @@ Future<List<String?>> _pump(WidgetTester t, TileSize size, SettingsState s) asyn
 }
 
 void main() {
-  test('Settings offers S, M and L; the Dock holds no apps (Bangla QR and NOW Buddy)', () {
+  test('Settings offers S, M and L; the Dock holds no apps (Bangla QR and Assistant)', () {
     expect(widgetSizesFor(PNApp.settings), [TileSize.s, TileSize.m, TileSize.l]);
     expect(HomeController().dock, isEmpty);
     expect(HomeController().layout.whereType<AppItem>().where((i) => i.app == PNApp.settings).single.size, TileSize.icon);

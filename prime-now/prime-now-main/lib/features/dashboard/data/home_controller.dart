@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../brand/feature_flags.dart';
 import '../../../design_system/design_system.dart';
 import '../../transactions/data/money_flow_history.dart';
 import '../../business/business_mode.dart' show inBusiness;
@@ -193,6 +194,7 @@ class HomeController extends ChangeNotifier {
 
   /// Whether [app] belongs on this Home (Add Widget offers only these).
   static bool fits(PNApp app, {required bool business, bool latest = false}) =>
+      FeatureFlags.on(app) &&
       !(business ? notInBusiness : onlyInBusiness).contains(app) && !(latest && notInLatest.contains(app));
 
   /// Apps the released app doesn't have (Latest release leaves them out).
@@ -219,11 +221,25 @@ class HomeController extends ChangeNotifier {
     AppItem(PNApp.support, TileSize.m),
   ];
 
-  List<HomeItem> _defaults() => business
-      ? businessLayout()
-      : latest
-      ? latestLayout()
-      : defaultLayout();
+  List<HomeItem> _defaults() => gated(
+    business
+        ? businessLayout()
+        : latest
+        ? latestLayout()
+        : defaultLayout(),
+  );
+
+  /// [items] without the apps [FeatureFlags] turns off (folders keep the
+  /// rest, and go when nothing is left).
+  static List<HomeItem> gated(List<HomeItem> items) => [
+    for (final it in items)
+      switch (it) {
+        AppItem(:final app) when !FeatureFlags.on(app) => null,
+        FolderItem(:final apps) when !apps.every(FeatureFlags.on) =>
+          apps.any(FeatureFlags.on) ? it.copyWith(apps: apps.where(FeatureFlags.on).toList()) : null,
+        _ => it,
+      },
+  ].nonNulls.toList();
 
   late List<HomeItem> layout = _defaults();
 
@@ -266,7 +282,7 @@ class HomeController extends ChangeNotifier {
   }
 
   /// What a removed icon or widget says: its app now waits in App NOW.
-  static const removedToAppNow = 'Removed: find it in App NOW';
+  static const removedToAppNow = 'Removed: find it in All Apps';
 
   /// The apps App NOW lists: every app of this Home that isn't on it as an
   /// icon or a widget (in a folder counts as on Home). App NOW itself always
@@ -376,7 +392,7 @@ class HomeController extends ChangeNotifier {
       case ChecklistItem():
         return hideChecklist();
       case AppItem(:final app):
-        if (app == PNApp.appnow) return 'App NOW always stays on Home';
+        if (app == PNApp.appnow) return 'All Apps always stays on Home';
         _set(() {
           layout = layout.where((x) => x.id != id).toList();
           hidden = [...hidden, app];
@@ -484,7 +500,7 @@ class HomeController extends ChangeNotifier {
     return (openFolder: null, toast: null);
   }
 
-  static const dockFull = 'The dock holds 4 apps plus NOW Buddy';
+  static const dockFull = 'The dock holds 4 apps plus Assistant';
 
   /// Drops [id] on the Dock at [at] (0 = first; never after NOW Buddy). A
   /// docked app moves; a Home app (or a widget, as its icon) joins if there's
@@ -642,9 +658,9 @@ class HomeController extends ChangeNotifier {
       }
       final st = HomeSettings.fromJson((j['settings'] as Map).cast<String, Object?>());
       // Apply only once everything parsed.
-      layout = l;
+      layout = gated(l);
       dock = const [];
-      hidden = hid;
+      hidden = hid.where(FeatureFlags.on).toList();
       settings = st;
       notifyListeners();
     } catch (_) {

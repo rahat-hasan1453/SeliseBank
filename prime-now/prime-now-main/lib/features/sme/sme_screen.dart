@@ -20,6 +20,7 @@ import '../upgrade/upgrade_data.dart' show ProofFile;
 import '../transfer/flow_ui.dart';
 import '../upgrade/upgrade_screen.dart' show pickProof, ProofPicker, UploadButton, ProofFileRow;
 import 'sme_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Opens Business (SME) over Home: it rises from the bottom. Before the
 /// business account is open it's the opening (intro, steps, review); once
@@ -845,7 +846,7 @@ class _Home extends StatelessWidget {
                   Text('Under review', style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
                   const SizedBox(height: 4),
                   Text(
-                    'Prime Bank is checking the business before opening its account. Someone will call you within 3 working days, and may visit the business address.',
+                    '${Brand.bank} is checking the business before opening its account. Someone will call you within 3 working days, and may visit the business address.',
                     style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13),
                   ),
                 ],
@@ -1215,7 +1216,7 @@ class _Face extends StatelessWidget {
       SizedBox(height: 14),
       FlowQuestion(
         title: 'Check it’s you',
-        subtitle: 'Prime Bank needs a fresh face check for a business account, even though your personal account has one. It takes a few seconds.',
+        subtitle: '$kBrandBank needs a fresh face check for a business account, even though your personal account has one. It takes a few seconds.',
       ),
       SizedBox(height: 16),
       InfoLines([
@@ -1345,7 +1346,7 @@ class _Review extends StatelessWidget {
         const SizedBox(height: 14),
         FlowQuestion(
           title: 'Check and open',
-          subtitle: 'Prime Bank opens an SME Current Account for ${b.name}, in your name.',
+          subtitle: '${Brand.bank} opens an SME Current Account for ${b.name}, in your name.',
         ),
         const ObLabel('Business'),
         ReadOut([
@@ -1361,7 +1362,7 @@ class _Review extends StatelessWidget {
         ReadOut([('BIN certificate', b.bin?.name ?? '—'), ('Trade licence', b.licence?.name ?? '—')]),
         const ObLabel('Owner and nominees'),
         ReadOut([('Owner', profile.name), ...nominees]),
-        const _Fine('By opening the account, you agree to Prime Bank’s terms for SME accounts.'),
+        const _Fine('By opening the account, you agree to $kBrandBank’s terms for SME accounts.'),
       ],
     );
   }
@@ -1410,7 +1411,7 @@ class _Checking extends StatelessWidget {
     ),
     title: 'We’re checking',
     accent: 'your business',
-    text: 'Prime Bank needs to confirm a few details before opening the account. Someone will call you within 3 working days, and may visit the business address.',
+    text: '${Brand.bank} needs to confirm a few details before opening the account. Someone will call you within 3 working days, and may visit the business address.',
     button: 'Done',
     onButton: () => sme.go(SmePage.home),
   );

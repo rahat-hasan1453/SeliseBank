@@ -12,6 +12,7 @@ import '../transfer/transfer_flow.dart' show receiptDateTime;
 import '../transfer/transfer_keypad.dart';
 import 'advance_data.dart';
 import '../business/business_mode.dart' show inBusiness;
+import '../../brand/brand_config.dart';
 
 /// The sample customer's book, kept for the session so an advance taken or
 /// repaid is still there when NOW Advance is opened again.
@@ -232,7 +233,7 @@ class _AdvanceScreenState extends State<AdvanceScreen> {
       return _Empty(
         title: 'An advance needs a fixed deposit',
         text:
-            'NOW Advance lends against a fixed deposit you hold with Prime Bank. '
+            'NOW Advance lends against a fixed deposit you hold with ${Brand.bank}. '
             'Open one, and you can borrow up to ${advanceTaka(b.limit)} here.',
       );
     }
@@ -585,7 +586,7 @@ class _AdvanceScreenState extends State<AdvanceScreen> {
                 // The breakdown was on the option; with one option it was never seen.
                 if (only)
                   for (final (label, value) in chosen.lines) _PanelRow(label, advanceTaka(value)),
-                const _PanelRow('From', 'Prime NOW Transaction Account'),
+                const _PanelRow('From', '$kBrandApp Transaction Account'),
                 const SizedBox(height: 4),
                 Row(
                   children: [
@@ -658,7 +659,7 @@ class _AdvanceScreenState extends State<AdvanceScreen> {
       action: (icon: PNGlyph.fileText, label: 'View advance', onTap: () => _openAdvance(a)),
       // Back to the advance, or to the overview once it is repaid.
       onDone: () => r.got || a.closed ? _go(_View.home) : _openAdvance(a),
-      shareName: 'Prime NOW Advance ${r.reference}',
+      shareName: '${Brand.app} Advance ${r.reference}',
       shareText: 'NOW Advance · Transaction ID ${r.reference}',
     );
   }

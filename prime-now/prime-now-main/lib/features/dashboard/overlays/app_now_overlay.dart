@@ -5,6 +5,7 @@ import '../../../design_system/design_system.dart';
 import '../data/home_controller.dart';
 import '../widgets/home_tiles.dart';
 import 'home_menu.dart';
+import '../../../brand/brand_config.dart';
 
 /// App NOW: a folder-style glass panel over the dimmed Home with every app
 /// that isn't on Home. A tap opens the app; a long press offers Add to Home
@@ -82,10 +83,10 @@ class AppNowPanel extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('App NOW', style: PNTypography.greeting.copyWith(fontSize: 24, color: ink)),
+                    Text('All Apps', style: PNTypography.greeting.copyWith(fontSize: 24, color: ink)),
                     const SizedBox(height: 4),
                     Text(
-                      'Every Prime NOW app in one place',
+                      'Every ${Brand.app} app in one place',
                       style: PNTypography.caption1.copyWith(color: ink.withValues(alpha: .8)),
                     ),
                     const SizedBox(height: 16),

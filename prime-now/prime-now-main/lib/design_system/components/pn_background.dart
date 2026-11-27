@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../brand/brand_config.dart';
 import '../theme/pn_skins.dart';
 import '../theme/pn_theme.dart';
 import '../tokens/pn_palette.dart';
@@ -53,10 +54,8 @@ class PNBrandShape extends StatelessWidget {
   }
 }
 
-/// The Prime NOW logo, whole: the N and its dot, in the logo's green (top
-/// to bottom, as on its artwork) or one [color] (Prime Bank's violet plate).
-/// [width] is the whole logo's; it's 336 × 182 in the N's units, the dot
-/// overlapping the N's top right.
+/// The brand's logo mark, in its gradient (top to bottom) or one [color].
+/// [width] is the whole mark's; its box is 336 × 182.
 class PNLogoMark extends StatelessWidget {
   const PNLogoMark({super.key, required this.width, this.color});
 
@@ -67,18 +66,28 @@ class PNLogoMark extends StatelessWidget {
 
   static String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
+  /// The brand's neutral mark: three rising pillars and a dot, in the same
+  /// 336 × 182 box the N used, so every placement keeps its size.
+  static const _shapes =
+      '<rect x="0" y="92" width="78" height="90" rx="39"/>'
+      '<rect x="104" y="46" width="78" height="136" rx="39"/>'
+      '<rect x="208" y="70" width="78" height="112" rx="39"/>'
+      '<circle cx="311" cy="29" r="25"/>';
+
   @override
   Widget build(BuildContext context) {
+    // Depend on the theme: a brand switch changes it, so the mark repaints
+    // even where it was built const.
+    Theme.of(context);
     final fill = color;
+    final b = Brand.current;
     final svg = fill == null
         ? '<svg viewBox="0 0 336 182" xmlns="http://www.w3.org/2000/svg"><defs>'
               '<linearGradient id="n" x1="0" y1="0" x2="0" y2="182" gradientUnits="userSpaceOnUse">'
-              '<stop offset="0" stop-color="#97F26F"/><stop offset="1" stop-color="#5FD356"/></linearGradient>'
-              '<linearGradient id="d" x1="0" y1="4" x2="0" y2="54" gradientUnits="userSpaceOnUse">'
-              '<stop offset="0" stop-color="#94F06E"/><stop offset="1" stop-color="#5FD457"/></linearGradient>'
-              '</defs><path fill="url(#n)" d="$_nPath"/><circle fill="url(#d)" cx="311" cy="29" r="25"/></svg>'
+              '<stop offset="0" stop-color="${_hex(b.markTop)}"/><stop offset="1" stop-color="${_hex(b.markBottom)}"/>'
+              '</linearGradient></defs><g fill="url(#n)">$_shapes</g></svg>'
         : '<svg viewBox="0 0 336 182" xmlns="http://www.w3.org/2000/svg"><g fill="${_hex(fill)}" '
-              'fill-opacity="${fill.a.toStringAsFixed(3)}"><path d="$_nPath"/><circle cx="311" cy="29" r="25"/></g></svg>';
+              'fill-opacity="${fill.a.toStringAsFixed(3)}">$_shapes</g></svg>';
     return SvgPicture.string(svg, width: width, height: width / aspect, fit: BoxFit.fill);
   }
 }

@@ -10,6 +10,7 @@ import 'package:prime_now/features/dashboard/widgets/first_time_widgets.dart';
 import 'package:prime_now/features/dashboard/widgets/home_tiles.dart' show homeNow, transferCandidates, transferPeople;
 import 'package:prime_now/features/transfer/recent_recipients.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart' show Favorite;
+import 'package:prime_now/brand/brand_config.dart';
 
 class _MemoryStore implements HomeStore {
   String? saved;
@@ -253,14 +254,14 @@ void main() {
     const karim = Favorite(
       name: 'Karim Uddin',
       account: '1234567890',
-      bank: 'Prime Bank',
+      bank: '$kBrandBank',
       color: Color(0xFFB9A7FF),
       lastAmount: 500,
     );
     const joy = Favorite(
       name: 'Joy Das',
       account: '9876543210',
-      bank: 'Prime Bank',
+      bank: '$kBrandBank',
       color: Color(0xFFB9A7FF),
       lastAmount: 650,
     );

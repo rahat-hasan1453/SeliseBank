@@ -8,6 +8,7 @@ import '../sme/sme_data.dart';
 import '../transactions/data/transactions.dart';
 import '../transfer/transfer_data.dart';
 import '../upcoming/upcoming_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Business mode (SME): one business per person. Once it's open, the whole
 /// app runs on the business account, with its own Home, data and look.
@@ -149,7 +150,7 @@ class BusinessData extends ChangeNotifier {
   void _build() {
     bennys = BennyBook(contacts: _active ? businessContacts() : [], historyOf: businessTransactions);
     upcoming = UpcomingBook(seeds: _active ? businessSchedules : (_) => const [])
-      ..from = 'Prime NOW ••${businessLast4.isEmpty ? '4471' : businessLast4}';
+      ..from = '${Brand.app} ••${businessLast4.isEmpty ? '4471' : businessLast4}';
   }
 
   /// Transfer's favourites: the starred Bennys with an account.

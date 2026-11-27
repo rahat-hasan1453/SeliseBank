@@ -1,4 +1,5 @@
 import '../../../design_system/design_system.dart';
+import '../../../brand/brand_config.dart';
 
 /// A label/value pair shown on widgets ("Exp." ৳ 10,690.00).
 typedef AppKv = ({String label, String value, PNTone tone});
@@ -34,7 +35,7 @@ const appCatalog = <PNApp, AppContent>{
     t1: 'Scan',
     t2: ' & Pay',
     title: 'Scan',
-    sub: 'Scan any Bangla QR or Prime NOW QR',
+    sub: 'Scan any Bangla QR or $kBrandApp QR',
     actions: ['Scan QR', 'My QR'],
   ),
   PNApp.myQr: AppContent(
@@ -90,7 +91,7 @@ const appCatalog = <PNApp, AppContent>{
     t1: 'My',
     t2: ' Bennys',
     title: 'My Bennys',
-    sub: 'People you pay on Prime NOW',
+    sub: 'People you pay on $kBrandApp',
     actions: ['Add a Benny', 'View all'],
   ),
   PNApp.settings: AppContent(
@@ -148,10 +149,10 @@ const appCatalog = <PNApp, AppContent>{
     t1: 'NOW',
     t2: ' Advance',
     title: 'NOW Advance',
-    sub: 'A loan product from Prime NOW.',
+    sub: 'A loan product from $kBrandApp.',
     actions: [],
   ),
-  PNApp.wegrow: AppContent(t1: 'We', t2: 'Grow', title: 'WeGrow', sub: 'A loan product from Prime NOW.', actions: []),
+  PNApp.wegrow: AppContent(t1: 'We', t2: 'Grow', title: 'WeGrow', sub: 'A loan product from $kBrandApp.', actions: []),
   PNApp.support: AppContent(
     t1: 'Feedback',
     t2: ' & Support',
@@ -187,8 +188,8 @@ const appCatalog = <PNApp, AppContent>{
   PNApp.appnow: AppContent(
     t1: 'App',
     t2: ' NOW',
-    title: 'App NOW',
-    sub: 'Every Prime NOW app in one place',
+    title: 'All Apps',
+    sub: 'Every $kBrandApp app in one place',
     actions: ['Browse apps'],
   ),
 };

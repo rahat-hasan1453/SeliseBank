@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../../design_system/design_system.dart';
 import '../dashboard/overlays/widget_sheets.dart' show showGlassSheet;
 import 'onboarding_data.dart';
+import '../../brand/brand_config.dart';
 
 /// The simulator has no camera: the NID capture and the face check are
 /// animated simulations, full screen and dark.
@@ -412,8 +413,8 @@ class _SampleNids extends StatelessWidget {
           style: PNTypography.caption1.copyWith(color: c.textSecondary),
         ),
         const SizedBox(height: 8),
-        row(Persona.existing, 'Mariah Khatun', 'Already banks with Prime Bank · existing-customer path'),
-        row(Persona.fresh, 'Rafiq Uddin', 'New to Prime Bank · new-customer path'),
+        row(Persona.existing, 'Mariah Khatun', 'Already banks with ${Brand.bank} · existing-customer path'),
+        row(Persona.fresh, 'Rafiq Uddin', 'New to ${Brand.bank} · new-customer path'),
       ],
     );
   }

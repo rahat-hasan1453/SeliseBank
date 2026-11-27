@@ -59,12 +59,12 @@ void main() {
     });
   });
 
-  testWidgets('the Dock is Bangla QR and NOW Buddy; My QR is a Home app', (t) async {
+  testWidgets('the Dock is Bangla QR and Assistant; My QR is a Home app', (t) async {
     await _pumpHome(t);
     final items = t.widgetList<PNPressable>(
       _inDock(find.byWidgetPredicate((w) => w is PNPressable && w.semanticLabel != null)),
     );
-    expect([for (final i in items) i.semanticLabel], ['Bangla QR', 'NOW Buddy']);
+    expect([for (final i in items) i.semanticLabel], ['Bangla QR', 'Assistant']);
     expect(_inDock(find.text('Scan')), findsNothing);
     expect(_inDock(find.text('My QR')), findsNothing);
     expect(_dockWidth(t), moreOrLessEquals(HomeDock.widthFor(2), epsilon: .5));
@@ -78,11 +78,11 @@ void main() {
     expect(find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Scanner'), findsOneWidget);
   });
 
-  testWidgets('NOW Buddy long-press offers its shortcuts only; Past chats opens the sheet', (t) async {
+  testWidgets('Assistant long-press offers its shortcuts only; Past chats opens the sheet', (t) async {
     await _pumpHome(t);
-    await t.longPress(_dockItem('NOW Buddy'));
+    await t.longPress(_dockItem('Assistant'));
     await t.pump(const Duration(milliseconds: 400));
-    expect(find.text('Ask NOW Buddy'), findsOneWidget);
+    expect(find.text('Ask Assistant'), findsOneWidget);
     expect(find.text('Scan & pay'), findsOneWidget);
     expect(find.text('Past chats'), findsOneWidget);
     expect(find.text('Remove from Dock'), findsNothing);
@@ -94,9 +94,9 @@ void main() {
     expect(find.text('Finished chats, kept for 90 days. Only you can see them.'), findsOneWidget);
   });
 
-  testWidgets('a tap on NOW Buddy opens it (no toast)', (t) async {
+  testWidgets('a tap on Assistant opens it (no toast)', (t) async {
     await _pumpHome(t);
-    await t.tap(_dockItem('NOW Buddy'));
+    await t.tap(_dockItem('Assistant'));
     for (var i = 0; i < 12; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -105,16 +105,16 @@ void main() {
 
   testWidgets('scrolling down hides the labels; scrolling up brings them back', (t) async {
     await _pumpHome(t);
-    expect(_inDock(find.text('NOW Buddy')), findsOneWidget);
+    expect(_inDock(find.text('Assistant')), findsOneWidget);
     final full = t.getSize(find.byType(HomeDock)).height;
     await t.drag(find.byType(SingleChildScrollView), const Offset(0, -300));
     await _settle(t);
-    expect(_inDock(find.text('NOW Buddy')), findsNothing);
+    expect(_inDock(find.text('Assistant')), findsNothing);
     expect(t.getSize(find.byType(HomeDock)).height, lessThan(full));
     expect(_dockWidth(t), moreOrLessEquals(HomeDock.widthFor(2, compact: true), epsilon: .5));
     await t.drag(find.byType(SingleChildScrollView), const Offset(0, 120));
     await _settle(t);
-    expect(_inDock(find.text('NOW Buddy')), findsOneWidget);
+    expect(_inDock(find.text('Assistant')), findsOneWidget);
     expect(t.getSize(find.byType(HomeDock)).height, full);
   });
 }

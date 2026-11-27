@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../brand/brand_config.dart';
 
 /// The signed-in customer's account summary, shared by Home screens and sheets.
 class AccountState extends ChangeNotifier {
@@ -8,21 +9,22 @@ class AccountState extends ChangeNotifier {
     this.balance = 86000.35,
     this.accountNo = '2901 2230 9621',
     this.simplified = true,
-    this.bankBranch = 'Prime Bank · Gulshan',
+    String? bankBranch,
     this.routingNo = '170261724',
     this.dailyUsed = 12500,
     this.dailyLimit = 50000,
     this.monthlyUsed = 160000,
     this.monthlyLimit = 200000,
-    this.receiveDetails = const [
+    List<({String label, String value})> receiveDetails = const [
       (label: 'Account No', value: '290122309621'),
       (label: 'Account Name', value: 'MARIAH KHATUN'),
-      (label: 'Bank Name', value: 'Prime Bank PLC'),
+      (label: 'Bank Name', value: '{legal}'),
       (label: 'Branch Name', value: 'Head Office'),
       (label: 'District Name', value: 'Dhaka South'),
       (label: 'Routing Number', value: '170272689'),
     ],
-  });
+  }) : _bankBranch = bankBranch,
+       _receiveDetails = receiveDetails;
 
   final String name;
   final String initials;
@@ -45,7 +47,8 @@ class AccountState extends ChangeNotifier {
   bool simplified;
 
   // Receive-money details. Placeholders until the account API provides them.
-  final String bankBranch;
+  final String? _bankBranch;
+  String get bankBranch => _bankBranch ?? '${Brand.bank} · Gulshan';
   final String routingNo;
 
   // Transfer limits (৳). Placeholders until the limits API exists.
@@ -62,7 +65,10 @@ class AccountState extends ChangeNotifier {
 
   /// Details shown under the receive QR, as the bank prints them.
   /// Placeholders until the account API provides them.
-  final List<({String label, String value})> receiveDetails;
+  final List<({String label, String value})> _receiveDetails;
+  List<({String label, String value})> get receiveDetails => [
+    for (final d in _receiveDetails) (label: d.label, value: Brand.fill(d.value)),
+  ];
 
   /// Deep link encoded into the receive QR: account, holder name and bank
   /// (so a Prime NOW scan gives a verified recipient), optionally an amount.
@@ -72,7 +78,7 @@ class AccountState extends ChangeNotifier {
     queryParameters: {
       'ac': accountNo.replaceAll(' ', ''),
       'name': name,
-      'bank': 'Prime Bank',
+      'bank': '${Brand.bank}',
       if (amount != null && amount > 0) 'amt': amount.toStringAsFixed(0),
     },
   ).toString();

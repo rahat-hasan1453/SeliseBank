@@ -95,7 +95,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
     if (_bankKind && !_prime && _branch == null) return 'A new bank needs its branch too.';
     return switch (_orig.kind) {
       _ when _prime =>
-        'A new number shows its name from Prime Bank before you can save. The name itself can’t be typed.',
+        'A new number shows its name from ${Brand.bank} before you can save. The name itself can’t be typed.',
       AccountKind.bank => 'Save only when something changed.',
       AccountKind.wallet => 'A number already saved for that wallet can’t be saved twice.',
       AccountKind.topup => 'The operator follows the number by itself.',
@@ -271,7 +271,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
                 label: 'Name',
                 leading: const GlyphAvatar(PNGlyph.check),
                 value: _lookingUp ? 'Looking it up…' : '✓ Verified · ${_holder ?? ''}',
-                detail: 'From Prime Bank',
+                detail: 'From ${Brand.bank}',
                 verified: !_lookingUp,
                 onEdit: null,
               ),

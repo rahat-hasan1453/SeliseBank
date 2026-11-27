@@ -9,6 +9,7 @@ import '../addmoney/add_money_screen.dart' show AddMoneyStart;
 import 'account_state.dart';
 import 'my_qr_card.dart';
 import '../business/business_mode.dart' show inBusiness;
+import '../../brand/brand_config.dart';
 
 /// Account bottom sheet, opened from the header's "My Account" capsule.
 ///
@@ -782,7 +783,7 @@ class ReceiveQr extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
       child: Semantics(
-        label: 'Your Prime NOW QR code',
+        label: 'Your ${Brand.app} QR code',
         image: true,
         child: Image.asset('assets/account/receive_qr.png', filterQuality: FilterQuality.none),
       ),

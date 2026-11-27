@@ -8,6 +8,7 @@ import '../transactions/data/money_flow_history.dart' show flowIn;
 import '../transactions/data/transactions.dart';
 import '../transfer/who_step.dart' show TransferLabel;
 import 'contacts_data.dart';
+import '../../brand/brand_config.dart';
 
 /// Money between the customer and one Benny: every transfer whose
 /// counterparty is them, at one of their saved accounts or their mobile number.
@@ -179,7 +180,7 @@ List<Txn> mockBennyTransactions([DateTime? now]) {
   const sumaiya = 'SUMAIYA RAHMAN', sumaiyaPhone = '01899887766';
   return [
     txn(farhan, phone, TxnLogo.bkash, 'bKash', 8000, false, at(0, 2, 10), 'Rent'),
-    txn(farhan, prime, TxnLogo.prime, 'Transfer', 5000, true, at(1, 28, 18), 'From Prime NOW'),
+    txn(farhan, prime, TxnLogo.prime, 'Transfer', 5000, true, at(1, 28, 18), 'From ${Brand.app}'),
     txn(farhan, prime, TxnLogo.prime, 'Transfer', 9000, false, at(1, 14, 12), ''),
     txn(farhan, prime, TxnLogo.prime, 'Transfer', 3000, true, at(2, 30, 9), ''),
     txn(farhan, phone, TxnLogo.nagad, 'Nagad', 6500, false, at(2, 12, 19), 'Groceries'),

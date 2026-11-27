@@ -7,6 +7,7 @@ import 'package:prime_now/features/transfer/transfer_data.dart';
 import 'package:prime_now/features/transfer/transfer_keypad.dart';
 import 'package:prime_now/features/transfer/transfer_screen.dart';
 import 'package:prime_now/features/transfer/account_directory.dart';
+import 'package:prime_now/brand/brand_config.dart';
 
 Future<void> _pump(
   WidgetTester t, {
@@ -84,7 +85,7 @@ void main() {
     await _pump(t, filter: ContactFilter.bkash);
     expect(find.text('bKash contacts'), findsOneWidget);
     expect(find.textContaining('Ammu'), findsWidgets); // favourite on bKash
-    expect(find.textContaining('Rafi'), findsNothing); // Prime Bank
+    expect(find.textContaining('Rafi'), findsNothing); // ${Brand.bank}
     expect(find.textContaining('Rubel'), findsNothing); // Nagad
     await t.tap(_control('Show all'));
     await _settle(t);
@@ -143,7 +144,7 @@ void main() {
     expect(find.text('Wallet contacts'), findsOneWidget);
     expect(find.text('Name or wallet number'), findsOneWidget);
     expect(find.textContaining('Ammu'), findsWidgets); // a starred Benny with bKash
-    expect(find.textContaining('Rafi'), findsNothing); // Prime Bank
+    expect(find.textContaining('Rafi'), findsNothing); // ${Brand.bank}
     // Everyone with a wallet (Rubel's Nagad too) is behind the All Bennys row.
     expect(_startsWith('All Bennys with a wallet'), findsOneWidget);
     // The filter narrows people, not what can be typed.
@@ -201,7 +202,7 @@ void main() {
     await _settle(t);
     expect(find.text('Ready to send'), findsOneWidget);
     expect(find.text('No note'), findsOneWidget);
-    expect(find.text('Total'), findsOneWidget); // Prime Bank (same bank): no fee, no speed question
+    expect(find.text('Total'), findsOneWidget); // ${Brand.bank} (same bank): no fee, no speed question
 
     final knob = find.descendant(of: find.byType(SlideToSend), matching: find.byType(GestureDetector)).first;
     await t.drag(knob, const Offset(400, 0));
@@ -483,13 +484,13 @@ void main() {
     expect(sent.single.lastAmount, 500);
   });
 
-  testWidgets('account number: paste Prime NOW details, name check, speed skipped', (t) async {
+  testWidgets('account number: paste ${Brand.app} details, name check, speed skipped', (t) async {
     await _pump(t);
     await t.showKeyboard(find.byType(TextField));
     // A paste arrives as one edit with the whole text.
     t.testTextInput.updateEditingValue(
       const TextEditingValue(
-        text: 'Account name: Mariah\nAccount number: 2901 2230 9621\nBank & branch: Prime NOW · Gulshan',
+        text: 'Account name: Mariah\nAccount number: 2901 2230 9621\nBank & branch: $kBrandApp · Gulshan',
       ),
     );
     await t.pump();

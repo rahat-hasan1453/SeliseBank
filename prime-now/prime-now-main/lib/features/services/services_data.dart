@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../design_system/design_system.dart';
 import '../savings/savings_data.dart';
 import '../savings/savings_products.dart';
+import '../../brand/brand_config.dart';
 
 /// Account Services (Settings): monthly interest (off only, with an OTP),
 /// four free certificates, and the tax return upload. Mocked end to end
@@ -11,11 +12,11 @@ import '../savings/savings_products.dart';
 /// The four certificates.
 enum Cert {
   tax('Tax', 'TAX CERTIFICATE', 'TDS', 'Interest earned and tax deducted, for your return'),
-  balance('Balance', 'BALANCE CONFIRMATION CERTIFICATE', 'BAL', 'Your balance right now, on Prime Bank letterhead'),
+  balance('Balance', 'BALANCE CONFIRMATION CERTIFICATE', 'BAL', 'Your balance right now, on {bank} letterhead'),
   solvency('Solvency', 'SOLVENCY CERTIFICATE', 'SOL', 'The money you hold with us, for a visa or tender'),
   scheme('Scheme', 'FD / DPS CERTIFICATE', 'DPS', 'Everything about one FD or DPS');
 
-  const Cert(this.title, this.document, this.prefix, this.line);
+  const Cert(this.title, this.document, this.prefix, this._line);
 
   /// "Tax" (the header reads "Tax Certificate").
   final String title;
@@ -27,7 +28,8 @@ enum Cert {
   final String prefix;
 
   /// The row's line on Account Services.
-  final String line;
+  final String _line;
+  String get line => Brand.fill(_line);
 }
 
 /// An account a certificate can be about: the Transaction Account, or an FD

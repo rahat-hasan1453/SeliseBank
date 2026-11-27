@@ -20,6 +20,7 @@ import '../settings/settings_screen.dart' show SettingsGroup;
 import '../transfer/flow_ui.dart';
 import '../transfer/transfer_keypad.dart' show SlideToSend;
 import 'card_state.dart';
+import '../../brand/brand_config.dart';
 
 /// The card's flows from the buttons under it on Home: Activate, Change Card
 /// PIN, Block (temporary or permanent, with a re-issue), Unblock and New Card.
@@ -133,14 +134,14 @@ class _CardScannerState extends State<CardScanner> {
       context,
       icon: PNGlyph.camera,
       iconColor: flowAmber,
-      title: 'Allow Prime NOW to use the camera',
-      message: 'It’s turned off for Prime NOW in your phone’s Settings.',
+      title: 'Allow ${Brand.app} to use the camera',
+      message: 'It’s turned off for ${Brand.app} in your phone’s Settings.',
       confirmLabel: 'Open phone Settings',
       cancelLabel: 'Type the code instead',
       stacked: true,
     );
     if (!mounted) return;
-    if (open == true) showPNToast(context, 'Opens Prime NOW in the phone’s Settings');
+    if (open == true) showPNToast(context, 'Opens ${Brand.app} in the phone’s Settings');
     if (open == false) _typeInstead();
   }
 

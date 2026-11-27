@@ -208,7 +208,7 @@ HomeMenuHandle showHomeMenu(
                       ),
                     ],
                   ],
-                  footer: isAppNow ? 'App NOW holds every app, so it always stays on Home.' : null,
+                  footer: isAppNow ? 'All Apps holds every app, so it always stays on Home.' : null,
                   bottom: sizes.isEmpty
                       ? null
                       : _SizeRow(sizes: sizes, value: size, onChanged: (s) => controller.setSize(id, s)),

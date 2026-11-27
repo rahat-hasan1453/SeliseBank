@@ -12,6 +12,7 @@ import '../onboarding/onboarding_data.dart';
 import '../onboarding/onboarding_ui.dart';
 import '../settings/security_screen.dart' show showMpinCheck;
 import '../transfer/flow_ui.dart';
+import '../../brand/brand_config.dart';
 
 /// Logging in. The phone decides which of three cases applies:
 /// a Prime NOW customer new to this phone (username, then mPIN), a phone
@@ -136,7 +137,7 @@ class _LoginUsernameViewState extends State<LoginUsernameView> {
                 title: 'What’s your username?',
                 subtitle: _update
                     ? 'The one you’ve always logged in with.'
-                    : 'The one you created when you joined Prime NOW.',
+                    : 'The one you created when you joined ${Brand.app}.',
               ),
               Align(
                 alignment: Alignment.centerLeft,
@@ -860,7 +861,7 @@ Future<String?> showUpdateIntro(BuildContext context) => showGlassSheet<String>(
         ),
         const SizedBox(height: 8),
         Text(
-          'Prime NOW has been updated. It’s the same app and the same account, with a new, safer way to log in. '
+          '${Brand.app} has been updated. It’s the same app and the same account, with a new, safer way to log in. '
           'Setting it up takes about a minute.',
           style: PNTypography.body.copyWith(color: c.textSecondary, height: 1.5),
         ),

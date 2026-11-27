@@ -29,6 +29,7 @@ import 'contacts_data.dart';
 import 'your_accounts.dart';
 import '../business/business_mode.dart' show businessName, inBusiness;
 import '../business/business_ui.dart' show initialsOf;
+import '../../brand/brand_config.dart';
 
 part 'edit_account_screen.dart';
 
@@ -95,14 +96,15 @@ class ContactsScreen extends StatefulWidget {
 
 /// What's being added to a Benny.
 enum _AddKind {
-  bank('Bank account', 'Prime Bank or any other bank', PNGlyph.bank),
+  bank('Bank account', '{bank} or any other bank', PNGlyph.bank),
   wallet('Wallet', 'bKash, Nagad and seven more', PNGlyph.phone),
   topup('Top-up number', 'A mobile number to recharge', PNGlyph.zap),
   card('Credit card', 'To pay its bill', PNGlyph.card);
 
-  const _AddKind(this.label, this.about, this.glyph);
+  const _AddKind(this.label, this._about, this.glyph);
   final String label;
-  final String about;
+  final String _about;
+  String get about => Brand.fill(_about);
   final PNGlyph glyph;
 
   /// Banks and cards are typed numbers; wallets and top-ups mobile numbers.

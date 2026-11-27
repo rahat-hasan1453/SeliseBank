@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../business/business_mode.dart' show businessTransactions, inBusiness;
 import '../../dashboard/data/latest_release.dart' show inLatest, latestTransactions;
+import '../../../brand/brand_config.dart';
 
 /// What a transaction was for. Drives the filter chips.
 enum TxnCategory { transfer, bills, topUp, addMoney, circle, loan }
@@ -330,7 +331,7 @@ List<Txn> mockTransactions([DateTime? now]) {
       remarks: '—',
     ),
     Txn(
-      name: 'Prime NOW Loan',
+      name: '${Brand.app} Loan',
       channel: 'Loan',
       shortId: 'Loan …3391',
       fullId: 'LN-2026-3391',

@@ -36,7 +36,7 @@ enum PNApp {
 
   /// Business banking (SME): a personal customer's businesses.
   business('Business'),
-  appnow('App NOW'),
+  appnow('All Apps'),
 
   /// The QR scanner (Scan & pay). Starts in the Dock.
   scan('Scan'),
