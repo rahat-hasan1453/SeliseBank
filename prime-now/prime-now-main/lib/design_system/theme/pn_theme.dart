@@ -26,6 +26,11 @@ class PNTheme extends ThemeExtension<PNTheme> {
 
   static ThemeData light() => _build(PNColors.light);
 
+  /// Light, with darker text: Home over its light, moving background, where
+  /// text can sit on colour as well as on white glass.
+  static ThemeData ambient() =>
+      _build(PNColors.light.withText(primary: const Color(0xFF222222), secondary: const Color(0xFF474747)));
+
   /// Transparent, in [skin]'s background colours (Purple by default).
   static ThemeData dark({PNSkin skin = PNSkin.purple}) => _build(PNColors.dark.withSkin(skin));
 

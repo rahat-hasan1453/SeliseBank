@@ -1,6 +1,7 @@
 /// Prime NOW design system — Liquid Glass 2 (light + dark).
 library;
 
+export 'components/pn_ambient.dart';
 export 'components/pn_amount.dart';
 export 'components/pn_app_icon.dart';
 export 'components/pn_arc_menu.dart';

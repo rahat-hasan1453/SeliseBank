@@ -17,6 +17,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../app_scope.dart';
 import '../../design_system/design_system.dart';
+import '../home/home_background.dart';
 import '../account/account_sheet.dart';
 import '../account/account_state.dart';
 import '../settings/profile_screen.dart' show ProfilePhoto, changeProfilePhoto, openMyProfile;
@@ -1489,9 +1490,12 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => HomeBackdrop.theme(builder: _page);
+
+  Widget _page(BuildContext context) {
     final c = context.pn.colors;
     final mq = MediaQuery.of(context);
+    final palette = HomeBackdrop.palette;
     // Shift every Figma y by the difference between this device's inset and 60.
     final dy = (mq.padding.top < 20 ? 20.0 : mq.padding.top) - 60;
     final top = dy;
@@ -1502,7 +1506,7 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
     final width = mq.size.width;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: palette == null ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: PopScope(
         canPop: !_home.editing && _menu == null && !_moreOpen,
         onPopInvokedWithResult: (didPop, _) {
@@ -1512,7 +1516,7 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
           _home.setEditing(false);
         },
         child: Scaffold(
-          backgroundColor: c.canvas,
+          backgroundColor: palette?.base ?? c.canvas,
           // One drift clock for the Colorful liquid icon tiles.
           body: PNLiquidClock(
             child: HomeDataScope(
@@ -1521,8 +1525,12 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
                 listenable: Listenable.merge([_account, _home, _card, _data]),
               builder: (context, _) => Stack(
                 children: [
-                  // Fixed background (Figma "Home/Dashboard" + N glows).
-                  Positioned(left: 0, right: 0, top: dy, child: const PNHeroBackground()),
+                  // Fixed background: the light, moving one when it is on,
+                  // else Figma "Home/Dashboard" + N glows.
+                  if (palette != null)
+                    const Positioned.fill(child: HomeBackdropLayer())
+                  else
+                    Positioned(left: 0, right: 0, top: dy, child: const PNHeroBackground()),
                   NotificationListener<ScrollUpdateNotification>(
                     // Pull down at the top opens the card pocket.
                     onNotification: (n) {
@@ -1637,6 +1645,36 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
                       ),
                     ),
                   ),
+                  // Over the light, moving background the panel's text passes
+                  // under the top bar as Home scrolls: a frosted strip fades in
+                  // behind the status bar and the top bar so neither clashes.
+                  if (palette != null)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      // Down to just under the top bar (70pt tall).
+                      height: top + _topBarY + 78,
+                      child: IgnorePointer(
+                        child: AnimatedBuilder(
+                          animation: _scroll,
+                          builder: (context, _) {
+                            final offset = _scroll.hasClients ? _scroll.offset : 0.0;
+                            final k = ((offset - 40) / 60).clamp(0.0, 1.0);
+                            if (k == 0) return const SizedBox.shrink();
+                            return Opacity(
+                              opacity: k,
+                              child: ClipRect(
+                                child: BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                                  child: ColoredBox(color: palette.base.withValues(alpha: .78)),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
                   // Business: its top area scrolls with Home; only Edit Home's
                   // Add widget and Done stay up here.
                   if (!_biz || _home.editing)
@@ -2144,7 +2182,15 @@ class _PocketPanel extends StatelessWidget {
     return CustomPaint(
       painter: PNOuterShadowPainter(
         radius: _r,
-        shadows: const [BoxShadow(color: Color(0x730F0528), offset: Offset(0, -12), blurRadius: 26)],
+        // A light shadow over the light, moving background: the dark one
+        // greys the colours above the panel.
+        shadows: [
+          BoxShadow(
+            color: dark ? const Color(0x730F0528) : const Color(0x1F2A1460),
+            offset: const Offset(0, -12),
+            blurRadius: 26,
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: _r,
@@ -2155,7 +2201,7 @@ class _PocketPanel extends StatelessWidget {
           child: Container(
             constraints: BoxConstraints(minHeight: minHeight),
             decoration: BoxDecoration(
-              color: dark ? Colors.white.withValues(alpha: .07) : Colors.white.withValues(alpha: .55),
+              color: dark ? Colors.white.withValues(alpha: .07) : Colors.white.withValues(alpha: .72),
               borderRadius: _r,
               border: Border(
                 top: BorderSide(color: Colors.white.withValues(alpha: dark ? .28 : .9)),

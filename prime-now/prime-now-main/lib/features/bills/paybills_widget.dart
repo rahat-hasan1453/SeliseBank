@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../design_system/design_system.dart';
 import '../dashboard/data/home_controller.dart' show TileSize;
-import '../transfer/flow_ui.dart' show flowAmber;
 import 'bill_data.dart';
 import 'biller_picker.dart' show BillerLogo;
 import 'paybills_status.dart';
@@ -115,7 +114,7 @@ class PayBillsWidget extends StatelessWidget {
               plain
                   ? PNNewPill(onTap: open)
                   : isDue
-                  ? _Chip(label: 'Due ${_taka(pick.amount!)}', color: flowAmber)
+                  ? _Chip(label: 'Due ${_taka(pick.amount!)}', color: context.pn.colors.amberText)
                   : const _Chip(label: 'Prepaid'),
             ],
           ),
@@ -323,7 +322,7 @@ class PayBillsWidget extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             if (s.state == BillerState.due && s.amount != null)
-              _Chip(label: 'Due ${_taka(s.amount!)}', color: flowAmber)
+              _Chip(label: 'Due ${_taka(s.amount!)}', color: context.pn.colors.amberText)
             else if (s.state == BillerState.paid)
               _Chip(label: 'Paid', color: c.accentWord, check: true),
             if (s.state != BillerState.paid) ...[
@@ -386,7 +385,7 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pn.colors;
     return switch (s.state) {
-      BillerState.due when s.amount != null => _Chip(label: _taka(s.amount!), color: flowAmber),
+      BillerState.due when s.amount != null => _Chip(label: _taka(s.amount!), color: context.pn.colors.amberText),
       BillerState.paid => _Chip(label: 'Paid', color: c.accentWord, check: true),
       BillerState.prepaid => const _Chip(label: 'Recharge'),
       _ => const _Chip(label: 'Pay'),
@@ -410,7 +409,13 @@ class _Chip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
-        color: color == null ? Colors.white.withValues(alpha: c.isDark ? .1 : .5) : fg.withValues(alpha: .14),
+        color: color == null
+            ? Colors.white.withValues(alpha: c.isDark ? .1 : .5)
+            // Light: a white base under the tint, so the amber text keeps AA
+            // contrast over a coloured background.
+            : c.isDark
+            ? fg.withValues(alpha: .14)
+            : Color.alphaBlend(fg.withValues(alpha: .07), Colors.white.withValues(alpha: .6)),
         border: Border.all(color: fg.withValues(alpha: color == null ? .2 : .5)),
       ),
       // Scales down rather than clips in a narrow tile.

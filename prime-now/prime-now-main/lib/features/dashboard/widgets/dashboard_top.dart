@@ -6,10 +6,13 @@ import '../../../design_system/design_system.dart';
 import '../../settings/profile_screen.dart' show ProfilePhoto;
 import '../../settings/settings_data.dart' show sampleProfilePhoto;
 import '../../../brand/brand_config.dart';
+import '../../home/home_background.dart';
 
 /// Purple tint for the header's Liquid Glass controls (#6F45F0 at .35: low
 /// enough that the glass still bends and shows its rim).
-Color _glassTint(BuildContext context) => context.pn.colors.accent.withAlpha(0x59);
+// Over the light, moving background the glass needs more colour for its white
+// glyphs and label to read.
+Color _glassTint(BuildContext context) => context.pn.colors.accent.withAlpha(HomeBackdrop.on ? 0xFF : 0x59);
 
 /// Sticky top bar: logo · "My Account" capsule · avatar (390×70).
 /// While editing the Home Screen (iOS 26): a glass "+" at the top left opens

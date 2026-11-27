@@ -63,7 +63,11 @@ class _DemoAppState extends State<DemoApp> {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: PNTheme.dark(),
-        home: _Picker(onPick: _pick),
+        home: _Picker(
+          onPick: _pick,
+          background: FeatureFlags.homeBackground,
+          onBackground: (b) => setState(() => FeatureFlags.homeBackground = b),
+        ),
       );
     }
     return Directionality(
@@ -124,9 +128,20 @@ class _VersionsTag extends StatelessWidget {
 }
 
 class _Picker extends StatelessWidget {
-  const _Picker({required this.onPick});
+  const _Picker({required this.onPick, required this.background, required this.onBackground});
 
   final ValueChanged<DemoVersion> onPick;
+
+  /// Home's background, for every version.
+  final HomeBackground background;
+  final ValueChanged<HomeBackground> onBackground;
+
+  static const _backgrounds = {
+    HomeBackground.liquid: 'Liquid',
+    HomeBackground.mesh: 'Mesh',
+    HomeBackground.silk: 'Silk',
+    HomeBackground.off: 'Off',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -155,6 +170,45 @@ class _Picker extends StatelessWidget {
                   _VersionCard(version: v, onTap: () => onPick(v)),
                   const SizedBox(height: 12),
                 ],
+                const SizedBox(height: 12),
+                Text(
+                  'Home background',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: c.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Light, slowly moving colour under glass cards. Off keeps the dark canvas.',
+                  style: TextStyle(fontSize: 12, height: 1.4, color: c.textSecondary),
+                ),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final e in _backgrounds.entries)
+                      PNPressable(
+                        onTap: () => onBackground(e.key),
+                        scale: .96,
+                        semanticLabel: 'Background ${e.value}',
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                          decoration: BoxDecoration(
+                            color: e.key == background ? c.textPrimary : c.panelFill,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: c.divider),
+                          ),
+                          child: Text(
+                            e.value,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: e.key == background ? c.canvas : c.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ],
             ),
           ),

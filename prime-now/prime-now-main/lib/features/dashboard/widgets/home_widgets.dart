@@ -27,8 +27,6 @@ import 'first_time_widgets.dart';
 
 typedef OpenApp = void Function(PNApp app, [String? action]);
 
-const _amber = Color(0xFFF5A524);
-
 /// Money in as text (light surfaces need a deeper green) and as bars.
 Color _inText(BuildContext context) => context.pn.isDark ? flowIn : context.pn.colors.moneyIn;
 Color _inBar(BuildContext context) => context.pn.isDark ? flowIn : context.pn.colors.moneyInBar;
@@ -1071,11 +1069,11 @@ class _MoneyFlowHomeWidgetState extends State<MoneyFlowHomeWidget> {
                                     s.change < 0 ? PNGlyph.request : PNGlyph.arrowUp,
                                     size: 11,
                                     stroke: 2.6,
-                                    color: s.change < 0 ? _inText(context) : _amber,
+                                    color: s.change < 0 ? _inText(context) : context.pn.colors.amberText,
                                   ),
                                   Text(
                                     '${s.change.abs()}%',
-                                    style: PNTypography.caption2Medium.copyWith(color: s.change < 0 ? _inText(context) : _amber),
+                                    style: PNTypography.caption2Medium.copyWith(color: s.change < 0 ? _inText(context) : context.pn.colors.amberText),
                                   ),
                                 ],
                               ),
@@ -1345,7 +1343,7 @@ class _SavingsWidgetState extends State<SavingsWidget> {
               if (due > 0)
                 Text(
                   '$due payment${due == 1 ? '' : 's'} due',
-                  style: PNTypography.caption2Medium.copyWith(color: savingsAmber),
+                  style: PNTypography.caption2Medium.copyWith(color: context.pn.colors.amberText),
                 ),
             ],
           ),

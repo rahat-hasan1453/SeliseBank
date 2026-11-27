@@ -20,6 +20,7 @@ void main() {
     FeatureFlags.layout = AppLayout.legacy;
     FeatureFlags.homeNav = HomeNavStyle.tabBar;
     FeatureFlags.moreMenu = MoreMenuStyle.grid;
+    FeatureFlags.homeBackground = HomeBackground.liquid;
   });
 
   testWidgets('the picker lists the three versions', (t) async {
@@ -50,6 +51,26 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(find.byType(PNNavBar), findsNothing);
     expect(find.byType(PNRailNav), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the picker sets Home\'s background, for the tab bar versions too', (t) async {
+    await _pump(t);
+    await t.tap(find.text('Silk'));
+    await t.pump(const Duration(milliseconds: 200));
+    expect(FeatureFlags.homeBackground, HomeBackground.silk);
+    await t.tap(find.text(DemoVersion.rail.title));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(t.widget<PNAmbient>(find.byType(PNAmbient)).style, PNAmbientStyle.silk);
+    await t.tap(find.text('Versions'));
+    await t.pump(const Duration(milliseconds: 200));
+    await t.tap(find.text('Mesh'));
+    await t.pump(const Duration(milliseconds: 200));
+    await t.tap(find.text(DemoVersion.grid.title));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.byType(PNNavBar), findsOneWidget);
+    expect(t.widget<PNAmbient>(find.byType(PNAmbient)).style, PNAmbientStyle.mesh);
+    expect(find.byType(PNHeroBackground), findsNothing);
     expect(t.takeException(), isNull);
   });
 }

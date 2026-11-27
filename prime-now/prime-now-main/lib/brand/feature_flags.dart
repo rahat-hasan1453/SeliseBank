@@ -28,6 +28,22 @@ enum MoreMenuStyle {
   grid,
 }
 
+/// Home's background (both the skeleton and the tab-bar Home).
+enum HomeBackground {
+  /// The skin's own canvas (dark).
+  off,
+
+  /// Light: pastel colours swirling like marbled liquid, with glass cards.
+  liquid,
+
+  /// Light: the brand's colours drifting as a mesh gradient, with glass cards.
+  mesh,
+
+  /// Light: one ribbon of the brand's colour folding across the top, with
+  /// glass cards.
+  silk,
+}
+
 /// Which apps this build offers. Apps that are off stay in the code but don't
 /// show on Home, in App NOW or in Add Widget.
 ///
@@ -64,4 +80,7 @@ abstract final class FeatureFlags {
 
   /// The More menu in effect (tab bar only).
   static MoreMenuStyle moreMenu = MoreMenuStyle.grid;
+
+  /// Home's background.
+  static HomeBackground homeBackground = HomeBackground.liquid;
 }

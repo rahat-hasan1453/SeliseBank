@@ -69,13 +69,13 @@ String inDays(int n) => switch (n) {
       left: left,
       right: 'Overdue · ${savingsTaka(dpsLateFee)} late fee',
       leftColor: null,
-      rightColor: savingsAmber,
+      rightColor: context.pn.colors.amberText,
     ),
     HoldingStatus.due => (
       left: left,
       right: '${savingsTaka(h.monthly!)} due ${inDays(daysUntil(today, next))}',
       leftColor: null,
-      rightColor: savingsAmber,
+      rightColor: context.pn.colors.amberText,
     ),
     _ => (left: left, right: 'Next ${savingsTaka(h.monthly!)} · ${dayMonth(next)}', leftColor: null, rightColor: null),
   };

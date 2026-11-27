@@ -107,7 +107,7 @@ class _TopUpWidgetState extends State<TopUpWidget> {
                 const Spacer(),
                 Text(
                   left <= 1 ? (left <= 0 ? 'Today' : '1 day') : '$left days',
-                  style: PNTypography.caption1Semi.copyWith(color: flowAmber),
+                  style: PNTypography.caption1Semi.copyWith(color: context.pn.colors.amberText),
                 ),
               ],
             ),
@@ -270,7 +270,7 @@ class _TopUpWidgetState extends State<TopUpWidget> {
               ),
               Text(
                 left <= 0 ? 'ends today' : 'ends in $left day${left == 1 ? '' : 's'}',
-                style: PNTypography.caption1Semi.copyWith(color: flowAmber),
+                style: PNTypography.caption1Semi.copyWith(color: context.pn.colors.amberText),
               ),
             ],
           ),
@@ -422,7 +422,7 @@ class _TopUpWidgetState extends State<TopUpWidget> {
                       Text(
                         'ends in ${_h.daysUntil(pack.endsAt!)} days',
                         style: PNTypography.caption2Medium.copyWith(
-                          color: _h.daysUntil(pack.endsAt!) <= 3 ? flowAmber : c.textSecondary,
+                          color: _h.daysUntil(pack.endsAt!) <= 3 ? context.pn.colors.amberText : c.textSecondary,
                         ),
                       ),
                     ],
@@ -430,7 +430,7 @@ class _TopUpWidgetState extends State<TopUpWidget> {
                   const SizedBox(height: 6),
                   _Bar(
                     value: (_h.now.difference(pack.at).inHours / (pack.pack!.days * 24)).clamp(0.0, 1.0),
-                    color: _h.daysUntil(pack.endsAt!) <= 3 ? flowAmber : c.accentWord,
+                    color: _h.daysUntil(pack.endsAt!) <= 3 ? context.pn.colors.amberText : c.accentWord,
                   ),
                   const SizedBox(height: 6),
                   Row(

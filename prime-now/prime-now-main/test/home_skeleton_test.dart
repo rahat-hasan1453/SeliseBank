@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prime_now/app.dart';
 import 'package:prime_now/brand/feature_flags.dart';
@@ -33,7 +34,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     FeatureFlags.layout = AppLayout.skeleton;
   });
-  tearDown(() => FeatureFlags.layout = AppLayout.legacy);
+  tearDown(() {
+    FeatureFlags.layout = AppLayout.legacy;
+    FeatureFlags.homeBackground = HomeBackground.liquid;
+  });
 
   testWidgets('the app opens on the skeleton: top bar, account block, sections and the rail', (t) async {
     await _pump(t);
@@ -82,5 +86,51 @@ void main() {
     await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Opening Pay bills'), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
+  });
+
+  for (final (bg, style) in [
+    (HomeBackground.liquid, PNAmbientStyle.liquid),
+    (HomeBackground.mesh, PNAmbientStyle.mesh),
+    (HomeBackground.silk, PNAmbientStyle.silk),
+  ]) {
+    testWidgets('background ${bg.name}: a light moving background, light colours and a dark status bar', (t) async {
+      FeatureFlags.homeBackground = bg;
+      await _pump(t);
+      final ambient = t.widget<PNAmbient>(find.byType(PNAmbient));
+      expect(ambient.style, style);
+      expect(ambient.palette.base.computeLuminance(), greaterThan(.85));
+      expect(Theme.of(t.element(find.text('User name'))).brightness, Brightness.light);
+      final region = t.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+        find.byWidgetPredicate((w) => w is AnnotatedRegion<SystemUiOverlayStyle>).last,
+      );
+      expect(region.value, SystemUiOverlayStyle.dark);
+      // The boxes are glass (a shared blur), not dashed outlines.
+      expect(find.byType(BackdropGroup), findsOneWidget);
+      await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -300));
+      await t.pump(const Duration(milliseconds: 500));
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('background off: the dark canvas and no moving background', (t) async {
+    FeatureFlags.homeBackground = HomeBackground.off;
+    await _pump(t);
+    expect(find.byType(PNAmbient), findsNothing);
+    expect(Theme.of(t.element(find.text('User name'))).brightness, Brightness.dark);
+  });
+
+  testWidgets('with reduced motion the background stands still', (t) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      const MediaQuery(
+        data: MediaQueryData(disableAnimations: true),
+        child: PNAmbient(style: PNAmbientStyle.mesh, palette: PNAmbientPalette.liquid),
+      ),
+    );
+    // No ticker runs, so nothing is left scheduled.
+    await t.pumpAndSettle();
+    expect(t.binding.hasScheduledFrame, isFalse);
   });
 }

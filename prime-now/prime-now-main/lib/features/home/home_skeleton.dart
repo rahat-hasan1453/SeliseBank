@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../design_system/design_system.dart';
+import 'home_background.dart';
 
 /// The Home skeleton: the bank's home screen laid out on a slim curved rail,
 /// with every box a placeholder to design later.
@@ -17,7 +18,10 @@ import '../../design_system/design_system.dart';
 ///   Analytics and QR are pinned below. Its top sits 13pt under the account
 ///   block, so it grows as the block folds and shows more icons. Hold and
 ///   slide on it to reach the apps that don't fit.
-/// - Sections as dashed placeholder boxes.
+/// - Sections as placeholder boxes.
+/// - The background ([FeatureFlags.homeBackground]): light, slowly moving
+///   colour ([PNAmbient]) under glass cards whose blur picks the colours up,
+///   or, when off, the skin's own canvas with dashed boxes.
 ///
 /// Nothing here is wired to the old Home yet: tapping an app shows a toast.
 class HomeSkeleton extends StatefulWidget {
@@ -69,69 +73,135 @@ class _HomeSkeletonState extends State<HomeSkeleton> {
   double get _offset => _scroll.hasClients ? math.max(0.0, _scroll.offset) : 0.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => HomeBackdrop.theme(builder: _page);
+
+  Widget _page(BuildContext context) {
+    final ambient = HomeBackdrop.style;
     final c = context.pn.colors;
     final mq = MediaQuery.of(context);
     final headerTop = mq.padding.top + 8;
     const headerH = 48.0;
     final acctTop = headerTop + headerH + 12;
 
+    final palette = HomeBackdrop.palette;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: ambient == null ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: c.canvas,
-        body: Stack(
-          children: [
-            // The sections scroll under the account block.
-            Positioned.fill(
-              child: SingleChildScrollView(
-                controller: _scroll,
-                physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                padding: EdgeInsets.fromLTRB(
-                  _gutter,
-                  acctTop + _bigH + 16,
-                  PNRailNav.width + _gutter,
-                  mq.padding.bottom + 32,
+        backgroundColor: palette?.base ?? c.canvas,
+        // The glass cards share one read of the background (cheaper than one
+        // per card).
+        body: BackdropGroup(
+          child: Stack(
+            children: [
+              if (ambient != null) const Positioned.fill(child: HomeBackdropLayer()),
+              // The sections scroll under the account block.
+              Positioned.fill(
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                  padding: EdgeInsets.fromLTRB(
+                    _gutter,
+                    acctTop + _bigH + 16,
+                    PNRailNav.width + _gutter,
+                    mq.padding.bottom + 32,
+                  ),
+                  child: const _Sections(),
                 ),
-                child: const _Sections(),
               ),
-            ),
-            // Sections slide under the top bar, so it gets a solid backdrop.
-            Positioned(top: 0, left: 0, right: 0, height: acctTop, child: ColoredBox(color: c.canvas)),
-            Positioned(top: headerTop, left: _gutter, right: _gutter, height: headerH, child: const _TopBar()),
-            AnimatedBuilder(
-              animation: _scroll,
-              builder: (context, _) {
-                final k = (_offset / _fold).clamp(0.0, 1.0);
-                return Positioned(
-                  top: acctTop,
-                  left: _gutter,
-                  right: _gutter,
-                  height: lerpDouble(_bigH, _smallH, k)!,
-                  child: _AccountBlock(fold: k),
-                );
-              },
-            ),
-            Positioned.fill(
-              child: AnimatedBuilder(
+              // Sections slide under the top bar, so it gets a backdrop: solid,
+              // or frosted over the moving background.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: acctTop,
+                child: palette == null
+                    ? ColoredBox(color: c.canvas)
+                    : ClipRect(
+                        child: BackdropFilter.grouped(
+                          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+                          child: ColoredBox(color: palette.base.withValues(alpha: .72)),
+                        ),
+                      ),
+              ),
+              Positioned(top: headerTop, left: _gutter, right: _gutter, height: headerH, child: const _TopBar()),
+              AnimatedBuilder(
                 animation: _scroll,
                 builder: (context, _) {
                   final k = (_offset / _fold).clamp(0.0, 1.0);
-                  final accountBottom = acctTop + lerpDouble(_bigH, _smallH, k)!;
-                  return PNRailNav(
-                    items: _apps,
-                    pinned: _pinned,
-                    top: accountBottom + _railGap,
-                    showUp: k >= 1,
-                    onSelect: (i) => _toast('Opening ${_apps[i].label}'),
-                    onPinned: (i) => _toast('Opening ${_pinned[i].label}'),
-                    onEdit: () => _toast('Edit'),
-                    onUp: () => _scroll.animateTo(0, duration: PNMotion.sheetIn, curve: PNMotion.sheet),
+                  return Positioned(
+                    top: acctTop,
+                    left: _gutter,
+                    right: _gutter,
+                    height: lerpDouble(_bigH, _smallH, k)!,
+                    child: _AccountBlock(fold: k),
                   );
                 },
               ),
-            ),
-          ],
+              Positioned.fill(
+                child: AnimatedBuilder(
+                  animation: _scroll,
+                  builder: (context, _) {
+                    final k = (_offset / _fold).clamp(0.0, 1.0);
+                    final accountBottom = acctTop + lerpDouble(_bigH, _smallH, k)!;
+                    return PNRailNav(
+                      items: _apps,
+                      pinned: _pinned,
+                      top: accountBottom + _railGap,
+                      showUp: k >= 1,
+                      onSelect: (i) => _toast('Opening ${_apps[i].label}'),
+                      onPinned: (i) => _toast('Opening ${_pinned[i].label}'),
+                      onEdit: () => _toast('Edit'),
+                      onUp: () => _scroll.animateTo(0, duration: PNMotion.sheetIn, curve: PNMotion.sheet),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A frosted glass card for the light, moving background: a blur of what's
+/// behind (so the colours show through and move), a white fill brighter at
+/// the top left, and a white rim. Without the moving background it is the
+/// skin's frosted panel.
+class _Glass extends StatelessWidget {
+  const _Glass({required this.radius, required this.child});
+
+  final double radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pn.colors;
+    final r = BorderRadius.circular(radius);
+    final ambient = HomeBackdrop.on;
+    return ClipRRect(
+      borderRadius: r,
+      child: BackdropFilter.grouped(
+        filter: ImageFilter.blur(sigmaX: ambient ? 22 : 18, sigmaY: ambient ? 22 : 18),
+        child: DecoratedBox(
+          decoration: ambient
+              ? BoxDecoration(
+                  borderRadius: r,
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xC7FFFFFF), Color(0x9EFFFFFF)],
+                  ),
+                  border: Border.all(color: const Color(0xD9FFFFFF)),
+                )
+              : BoxDecoration(
+                  color: c.panelFill,
+                  borderRadius: r,
+                  border: Border.all(color: c.divider),
+                ),
+          child: child,
         ),
       ),
     );
@@ -214,7 +284,6 @@ class _AccountBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pn.colors;
-    final r = BorderRadius.circular(24);
     Widget action(List<List<dynamic>> icon, String label, {double size = 44}) => Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -293,23 +362,13 @@ class _AccountBlock extends StatelessWidget {
       ),
     );
 
-    return ClipRRect(
-      borderRadius: r,
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: c.panelFill,
-            borderRadius: r,
-            border: Border.all(color: c.divider),
-          ),
-          child: Stack(
-            children: [
-              Positioned.fill(child: fixed(_HomeSkeletonState._bigH, big, 1 - fold * 2)),
-              Positioned.fill(child: fixed(_HomeSkeletonState._smallH, small, fold * 2 - 1)),
-            ],
-          ),
-        ),
+    return _Glass(
+      radius: 24,
+      child: Stack(
+        children: [
+          Positioned.fill(child: fixed(_HomeSkeletonState._bigH, big, 1 - fold * 2)),
+          Positioned.fill(child: fixed(_HomeSkeletonState._smallH, small, fold * 2 - 1)),
+        ],
       ),
     );
   }
@@ -430,23 +489,28 @@ class _Box extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pn.colors;
-    return _Dashed(
-      radius: 16,
-      height: height,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon != null) ...[HugeIcon(icon: icon!, size: 16, color: c.textSecondary), const SizedBox(width: 8)],
-          Flexible(
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: c.textSecondary),
-            ),
+    final content = Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (icon != null) ...[HugeIcon(icon: icon!, size: 16, color: c.textSecondary), const SizedBox(width: 8)],
+        Flexible(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 12, color: c.textSecondary),
           ),
-        ],
-      ),
+        ),
+      ],
     );
+    // Over the moving background each box is a glass card; otherwise a
+    // dashed outline.
+    if (HomeBackdrop.on) {
+      return SizedBox(
+        height: height,
+        child: _Glass(radius: 16, child: Center(child: content)),
+      );
+    }
+    return _Dashed(radius: 16, height: height, child: content);
   }
 }
 

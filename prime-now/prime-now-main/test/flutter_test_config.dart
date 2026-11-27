@@ -27,6 +27,9 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   FeatureFlags.enabled = FeatureFlags.all;
   // The existing tests cover the legacy Home; the skeleton has its own tests.
   FeatureFlags.layout = AppLayout.legacy;
+  // ...on its dark canvas, which the goldens were drawn with. The moving
+  // backgrounds have their own tests.
+  FeatureFlags.homeBackground = HomeBackground.off;
   // The demo brand's names, in Prime NOW's default Purple, which the
   // layout and theme tests were written against.
   Brand.current = BrandConfig(

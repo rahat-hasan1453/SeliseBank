@@ -99,7 +99,7 @@ class _UpgradeCapsuleState extends State<UpgradeCapsule> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     final c = context.pn.colors;
-    final lime = c.isDark ? PNPalette.neon : PNPalette.greenWordLight;
+    final lime = c.isDark ? PNPalette.neon : PNPalette.moneyInText;
     return AnimatedBuilder(
       animation: _t,
       builder: (_, child) => _t.value == 0
