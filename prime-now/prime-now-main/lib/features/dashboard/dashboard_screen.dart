@@ -7,11 +7,13 @@ import 'package:flutter/cupertino.dart'
         CupertinoTheme,
         CupertinoThemeData,
         showCupertinoModalPopup;
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../app_scope.dart';
 import '../../design_system/design_system.dart';
@@ -82,12 +84,12 @@ import 'overlays/widget_sheets.dart';
 import 'widgets/dashboard_top.dart';
 import 'overlays/app_now_overlay.dart';
 import 'overlays/expenditure_sheet.dart';
-import 'widgets/home_dock.dart';
 import 'widgets/home_grid.dart';
 import 'widgets/home_tiles.dart';
 import 'widgets/onboarding_header.dart';
 import 'demo_examples.dart';
 import '../../brand/brand_config.dart';
+import '../../brand/feature_flags.dart';
 
 /// Prime NOW Dashboard — Figma "PrimeNOW-UX-Central-File" › dark (3555:53170).
 ///
@@ -191,7 +193,7 @@ class DashboardScreen extends StatefulWidget {
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
-class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProviderStateMixin {
+class _DashboardScreenState extends State<DashboardScreen> with TickerProviderStateMixin {
   /// The business Home (business mode).
   bool get _biz => widget.onPersonal != null;
 
@@ -289,6 +291,19 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
   /// 0 = pocket closed (card peeks), 1 = open (whole card + actions).
   late final AnimationController _pocket = AnimationController(vsync: this, duration: CardPocket.duration);
 
+  /// The More menu: 0 closed → 1 open, with a springy settle.
+  late final AnimationController _more = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+    reverseDuration: const Duration(milliseconds: 300),
+  );
+  late final Animation<double> _moreCurve = CurvedAnimation(
+    parent: _more,
+    curve: Curves.easeOutBack,
+    reverseCurve: Curves.easeInQuad,
+  );
+  bool _moreOpen = false;
+
   // Figma frame positions (status bar = 60).
   static const _topBarY = 36.0;
 
@@ -302,9 +317,6 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
 
   /// How far the panel moves down for the onboarding header.
   static const _onboardingLead = 110 + onboardingHeaderHeight + 8 - CardPocket.panelTop;
-
-  /// Home is scrolled down: the Dock shrinks and hides its labels.
-  bool _dockCompact = false;
 
   /// The personal Home redraws when the app comes back from business, so
   /// nothing it drew meanwhile shows business data.
@@ -406,12 +418,104 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     _family.dispose();
     if (widget.card == null) _card.dispose();
     _pocket.dispose();
+    _more.dispose();
     _scroll.dispose();
     _home.dispose();
     super.dispose();
   }
 
   void _toast(String m) => showPNToast(context, m);
+
+  /// The nav bar's tabs (Figma "Selise Bank"). Home is this screen; the
+  /// others open their flows on top of it.
+  static const _navItems = [
+    PNNavItem(icon: HugeIcons.strokeRoundedHome04, label: 'Home'),
+    PNNavItem(icon: HugeIcons.strokeRoundedAnalytics01, label: 'Analytics'),
+    PNNavItem(icon: HugeIcons.strokeRoundedUserGroup, label: 'Beneficiary'),
+    PNNavItem(icon: HugeIcons.strokeRoundedScan, label: 'QR Code'),
+  ];
+
+  /// The More menu's apps (All Apps), top of the wheel first.
+  static const _moreApps = [
+    (PNApp.transfer, HugeIcons.strokeRoundedArrowDataTransferHorizontal, 'Transfer'),
+    (PNApp.pay, HugeIcons.strokeRoundedInvoice03, 'Pay bills'),
+    (PNApp.topup, HugeIcons.strokeRoundedSmartPhone01, 'Top Up'),
+    (PNApp.addmoney, HugeIcons.strokeRoundedWallet01, 'Add Money'),
+    (PNApp.statement, HugeIcons.strokeRoundedFile02, 'Statement'),
+    (PNApp.contacts, HugeIcons.strokeRoundedUserMultiple, 'My Bennys'),
+    (PNApp.transactions, HugeIcons.strokeRoundedClock01, 'History'),
+    (PNApp.upcoming, HugeIcons.strokeRoundedCalendar03, 'Upcoming'),
+    (PNApp.savings, HugeIcons.strokeRoundedPiggyBank, 'Savings'),
+    (PNApp.expenditure, HugeIcons.strokeRoundedPieChart, 'Wealth'),
+    (PNApp.loan, HugeIcons.strokeRoundedBank, 'Loan'),
+    (PNApp.nowadvance, HugeIcons.strokeRoundedFlash, 'NOW Advance'),
+    (PNApp.circle, HugeIcons.strokeRoundedDivideSign, 'Split NOW'),
+    (PNApp.family, HugeIcons.strokeRoundedUserLove01, 'Family'),
+    (PNApp.myQr, HugeIcons.strokeRoundedQrCode, 'My QR'),
+    (PNApp.support, HugeIcons.strokeRoundedCustomerSupport, 'Support'),
+    (PNApp.settings, HugeIcons.strokeRoundedSettings02, 'Settings'),
+  ];
+
+  /// Pinned at the bottom of the rail: Analytics and QR.
+  static const _railPinned = [
+    (PNApp.expenditure, HugeIcons.strokeRoundedAnalytics01, 'Analytics'),
+    (PNApp.scan, HugeIcons.strokeRoundedScan, 'QR Code'),
+  ];
+
+  /// The rail's apps: the More list without what's pinned.
+  static final _railApps = [
+    for (final a in _moreApps)
+      if (a.$1 != PNApp.expenditure) a,
+  ];
+
+  /// The More menu in the style the brand picked ([FeatureFlags.moreMenu]).
+  Widget _moreMenu(double width, double height, double dockBottom) {
+    final items = [for (final (_, icon, label) in _moreApps) PNArcItem(icon: icon, label: label)];
+    void select(int i) {
+      _setMore(false);
+      _open(_moreApps[i].$1);
+    }
+
+    final barTop = height - dockBottom - PNNavBar.height;
+    return switch (FeatureFlags.moreMenu) {
+      MoreMenuStyle.wheel => PNArcMenu(
+        items: items,
+        progress: _moreCurve,
+        anchor: Offset(width - PNSpace.navBarInset - PNNavBar.height / 2, barTop + PNNavBar.height / 2),
+        onSelect: select,
+        onDismiss: () => _setMore(false),
+      ),
+      MoreMenuStyle.grid => PNGridMenu(
+        items: items,
+        progress: _moreCurve,
+        // The tab capsule: from the left inset to just before More.
+        from: Rect.fromLTWH(
+          PNSpace.navBarInset,
+          barTop,
+          width - PNSpace.navBarInset * 2 - PNNavBar.height - PNNavBar.gap,
+          PNNavBar.height,
+        ),
+        onSelect: select,
+        onDismiss: () => _setMore(false),
+      ),
+    };
+  }
+
+  void _setMore(bool open) {
+    if (open == _moreOpen) return;
+    HapticFeedback.lightImpact();
+    setState(() => _moreOpen = open);
+    final run = open ? _more.forward() : _more.reverse();
+    // Rebuild once it's shut, so the closed wheel leaves the tree.
+    run.whenComplete(() => mounted ? setState(() {}) : null);
+  }
+
+  void _onNavTab(int i) => switch (i) {
+    1 => _open(PNApp.transactions),
+    2 => _open(PNApp.contacts),
+    3 => _open(PNApp.scan),
+    _ => null,
+  };
 
   void _open(PNApp app, [String? action]) {
     // App NOW is Home's own overlay, whoever handles the apps.
@@ -1393,15 +1497,17 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
     final top = dy;
     // Toasts float 12pt above the Dock, clear of the header controls.
     final dockBottom = _dockBottom(mq.padding);
-    PNToast.floor = dockBottom + HomeDock.height + 12;
+    final rail = FeatureFlags.homeNav == HomeNavStyle.rail;
+    PNToast.floor = dockBottom + (rail ? 0 : PNNavBar.height) + 12;
     final width = mq.size.width;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: PopScope(
-        canPop: !_home.editing && _menu == null,
+        canPop: !_home.editing && _menu == null && !_moreOpen,
         onPopInvokedWithResult: (didPop, _) {
           if (didPop) return;
+          if (_moreOpen) return _setMore(false);
           if (_menu != null) return _menu!.close();
           _home.setEditing(false);
         },
@@ -1421,12 +1527,6 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                     // Pull down at the top opens the card pocket.
                     onNotification: (n) {
                       if (n.dragDetails != null && n.metrics.pixels < -70 && !_card.open) _card.setOpen(true);
-                      // Scrolling down shrinks the Dock; scrolling up (or reaching the top) restores it.
-                      final delta = n.scrollDelta ?? 0;
-                        final compact = n.metrics.pixels <= 24
-                            ? false
-                            : (delta > 2 ? true : (delta < -2 ? false : null));
-                      if (compact != null && compact != _dockCompact) setState(() => _dockCompact = compact);
                       return false;
                     },
                     child: SingleChildScrollView(
@@ -1518,8 +1618,14 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                                     _PocketPanel(
                                       minHeight: mq.size.height - (panelTop + dy),
                                       child: Padding(
-                                        padding: EdgeInsets.only(bottom: HomeDock.height + 48 + mq.padding.bottom),
-                                        child: _body(width),
+                                        padding: EdgeInsets.only(bottom: (rail ? 24 : PNNavBar.height + 48) + mq.padding.bottom),
+                                        // The rail takes its width off Home's right side.
+                                        child: rail
+                                            ? Padding(
+                                                padding: const EdgeInsets.only(right: PNRailNav.width + 8),
+                                                child: _body(width - PNRailNav.width - 8),
+                                              )
+                                            : _body(width),
                                       ),
                                     ),
                                   ],
@@ -1550,23 +1656,51 @@ class _DashboardScreenState extends State<DashboardScreen> with SingleTickerProv
                         onLogoHold: _card.open ? () => showCardDemo(context, _card) : widget.onLogoHold,
                       ),
                     ),
-                  const Positioned(left: 0, right: 0, bottom: 0, child: _DockFade()),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: dockBottom,
-                    child: Center(
-                      child: HomeDock(
-                        controller: _home,
-                        onOpen: _open,
-                        onAssistant: _openBuddy,
-                        onPastChats: () => _openBuddy(past: true),
-                        onEdit: _startEdit,
-                        toast: _toast,
-                        compact: _dockCompact,
+                  if (rail && !_onboarding && !_card.open && !_home.editing)
+                    Positioned.fill(
+                      child: AnimatedBuilder(
+                        animation: _scroll,
+                        builder: (context, _) {
+                          final offset = _scroll.hasClients ? math.max(0.0, _scroll.offset) : 0.0;
+                          final panelTop = _biz ? BusinessHomeTop.panelTop : CardPocket.panelTop;
+                          // 13pt under the panel's top edge, which rises as Home scrolls
+                          // until it meets the top bar; the rail follows and grows.
+                          final minTop = top + _topBarY + 56 + 13;
+                          final railTop = math.max(minTop, top + panelTop - offset + 13);
+                          return PNRailNav(
+                            items: [for (final (_, icon, label) in _railApps) PNArcItem(icon: icon, label: label)],
+                            pinned: [for (final (_, icon, label) in _railPinned) PNArcItem(icon: icon, label: label)],
+                            top: railTop,
+                            // Folded: the panel has reached the top bar and the rail is as long as it gets.
+                            showUp: offset > 0 && railTop <= minTop,
+                            onSelect: (i) => _open(_railApps[i].$1),
+                            onPinned: (i) => _open(_railPinned[i].$1),
+                            onEdit: _startEdit,
+                            onUp: () => _scroll.animateTo(0, duration: PNMotion.sheetIn, curve: PNMotion.sheet),
+                          );
+                        },
                       ),
                     ),
-                  ),
+                  if (!rail) ...[
+                      const Positioned(left: 0, right: 0, bottom: 0, child: _DockFade()),
+                      // The More menu sits under the nav bar, so More stays the close button.
+                      if (_moreOpen || _more.isAnimating) Positioned.fill(child: _moreMenu(width, mq.size.height, dockBottom)),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: dockBottom,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: PNSpace.navBarInset),
+                          child: PNNavBar(
+                            items: _navItems,
+                            selected: 0,
+                            onSelect: _onNavTab,
+                            onMore: () => _setMore(!_moreOpen),
+                            moreOpen: _moreOpen,
+                          ),
+                        ),
+                      ),
+                  ],
                 ],
               ),
             ),

@@ -25,6 +25,8 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // Most tests cover Prime NOW's own features, hidden in the pitch build:
   // turn every app on. Tests of the pitch build set [FeatureFlags.core].
   FeatureFlags.enabled = FeatureFlags.all;
+  // The existing tests cover the legacy Home; the skeleton has its own tests.
+  FeatureFlags.layout = AppLayout.legacy;
   // The demo brand's names, in Prime NOW's default Purple, which the
   // layout and theme tests were written against.
   Brand.current = BrandConfig(

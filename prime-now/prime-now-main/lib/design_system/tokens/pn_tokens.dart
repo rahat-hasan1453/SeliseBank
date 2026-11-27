@@ -18,6 +18,7 @@ abstract final class PNSpace {
   static const double x8 = 32;
 
   static const double gutter = 12; // content grid
+  static const double navBarInset = 16; // nav bar side margin (Figma)
   static const double edge = 16; // header, sheets, lists
   static const double gridGap = 12; // column gap
   static const double gridRowGap = 14;

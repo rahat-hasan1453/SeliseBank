@@ -1,5 +1,33 @@
 import '../design_system/components/pn_app_icon.dart';
 
+/// Which Home the app opens.
+enum AppLayout {
+  /// The Home skeleton: a top bar, a folding account block, a rail of apps and
+  /// placeholder sections. The starting point for the new Home.
+  skeleton,
+
+  /// The Home built so far: onboarding, the card pocket, widgets and the Dock.
+  legacy,
+}
+
+/// How Home is navigated.
+enum HomeNavStyle {
+  /// The floating tab bar with a More button (see [MoreMenuStyle]).
+  tabBar,
+
+  /// No tab bar: every app is an icon on a slim rail on the right edge.
+  rail,
+}
+
+/// How the nav bar's More button shows the apps.
+enum MoreMenuStyle {
+  /// A wheel on the right edge that turns (drag) and snaps.
+  wheel,
+
+  /// The tab capsule grows into a panel of app tiles.
+  grid,
+}
+
 /// Which apps this build offers. Apps that are off stay in the code but don't
 /// show on Home, in App NOW or in Add Widget.
 ///
@@ -27,4 +55,13 @@ abstract final class FeatureFlags {
   static Set<PNApp> enabled = core;
 
   static bool on(PNApp app) => enabled.contains(app);
+
+  /// The Home the app opens.
+  static AppLayout layout = AppLayout.skeleton;
+
+  /// The Home navigation in effect (legacy Home only).
+  static HomeNavStyle homeNav = HomeNavStyle.tabBar;
+
+  /// The More menu in effect (tab bar only).
+  static MoreMenuStyle moreMenu = MoreMenuStyle.grid;
 }

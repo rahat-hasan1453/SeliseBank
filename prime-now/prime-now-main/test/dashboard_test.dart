@@ -17,7 +17,6 @@ import 'package:prime_now/features/dashboard/data/quick_actions.dart';
 import 'package:prime_now/design_system/design_system.dart';
 import 'package:prime_now/features/dashboard/dashboard_screen.dart';
 import 'package:prime_now/features/dashboard/widgets/edit_mode.dart';
-import 'package:prime_now/features/dashboard/widgets/home_dock.dart';
 import 'package:prime_now/features/dashboard/widgets/home_grid.dart';
 import 'package:prime_now/features/transfer/transfer_data.dart' show ContactFilter;
 import 'package:prime_now/features/transfer/transfer_screen.dart';
@@ -113,7 +112,7 @@ void main() {
       }
       expect(find.text('Loans'), findsNothing); // no default folders
       expect(find.text('WeGrow'), findsNothing); // inside Loan now
-      expect(find.byType(HomeDock), findsOneWidget);
+      expect(find.byType(PNNavBar), findsOneWidget);
       expect(t.takeException(), isNull);
     }
   });
@@ -733,14 +732,14 @@ void main() {
     expect(find.byType(MinusBadge), findsWidgets); // Edit Home Screen ran, not Edit Widget
   });
 
-  testWidgets('toasts float 12pt above the Dock, clear of the header', (t) async {
+  testWidgets('toasts float 12pt above the nav bar, clear of the header', (t) async {
     await _pumpHome(t);
     // Any toast on Home (NOW Buddy now opens its screen instead of one).
-    showPNToast(t.element(find.byType(HomeDock)), 'Saved');
+    showPNToast(t.element(find.byType(PNNavBar)), 'Saved');
     await t.pump(const Duration(milliseconds: 300));
     await t.pump(const Duration(milliseconds: 400)); // slide-in done
     final toast = t.getRect(find.byType(PNToast));
-    final dock = t.getRect(find.byType(HomeDock));
+    final dock = t.getRect(find.byType(PNNavBar));
     expect(dock.top - toast.bottom, moreOrLessEquals(12, epsilon: 1));
     expect(toast.top, greaterThan(t.getRect(_control('My Account')).bottom));
     await _settle(t);

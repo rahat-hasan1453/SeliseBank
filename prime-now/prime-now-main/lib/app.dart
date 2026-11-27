@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'app_scope.dart';
 import 'design_system/design_system.dart';
+import 'brand/feature_flags.dart';
 import 'features/dashboard/dashboard_screen.dart';
+import 'features/home/home_skeleton.dart';
 import 'features/onboarding/onboarding_flow.dart';
 import 'gallery/gallery_app.dart';
 import 'gallery/widget_lab.dart';
@@ -67,7 +69,11 @@ class _PrimeNowAppState extends State<PrimeNowApp> {
             '/widget-lab' => MaterialPageRoute<void>(settings: s, builder: (_) => const WidgetLab()),
             _ => RootRoute<void>(
               settings: s,
-              builder: (_) => widget.onboarding ? const OnboardingFlow() : const DashboardScreen(),
+              builder: (_) => FeatureFlags.layout == AppLayout.skeleton
+                  ? const HomeSkeleton()
+                  : widget.onboarding
+                  ? const OnboardingFlow()
+                  : const DashboardScreen(),
             ),
           },
         ),
