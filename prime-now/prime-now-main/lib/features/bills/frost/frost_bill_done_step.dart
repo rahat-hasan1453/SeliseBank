@@ -152,8 +152,8 @@ class _FrostBillDoneStepState extends State<FrostBillDoneStep> {
                   child: Container(
                     height: 52,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: frostBlue, borderRadius: BorderRadius.circular(26)),
-                    child: Text('Done', style: PNFrost.style(15, FontWeight.w700, color: const Color(0xFF0B1A5C))),
+                    decoration: BoxDecoration(color: PNFrost.text, borderRadius: BorderRadius.circular(26)),
+                    child: Text('Done', style: PNFrost.style(15, FontWeight.w700, color: const Color(0xFF0B1230))),
                   ),
                 ),
               ),

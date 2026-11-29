@@ -230,8 +230,9 @@ class _DashedPill extends CustomPainter {
   bool shouldRepaint(_DashedPill old) => old.color != color;
 }
 
-/// The big pill at the bottom of a step: white "Review" (or [blue] for
-/// "Confirm & verify"); greyed out until the step can go on.
+/// The big pill at the bottom of a step: always the white pill (the user
+/// replaced the blue one app-wide); greyed out until the step can go on.
+/// [blue] is kept so callers need not change, but no longer changes the look.
 class FrostCta extends StatelessWidget {
   const FrostCta({super.key, required this.label, required this.onTap, this.enabled = true, this.blue = false});
 
@@ -242,17 +243,8 @@ class FrostCta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // "blue" is the tab bar's active pill (#9DB8FF, ink #0A1440).
-    final fill = !enabled
-        ? const Color(0x1FFFFFFF)
-        : blue
-        ? const Color(0xFF9DB8FF)
-        : PNFrost.text;
-    final ink = !enabled
-        ? const Color(0x66FFFFFF)
-        : blue
-        ? const Color(0xFF0A1440)
-        : const Color(0xFF0B1230);
+    final fill = enabled ? PNFrost.text : const Color(0x1FFFFFFF);
+    final ink = enabled ? const Color(0xFF0B1230) : const Color(0x66FFFFFF);
     return PNPressable(
       onTap: enabled ? onTap : null,
       semanticLabel: label,

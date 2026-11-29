@@ -142,7 +142,7 @@ class FrostScanDoneStep extends StatelessWidget {
                           height: 52,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF9DB8FF),
+                            color: PNFrost.text,
                             borderRadius: BorderRadius.circular(26),
                           ),
                           child: Text(

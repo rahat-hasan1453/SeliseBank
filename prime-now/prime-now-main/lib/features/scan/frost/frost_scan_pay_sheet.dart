@@ -210,7 +210,7 @@ class FrostScanPaySheetState extends State<FrostScanPaySheet> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(29),
-                    color: v > 0 ? _blue : Colors.white.withValues(alpha: .08),
+                    color: v > 0 ? PNFrost.text : Colors.white.withValues(alpha: .08),
                   ),
                   child: Text(
                     v > 0 ? 'Pay ৳ ${fmtPaisa(v)}' : 'Pay',

@@ -273,3 +273,18 @@ The segment order is now **Scan QR | My QR**. Tapping the nav's Scan opens the
 scanner straight away (Scan QR is the default); closing it (X or the "My QR" tool)
 lands on the My QR page with the pill on My QR; tapping Scan QR there opens the
 scanner again. This replaces the HTML's My QR-first order, on the user's request.
+
+## Note: scanner bottom buttons redesigned (user sketch)
+
+No tabs inside the scanner (the bottom My QR button does that job). The bottom
+tools sit in a centred block 2/3 of the screen wide: Flash and Gallery as two
+glass pills (icon + label, 52 tall) side by side, My QR as one full-width pill
+under them, 10pt gaps. Flash turns white with dark ink when on.
+
+## Note: action buttons are white app-wide (user request)
+
+Replaces the earlier "primary button blue #9DB8FF" decision. `FrostCta` is always
+the white pill now (its `blue` flag is kept but ignored), and the Done buttons
+(Fund Transfer, Bill Payment, Add Money, Scan & Pay) and the Scan & Pay "Pay"
+button use the same white (`PNFrost.text`, ink `#0B1230`). Blue stays for the tab
+bar pill, segments, checkboxes and selection highlights.
