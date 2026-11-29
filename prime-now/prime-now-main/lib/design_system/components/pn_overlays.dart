@@ -168,7 +168,7 @@ Future<bool?> showPNAlert(
       return PNNativeGlassCover(
         child: Stack(
           children: [
-            Positioned.fill(child: _scrim(ctx, a)),
+            Positioned.fill(child: IgnorePointer(child: _scrim(ctx, a))), // taps reach the barrier
             Center(
               child: ScaleTransition(
                 scale: Tween(begin: 1.08, end: 1.0).animate(CurvedAnimation(parent: a, curve: PNMotion.press)),
