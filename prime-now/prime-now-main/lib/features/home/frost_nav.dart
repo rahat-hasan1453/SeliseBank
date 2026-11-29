@@ -1,26 +1,22 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
+import 'dart:ui' as ui show Gradient;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:hugeicons/hugeicons.dart';
 
 import '../../design_system/design_system.dart';
+import 'frost_nav_glyphs.dart';
 
-/// The dark Home's bottom navigation (Figma "Build" 270:29020 closed,
-/// 270:29047 open).
+/// The Home's bottom navigation, built from the "nav" spec in
+/// mtb-neo-home-v22.html: its layout, Tabler icons, glyphs and animations.
 ///
-/// Closed: a floating navy pill with Home (active, a blue pill with its
-/// label), Scan & Pay and More.
-///
-/// Open (More): the pill grows into a dark panel showing the chosen
-/// service; Home and Scan become round buttons, More turns blue and a Search
-/// bubble flows out of it. Above the buttons a wheel of glass service icons
-/// fans out along an arc, in a soft dark frosted shape that hugs the icons.
-/// Drag the wheel sideways (or tap an icon) to turn it; the icon in the
-/// middle is the service the panel shows. The page behind blurs.
+/// Closed: a pill with Home (active, blue, with its label), Scan and More.
+/// Open (More): the pill grows into a panel. The service in the middle of an
+/// oval arc of icons is shown on the sheet; drag the arc (or tap an icon) to
+/// turn it. Search flows out of More.
 class FrostNav extends StatefulWidget {
   const FrostNav({super.key, required this.onTap, this.controller});
 
@@ -34,104 +30,502 @@ class FrostNav extends StatefulWidget {
   State<FrostNav> createState() => _FrostNavState();
 }
 
-/// Opens the [FrostNav] services panel from outside (the Home cards): the
-/// card's service is turned to the middle of the wheel and the panel opens
-/// the same way More opens it.
+/// Opens the [FrostNav] panel from outside (the Home cards): the card's
+/// service is turned to the middle of the arc and the panel opens.
 class FrostNavController {
   _FrostNavState? _state;
 
-  /// Opens the panel on the service called [name] (a name in [frostServices]);
-  /// any other name, like "More", opens it on the service already in the middle.
+  /// Opens the panel on the service called [name]. "More" or any unknown name
+  /// opens it on the service already in the middle.
   void openService(String name) => _state?._openOn(name);
 }
 
-/// One service on the wheel. Demo list until the services are decided; it
-/// repeats icons on purpose to show a wheel longer than the screen.
-class FrostService {
-  const FrostService(this.name, this.icon, {this.bleed = const Rect.fromLTWH(0, 0, 48, 48)});
+// ── Spec values (mtb-neo-home-v22.html) ─────────────────────────────────────
 
-  final String name;
+const _ok = 4; // services 0–3 are live; the rest show "coming soon"
+const _rx = 170.0,
+    _ry = 92.0,
+    _cy = 136.0; // the oval arc (Figma ellipse 340×184)
+const _step = .5; // radians per slot
+const _px = _rx * _step; // drag distance per slot
+const _panelMax = 402.0;
 
-  /// A glass icon in assets/home_frost (its 48pt frame, exported at 2–3×).
-  final String icon;
+// CSS transition curves.
+const _ease = Curves.ease;
+const _cWidth = Cubic(.34, 1.3, .5, 1);
+const _cHeight = Cubic(.34, 1.15, .5, 1);
+const _cSheet = Cubic(.34, 1.4, .5, 1);
+const _cSrp = Cubic(.34, 1.35, .5, 1);
+const _cLabel = Cubic(.34, 1.2, .5, 1);
+const _cRotate = Cubic(.34, 1.5, .5, 1);
+const _cMargin = Cubic(.34, 1.45, .5, 1);
+const _cScale = Cubic(.34, 1.6, .5, 1);
+const _cPop = Cubic(.34, 1.8, .5, 1);
+const _cFly = Cubic(.5, -.25, .3, 1.25);
 
-  /// Where the icon's glow reaches past its 48pt frame (Figma render bounds).
-  final Rect bleed;
-}
+const _ink = Color(0xFF0A1440);
+const _offInk = Color(0xF5FFFFFF);
+const _blue = Color(0xFF9DB8FF);
+const _blueLight = Color(0xFFD3E0FF);
+const _btnFill = Color(0xFF2B2D35);
+const _pillFill = Color(0xFF141416);
+const _panelFill = Color(0xE6101114);
+const _sheetFill = Color(0xFF1F1F20);
+const _keyFill = Color(0xFF28292A);
+const _keyInk = Color(0xFFE8ECF8);
 
-const _topup = Rect.fromLTWH(-10.95, -6.5, 66.14, 62.61);
-const _pay = Rect.fromLTWH(-5.15, -6.44, 54.45, 55.57);
-const _more = Rect.fromLTWH(-2.17, -.69, 50.17, 48.69);
+Color _c(String hex) => Color(int.parse('FF${hex.substring(1)}', radix: 16));
 
-const frostServices = [
-  FrostService('Card payment', 'ic_card_payment.png'),
-  FrostService('Payments', 'ic_payments.png', bleed: _pay),
-  FrostService('Fund Transfer', 'ic_transfer.png'),
-  FrostService('Top up', 'ic_topup.png', bleed: _topup),
-  FrostService('Tracker', 'ic_more.png', bleed: _more),
-  FrostService('Bill pay', 'ic_payments.png', bleed: _pay),
-  FrostService('Add money', 'ic_topup.png', bleed: _topup),
-  FrostService('Cards', 'ic_card_payment.png'),
+/// The duotone colour of each arc icon.
+const _arcK = [
+  '#14A4FF', '#FF3D8B', '#19E3A2', '#FF6418', '#C02CF5', //
+  '#FB9D0B', '#FE264C', '#19E3A2', '#34D3F5', '#14A4FF',
 ];
 
-// ── Figma values ────────────────────────────────────────────────────────────
+// ── Services (the spec's S list) ────────────────────────────────────────────
 
-const _blue = Color(0xFF9DB8FF); // active pill, More + Search
-const _ink = Color(0xFF0A1440); // text and icons on blue
-const _round = Color(0xFF2B2D35); // Home / Scan when open
-const _pillFill = Color(0xB8121832); // #121832 at 72%
-const _panelFill = Color(0xE6101114); // #101114 at 90%
-const _rim = Color(0x21FFFFFF); // white 13%
-
-/// Closed pill and open panel sizes.
-const _pillW = 203.0, _pillH = 62.0, _pillR = 30.0;
-const _panelW = 316.0, _panelH = 544.0, _panelR = 38.0;
-
-/// The wheel: where an icon sits for its distance (in slots) from the
-/// middle, measured off the Figma arc. Index = |slot|.
-/// Five slots show at a time: the middle (60), its neighbours (48) and the
-/// outer pair (40). Slot 3 is just past the edge, where an icon has blurred,
-/// darkened and faded out, still inside the panel.
-const _dx = [0.0, 67.5, 126.5, 158.0];
-const _dy = [0.0, 12.0, 33.0, 52.0]; // down from the middle icon
-const _size = [60.0, 48.0, 40.0, 34.0];
-// The colour icon inside each glass circle, in proportion (28 in 60).
-const _glyph = [28.0, 22.4, 18.67, 15.87];
-const _tilt = [0.0, 30.0, 45.0, 55.0]; // degrees, away from the middle
-const _fade = [1.0, 1.0, 1.0, 0.0];
-
-/// The middle icon's centre is this far above the buttons' centre.
-const _wheelRise = 106.0;
-
-/// Sideways drag that turns the wheel by one slot.
-const _slotDrag = 67.5;
-
-double _lerpTable(List<double> t, double s) {
-  final a = s.abs().clamp(0.0, t.length - 1.0);
-  final i = a.floor().clamp(0, t.length - 2);
-  return lerpDouble(t[i], t[i + 1], a - i)!;
+class _Key {
+  const _Key(this.icon, this.label);
+  final String icon; // Tabler name
+  final String label;
 }
 
+class _Chip {
+  const _Chip(
+    this.label,
+    this.name,
+    this.sub, {
+    this.asset,
+    this.icon,
+    this.trailing,
+    this.amount = false,
+  });
+  final String label; // shown on the chip
+  final String name; // what tapping it opens
+  final String sub; // subtitle in search
+  final String? asset; // avatar photo
+  final String? icon; // avatar icon when there's no photo
+  final String? trailing;
+  final bool amount; // a quick-amount chip: no avatar
+}
+
+class _Svc {
+  const _Svc(
+    this.name,
+    this.color, {
+    this.keys = const [],
+    this.sched,
+    this.count = 0,
+    this.sec = '',
+    this.chips = const [],
+    this.actions = const [],
+  });
+  final String name;
+  final String color; // hex
+  final List<_Key> keys;
+  final String? sched;
+  final int count;
+  final String sec;
+  final List<_Chip> chips;
+  final List<String> actions; // coming-soon services: search only
+}
+
+const _avSK = 'assets/home_frost/nav/avatar_sk.jpg';
+const _avMC = 'assets/home_frost/nav/avatar_mc.jpg';
+const _avST = 'assets/home_frost/nav/avatar_st.jpg';
+const _avEZ = 'assets/home_frost/nav/avatar_ez.jpg';
+const _avRH = 'assets/home_frost/nav/avatar_rh.jpg';
+
+final List<_Svc> _svcs = [
+  const _Svc(
+    'Fund Transfer',
+    '#2F9BFF',
+    keys: [
+      _Key('arrows-left-right', 'Own Accounts'),
+      _Key('building-bank', 'My Bank Accounts'),
+      _Key('building-community', 'Other Banks'),
+      _Key('wallet', 'MFS Wallets'),
+    ],
+    sched: 'Scheduled transfers',
+    count: 2,
+    sec: 'Favourites',
+    chips: [
+      _Chip(
+        'Sonia',
+        'Sonia Khan',
+        'NCC',
+        asset: _avSK,
+        trailing: 'building-bank',
+      ),
+      _Chip(
+        'Minhaz',
+        'Minhaz Chowdhury',
+        'bKash',
+        asset: _avMC,
+        trailing: 'wallet',
+      ),
+      _Chip(
+        'Sarah',
+        'Sarah Thompson',
+        'City Bank',
+        asset: _avST,
+        trailing: 'building-community',
+      ),
+      _Chip('Emily', 'Emily Zhang', 'Nagad', asset: _avEZ, trailing: 'wallet'),
+      _Chip(
+        'Savings',
+        'My Savings',
+        'Own account',
+        icon: 'building-bank',
+        trailing: 'arrows-left-right',
+      ),
+      _Chip(
+        'Rafi',
+        'Rafi Hasan',
+        'NCC',
+        asset: _avRH,
+        trailing: 'building-bank',
+      ),
+    ],
+  ),
+  const _Svc(
+    'Bill Payment',
+    '#E0478F',
+    keys: [
+      _Key('bolt', 'Electricity'),
+      _Key('flame', 'Gas'),
+      _Key('droplet', 'Water'),
+      _Key('device-tv', 'Internet & TV'),
+    ],
+    sched: 'Scheduled payments',
+    count: 1,
+    sec: 'Saved bills',
+    chips: [
+      _Chip('Home', 'Home electricity', 'Saved bill', icon: 'bolt'),
+      _Chip('Office', 'Office electricity', 'Saved bill', icon: 'bolt'),
+      _Chip('Home gas', 'Home gas', 'Saved bill', icon: 'flame'),
+      _Chip('Home water', 'Home water', 'Saved bill', icon: 'droplet'),
+      _Chip('Home internet', 'Home internet', 'Saved bill', icon: 'wifi'),
+    ],
+  ),
+  _Svc(
+    'Add Money',
+    '#2EB84F',
+    keys: const [
+      _Key('brand-visa', 'VISA •• 8080'),
+      _Key('brand-mastercard', 'Master •• 3456'),
+    ],
+    sec: 'Quick amounts',
+    chips: [
+      for (final a in ['৳500', '৳1,000', '৳2,000', '৳5,000', '৳10,000'])
+        _Chip(a, 'Add $a', 'Quick amount', amount: true),
+    ],
+  ),
+  const _Svc(
+    'Recharge',
+    '#F08A24',
+    keys: [
+      _Key('user', 'My Number'),
+      _Key('dialpad', 'Enter Number'),
+      _Key('address-book', 'Contacts'),
+      _Key('world', 'Data Packs'),
+    ],
+    sched: 'Scheduled recharges',
+    sec: 'Recent numbers',
+    chips: [
+      _Chip(
+        'Sonia',
+        'Sonia Khan',
+        'Recent number',
+        asset: _avSK,
+        trailing: 'device-mobile',
+      ),
+      _Chip(
+        'Minhaz',
+        'Minhaz Chowdhury',
+        'Recent number',
+        asset: _avMC,
+        trailing: 'device-mobile',
+      ),
+      _Chip(
+        'Sarah',
+        'Sarah Thompson',
+        'Recent number',
+        asset: _avST,
+        trailing: 'device-mobile',
+      ),
+      _Chip(
+        'Emily',
+        'Emily Zhang',
+        'Recent number',
+        asset: _avEZ,
+        trailing: 'device-mobile',
+      ),
+    ],
+  ),
+  const _Svc(
+    'Cards',
+    '#4A5070',
+    actions: ['Pay card bill', 'Freeze card', 'Set limits'],
+  ),
+  const _Svc('FDR', '#4A5070', actions: ['Open FDR', 'My FDRs', 'FDR rates']),
+  const _Svc('DPS', '#4A5070', actions: ['Open DPS', 'My DPS', 'Installments']),
+  const _Svc('Loan', '#4A5070', actions: ['Apply', 'My loans', 'Pay EMI']),
+  const _Svc(
+    'Statements',
+    '#4A5070',
+    actions: ['This month', 'Tax certificate'],
+  ),
+  const _Svc('Cheque', '#4A5070', actions: ['Request book', 'Stop cheque']),
+];
+
+/// Home cards open the panel on these services.
+const _homeCards = {
+  'Fund Transfer': 0,
+  'Payments': 1,
+  'Top up': 3,
+  'Card payment': 4,
+};
+
+/// Keys that start a flow after their press animation (160 ms).
+const _flowKeys = {
+  'VISA •• 8080',
+  'Master •• 3456',
+  'Electricity',
+  'Gas',
+  'Water',
+  'Internet & TV',
+  'My Bank Accounts',
+};
+
+/// Search words that point at a service.
+const _alias = {
+  'send money': 0, 'transfer': 0, 'bkash': 0, 'nagad': 0, //
+  'top up': 3,
+  'mobile': 3,
+  'pay bill': 1,
+  'payments': 1,
+  'card': 2,
+  'mastercard': 2,
+};
+
+class _Hit {
+  const _Hit(this.si, this.act, this.label, this.sub);
+  final int si;
+  final String? act;
+  final String label;
+  final String sub;
+}
+
+final List<_Hit> _index = () {
+  final out = <_Hit>[];
+  for (var si = 0; si < _svcs.length; si++) {
+    final s = _svcs[si];
+    out.add(_Hit(si, null, s.name, 'Service'));
+    if (si < _ok) {
+      for (final k in s.keys) {
+        out.add(_Hit(si, k.label, k.label, 'in ${s.name}'));
+      }
+      for (final c in s.chips) {
+        out.add(_Hit(si, c.name, c.name, '${c.sub} · ${s.name}'));
+      }
+    } else {
+      for (final a in s.actions) {
+        out.add(_Hit(si, a, a, 'in ${s.name}'));
+      }
+    }
+  }
+  return out;
+}();
+
+List<_Hit> _find(String t) {
+  final r = _index
+      .where(
+        (x) =>
+            x.label.toLowerCase().contains(t) ||
+            (x.sub.toLowerCase().contains(t) && x.act != null),
+      )
+      .toList();
+  for (final e in _alias.entries) {
+    if (e.key.contains(t) && !r.any((x) => x.si == e.value && x.act == null)) {
+      r.add(
+        _Hit(
+          e.value,
+          null,
+          _svcs[e.value].name,
+          'Service · matches “${e.key}”',
+        ),
+      );
+    }
+  }
+  int rank(_Hit x) =>
+      (x.si >= _ok ? 2 : 0) + (x.label.toLowerCase().startsWith(t) ? 0 : 1);
+  final order = List.generate(r.length, (i) => i)
+    ..sort((a, b) {
+      final d = rank(r[a]) - rank(r[b]);
+      return d != 0 ? d : a - b; // stable, like the spec's sort
+    });
+  return [for (final i in order.take(7)) r[i]];
+}
+
+// ── Icons ───────────────────────────────────────────────────────────────────
+
+/// A Tabler outline icon, tinted to [color] (the spec's `<i class="ti ti-…">`).
+class _Ti extends StatelessWidget {
+  const _Ti(this.name, {this.size = 24, this.color = Colors.white});
+
+  final String name;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.string(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" '
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${tablerIcons[name]}</svg>',
+    width: size,
+    height: size,
+    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+  );
+}
+
+/// A duotone arc icon: fill 20% on the base shape, outline on the rest.
+String _arcSvg(int i, String k) {
+  String attr(Match m) => switch (m[1]) {
+    'b' => 'fill="$k" fill-opacity="0.2" stroke="$k"',
+    'd' => 'fill="$k" stroke="none"',
+    _ => 'fill="none" stroke="$k"',
+  };
+  final g = frostArcGlyphs[i];
+  return _svg(
+    'stroke-linecap="butt" stroke-linejoin="round" stroke-width="1.8"',
+    [g[0], g[2], g[1]],
+    attr,
+  );
+}
+
+/// A "glow" glyph in the service colour (search rows and the fly).
+String _glyphSvg(int i, String c) {
+  String attr(Match m) => switch (m[1]) {
+    'b' => 'fill="$c" stroke="$c" stroke-width="1.5"',
+    'l' => 'fill="none" stroke="$c" stroke-width="2.2"',
+    _ => 'fill="none" stroke="#060810" stroke-opacity="0.78" stroke-width="2"',
+  };
+  final g = frostGlyphs[i];
+  return _svg('stroke-linecap="round" stroke-linejoin="round"', [
+    g[0],
+    g[2],
+    g[1],
+  ], attr);
+}
+
+String _svg(String group, List<String> parts, String Function(Match) attr) {
+  final body = parts.join().replaceAllMapped(RegExp(r'class="(\w)"'), attr);
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><g $group>$body</g></svg>';
+}
+
+/// The glow glyph with its drop shadow (`.glow .go svg`).
+Widget _glow(int si, double size) {
+  final c = _svcs[si].color;
+  final svg = _glyphSvg(si, c);
+  return Stack(
+    alignment: Alignment.center,
+    children: [
+      ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Opacity(
+          opacity: .7,
+          child: SvgPicture.string(svg, width: size, height: size),
+        ),
+      ),
+      SvgPicture.string(svg, width: size, height: size),
+    ],
+  );
+}
+
+/// The nav's stroke icons (`svg.sw`): white, tinted at draw time.
+String _swSvg(String paths, {required bool filled}) =>
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+    '<g fill="${filled ? '#fff' : 'none'}" stroke="#fff" stroke-width="1.8" stroke-linejoin="round">$paths</g></svg>';
+
+final _housePaths = '<path d="$frostHouseD"/>';
+final _petalPaths = frostPetalsD.map((d) => '<path d="$d"/>').join();
+
+/// `saturate(0) brightness(.7)` at t = 0, no filter at t = 1.
+List<double> _dimMatrix(double t) {
+  const r = .2126 * .7, g = .7152 * .7, b = .0722 * .7;
+  double l(double from, double to) => from + (to - from) * t;
+  return [
+    l(r, 1), l(g, 0), l(b, 0), 0, 0, //
+    l(r, 0), l(g, 1), l(b, 0), 0, 0,
+    l(r, 0), l(g, 0), l(b, 1), 0, 0,
+    0, 0, 0, 1, 0,
+  ];
+}
+
+TextStyle _labelStyle(Color c) =>
+    PNFrost.style(15, FontWeight.w600, color: c, tracking: -.1);
+
+double _textW(String s, TextStyle style) => (TextPainter(
+  text: TextSpan(text: s, style: style),
+  textDirection: TextDirection.ltr,
+)..layout()).width;
+
+// ── Widget ──────────────────────────────────────────────────────────────────
+
 class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
-  late final _open = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
-  late final _spin = AnimationController.unbounded(vsync: this, value: 2);
-  int _selected = 2;
+  bool _open = false;
+  bool _sheetOn = false; // laid out until the close fade ends
+  bool _full = false;
+  double _dragDy = 0; // the grabber drag so far
+  bool _searching = false;
+  String _page = 'home'; // the tab under More: 'home' or 'scan'
+
+  int _cur = 0; // the service in the middle of the arc
+  int _shown = 0; // the service painted on the sheet (lags _cur by the swap)
+  bool _swap = false;
+  Timer? _swapT, _sheetT, _dnT;
+  int? _pendSi;
+  String? _pendAct;
+
+  // The arc's spring (the spec's pos / vel / target).
+  double _pos = 0, _vel = 0, _target = 0, _k = .12;
+  double _p0 = 0, _dragDx = 0;
+  late final Ticker _ticker = createTicker(_tick);
+
+  String? _dn; // the key showing its press (`.key.dn`)
+  String? _hit; // the key or chip showing the found ring (`.hit`)
+  late final AnimationController _hitCtl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+  final _itemKeys = <String, GlobalKey>{};
+
+  int? _fxI; // the arc tile popping or shaking
+  bool _fxShake = false;
+  late final AnimationController _fxCtl = AnimationController(vsync: this);
+
+  int? _flySi; // the search result icon flying to the arc
+  Rect _flyFrom = Rect.zero, _flyTo = Rect.zero;
+  int? _hideTile;
+  late final AnimationController _flyCtl = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 620),
+  );
+
+  final _navKey = GlobalKey();
+  final _rowKeys = List.generate(7, (_) => GlobalKey());
+
+  final _q = TextEditingController();
+  final _qFocus = FocusNode();
 
   @override
   void initState() {
     super.initState();
     widget.controller?._state = this;
-    _spin.addListener(() {
-      final i = _spin.value.round().clamp(0, frostServices.length - 1);
-      if (i != _selected) {
-        HapticFeedback.selectionClick();
-        setState(() => _selected = i);
-      }
-    });
   }
 
   @override
-  void didUpdateWidget(FrostNav old) {
+  void didUpdateWidget(covariant FrostNav old) {
     super.didUpdateWidget(old);
     if (old.controller != widget.controller) {
       old.controller?._state = null;
@@ -141,1027 +535,2126 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    if (widget.controller?._state == this) widget.controller?._state = null;
-    _open.dispose();
-    _spin.dispose();
+    widget.controller?._state = null;
+    for (final t in [_swapT, _sheetT, _dnT]) {
+      t?.cancel();
+    }
+    _ticker.dispose();
+    _hitCtl.dispose();
+    _fxCtl.dispose();
+    _flyCtl.dispose();
+    _q.dispose();
+    _qFocus.dispose();
     super.dispose();
   }
 
-  bool get _isOpen => _open.status == AnimationStatus.forward || _open.status == AnimationStatus.completed;
+  void _later(int ms, VoidCallback f) => Timer(Duration(milliseconds: ms), () {
+    if (mounted) f();
+  });
 
-  void _toggle() {
-    HapticFeedback.lightImpact();
-    if (_isOpen) {
-      _open.animateBack(0, duration: const Duration(milliseconds: 360), curve: Curves.easeInCubic);
-    } else {
-      _open.animateTo(1, curve: Curves.linear);
+  // ── Arc spring ────────────────────────────────────────────────────────────
+
+  double _clamp(double v) => v.clamp(0.0, _ok - 1.0);
+
+  double _rubber(double p) =>
+      p < 0 ? p * .3 : (p > _ok - 1 ? _ok - 1 + (p - _ok + 1) * .3 : p);
+
+  void _settle([double k = .12]) {
+    _target = _clamp(_target.roundToDouble());
+    _k = k;
+    if (!_ticker.isActive) _ticker.start();
+  }
+
+  void _tick(Duration _) {
+    _vel += (_target - _pos) * _k;
+    _vel *= .7;
+    _pos += _vel;
+    if ((_target - _pos).abs() < .002 && _vel.abs() < .002) {
+      _pos = _target;
+      _vel = 0;
+      _ticker.stop();
     }
+    _sync();
   }
 
-  void _close() {
-    if (_isOpen) _toggle();
+  /// Redraws the arc and picks the service in the middle (the spec's drawArc).
+  void _sync() {
+    setState(() {});
+    _select(_clamp(_pos).round());
   }
 
-  /// A Home card was tapped: turn its service to the middle and open the panel.
+  /// The spec's select(): the sheet fades out, swaps after 130 ms, fades in.
+  void _select(int si) {
+    if (si == _cur) return;
+    _cur = si;
+    setState(() => _swap = true);
+    _swapT?.cancel();
+    _swapT = Timer(const Duration(milliseconds: 130), () {
+      if (!mounted) return;
+      setState(() {
+        _shown = _cur;
+        _swap = false;
+      });
+      if (_pendSi == _shown) {
+        final act = _pendAct!;
+        _pendSi = _pendAct = null;
+        _later(180, () => _doHit(act));
+      }
+    });
+  }
+
+  // ── Open, search, tabs ────────────────────────────────────────────────────
+
   void _openOn(String name) {
-    final i = frostServices.indexWhere((x) => x.name.toLowerCase() == name.toLowerCase());
-    if (i >= 0) {
-      _spin.stop();
-      _spin.value = i.toDouble();
-      setState(() => _selected = i);
+    if (name == 'More') return _setOpen(true);
+    final si = _homeCards[name] ?? _svcs.indexWhere((s) => s.name == name);
+    _setOpen(true, si: si < 0 ? null : si);
+  }
+
+  void _setOpen(bool v, {int? si}) {
+    setState(() {
+      _open = v;
+      if (v) _sheetOn = true;
+    });
+    if (!v && _searching) _setSearch(false);
+    _sheetT?.cancel();
+    if (!v) {
+      _sheetT = Timer(const Duration(milliseconds: 300), () {
+        if (mounted && !_open) setState(() => _sheetOn = false);
+      });
     }
-    if (!_isOpen) _toggle();
+    if (v && si != null) {
+      _target = si.toDouble();
+      _vel = 0;
+      _later(250, () {
+        if (_open) _settle(.09);
+      });
+    }
   }
 
-  void _spinTo(double target) {
-    final t = target.roundToDouble().clamp(0.0, frostServices.length - 1.0);
-    _spin.animateWith(
-      SpringSimulation(const SpringDescription(mass: 1, stiffness: 220, damping: 26), _spin.value, t, _spin.velocity),
-    );
+  void _setSearch(bool on) {
+    setState(() => _searching = on);
+    if (on) {
+      _later(120, () {
+        if (_searching) _qFocus.requestFocus();
+      });
+    } else {
+      _qFocus.unfocus();
+      _later(300, () {
+        if (_searching) return;
+        _q.clear();
+        setState(() {});
+      });
+    }
   }
 
-  void _openSearch() {
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        opaque: false,
-        transitionDuration: const Duration(milliseconds: 280),
-        reverseTransitionDuration: const Duration(milliseconds: 220),
-        pageBuilder: (context, a, _) => FadeTransition(
-          opacity: CurvedAnimation(parent: a, curve: Curves.easeOut),
-          child: const FrostSearchScreen(),
-        ),
-      ),
-    );
+  /// The spec's press(): keys dip for 160 ms; flow keys open after the dip.
+  void _press(String name, {bool isKey = false}) {
+    final mapped = switch (name) {
+      'My Bank Accounts' => 'My bank accounts',
+      'Electricity' || 'Gas' || 'Water' || 'Internet & TV' => 'Bill pay',
+      _ => name,
+    };
+    if (isKey) {
+      setState(() => _dn = name);
+      _dnT?.cancel();
+      _dnT = Timer(const Duration(milliseconds: 160), () {
+        if (!mounted) return;
+        setState(() => _dn = null);
+        if (_flowKeys.contains(name)) widget.onTap(mapped);
+      });
+      if (_flowKeys.contains(name)) return;
+    }
+    widget.onTap(mapped);
   }
+
+  /// The spec's hit(): scroll the item to the middle, then ring it.
+  void _doHit(String act) {
+    final ctx = _itemKeys[act]?.currentContext;
+    if (ctx == null) return;
+    Scrollable.ensureVisible(
+      ctx,
+      alignment: .5,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+    );
+    _later(250, () {
+      setState(() => _hit = act);
+      _hitCtl.forward(from: 0);
+    });
+  }
+
+  void _fx(int i, {required bool shake}) {
+    setState(() {
+      _fxI = i;
+      _fxShake = shake;
+    });
+    _fxCtl
+      ..duration = Duration(milliseconds: shake ? 400 : 500)
+      ..forward(from: 0);
+  }
+
+  /// The spec's go(): a search result's icon flies to the middle of the arc,
+  /// the arc turns to its service and the tile pops.
+  void _go(_Hit r, GlobalKey iconKey) {
+    if (r.si >= _ok) {
+      showPNToast(context, '${_svcs[r.si].name} is coming soon');
+      return;
+    }
+    final nav = _navKey.currentContext?.findRenderObject() as RenderBox?;
+    final icon = iconKey.currentContext?.findRenderObject() as RenderBox?;
+    if (nav != null && icon != null) {
+      final from =
+          nav.globalToLocal(icon.localToGlobal(Offset.zero)) & icon.size;
+      final arcTop = _full ? 635.0 : 350.0;
+      setState(() {
+        _flySi = r.si;
+        _flyFrom = from;
+        _flyTo = Rect.fromCenter(
+          center: Offset(nav.size.width / 2, arcTop + _cy - _ry),
+          width: 56,
+          height: 56,
+        );
+        _hideTile = r.si;
+      });
+      _flyCtl.forward(from: 0);
+      _later(640, () {
+        setState(() {
+          _flySi = null;
+          _hideTile = null;
+        });
+        _fx(r.si, shake: false);
+      });
+    }
+    _setSearch(false);
+    final act = r.act;
+    if (act != null) {
+      if (_cur == r.si) {
+        _later(620, () => _doHit(act));
+      } else {
+        _pendSi = r.si;
+        _pendAct = act;
+      }
+    }
+    _target = r.si.toDouble();
+    _vel = 0;
+    _settle(.07);
+  }
+
+  void _submit() {
+    final q = _q.text.trim().toLowerCase();
+    if (q.isEmpty) return;
+    final rs = _find(q);
+    for (var i = 0; i < rs.length; i++) {
+      if (rs[i].si < _ok) return _go(rs[i], _rowKeys[i]);
+    }
+  }
+
+  void _tapTile(int i) {
+    if (i >= _ok) {
+      _fx(i, shake: true);
+      showPNToast(context, '${_svcs[i].name} is coming soon');
+      _target = _pos;
+      _settle();
+      return;
+    }
+    _target = i.toDouble();
+    _vel = 0;
+    _settle();
+  }
+
+  GlobalKey _keyFor(String name) => _itemKeys.putIfAbsent(name, GlobalKey.new);
+
+  // ── Build ─────────────────────────────────────────────────────────────────
+
+  /// The spec's fit(): 16 + 96 + 28 + 30 + 22 + 6 + the active label.
+  double _pillWidth() =>
+      16 +
+      96 +
+      28 +
+      30 +
+      22 +
+      6 +
+      _textW(_page == 'scan' ? 'Scan' : 'Home', _labelStyle(_ink));
 
   @override
   Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-    return LayoutBuilder(
-      builder: (context, box) {
-        final size = box.biggest;
-        final cx = size.width / 2;
-        // The pill sits low, just above the home indicator.
-        final pillBottom = size.height - math.max(mq.padding.bottom - 16, 10.0);
-        final b = pillBottom - 5; // the buttons' bottom edge, same open or closed
-        final geo = _NavGeometry(cx: cx, buttonsBottom: b);
-
-        return AnimatedBuilder(
-          animation: Listenable.merge([_open, _spin]),
-          builder: (context, _) {
-            final v = _open.value;
-            // Phases of the open animation (reversed on close).
-            final morph = Curves.easeOutCubic.transform(_interval(v, 0, .7));
-            final content = Curves.easeOut.transform(_interval(v, .35, 1));
-            final dim = Curves.easeOut.transform(_interval(v, 0, .6));
-            final open = v > 0;
-
-            final shell = Rect.lerp(geo.pill, geo.panel, morph)!;
-            final radius = lerpDouble(_pillR, _panelR, morph)!;
-
-            return Stack(
-              children: [
-                // A dark, blurred fade from the screen's bottom edge up to
-                // the middle of the pill, so content scrolling under the
-                // nav goes quiet (like an iOS tab bar).
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: size.height - (pillBottom - _pillH / 2),
-                  child: const IgnorePointer(child: _BottomFade()),
-                ),
-                // The page blurs and dims behind the open panel.
-                if (open)
-                  Positioned.fill(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: _close,
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 14 * dim, sigmaY: 14 * dim),
-                        child: ColoredBox(color: Colors.black.withValues(alpha: .35 * dim)),
-                      ),
-                    ),
-                  ),
-                // The shell: the pill growing into the panel.
-                Positioned.fromRect(
-                  rect: shell,
-                  child: _Shell(
-                    radius: radius,
-                    fill: Color.lerp(_pillFill, _panelFill, morph)!,
-                    child: open
-                        ? Opacity(
-                            opacity: content,
-                            child: OverflowBox(
-                              alignment: Alignment.bottomCenter,
-                              minWidth: _panelW,
-                              maxWidth: _panelW,
-                              minHeight: _panelH,
-                              maxHeight: _panelH,
-                              child: _PanelBody(title: frostServices[_selected].name, onTap: widget.onTap),
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-                // The frosted, scalloped shape hugging the wheel and buttons:
-                // what's under it (the favourites) blurs (Figma background
-                // blur 30), then the soft dark fill and the rim go on top.
-                if (open)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: ClipPath(
-                        clipper: _HaloClip(geo),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 15 * content, sigmaY: 15 * content),
-                          child: const SizedBox.expand(),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (open)
-                  Positioned.fill(
-                    child: IgnorePointer(
-                      child: CustomPaint(
-                        painter: _HaloPainter(geo: geo, reveal: content),
-                      ),
-                    ),
-                  ),
-                // The wheel stays inside the panel, its far edges melting
-                // away.
-                if (open)
-                  Positioned.fromRect(
-                    rect: geo.panel,
-                    child: IgnorePointer(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(_panelR),
-                        child: ShaderMask(
-                          blendMode: BlendMode.dstIn,
-                          shaderCallback: const LinearGradient(
-                            colors: [Color(0x00FFFFFF), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-                            stops: [0, .05, .95, 1],
-                          ).createShader,
-                          child: Stack(children: _wheel(geo, v, geo.panel.topLeft)),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (open)
-                  // Drag anywhere along the arc to turn the wheel.
-                  Positioned(
-                    left: geo.panel.left,
-                    width: geo.panel.width,
-                    top: geo.wheelCenter.dy - 50,
-                    height: 110,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onHorizontalDragStart: (_) => _spin.stop(),
-                      onHorizontalDragUpdate: (d) =>
-                          _spin.value = (_spin.value - d.delta.dx / _slotDrag).clamp(-.4, frostServices.length - .6),
-                      onHorizontalDragEnd: (d) =>
-                          _spinTo(_spin.value - d.velocity.pixelsPerSecond.dx / _slotDrag * .18),
-                      onTapUp: (d) => _tapWheel(geo, d.localPosition + Offset(geo.panel.left, geo.wheelCenter.dy - 50)),
-                    ),
-                  ),
-                ..._buttons(geo, morph, content),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  static double _interval(double v, double a, double b) => ((v - a) / (b - a)).clamp(0.0, 1.0);
-
-  /// Where service [i] sits on the arc for the wheel turned to [spin].
-  Offset _slotCenter(_NavGeometry geo, int i, double spin) {
-    final s = i - spin;
-    return geo.wheelCenter + Offset(_lerpTable(_dx, s) * s.sign, _lerpTable(_dy, s));
-  }
-
-  void _tapWheel(_NavGeometry geo, Offset p) {
-    var best = -1;
-    var bestD = double.infinity;
-    for (var i = 0; i < frostServices.length; i++) {
-      final s = i - _spin.value;
-      if (s.abs() > 2.4) continue;
-      final d = (_slotCenter(geo, i, _spin.value) - p).distance;
-      if (d < _lerpTable(_size, s) / 2 + 6 && d < bestD) {
-        best = i;
-        bestD = d;
-      }
-    }
-    if (best < 0) return;
-    if (best == _selected) {
-      widget.onTap(frostServices[best].name);
-    } else {
-      HapticFeedback.selectionClick();
-      _spinTo(best.toDouble());
-    }
-  }
-
-  /// The wheel's icons, laid out relative to [origin] (the panel's corner).
-  List<Widget> _wheel(_NavGeometry geo, double v, Offset origin) {
-    final items = <Widget>[];
-    // Draw the outer ones first so the middle sits on top.
-    final order = List.generate(frostServices.length, (i) => i)
-      ..sort((a, b) => (b - _spin.value).abs().compareTo((a - _spin.value).abs()));
-    for (final i in order) {
-      final s = i - _spin.value;
-      if (s.abs() > 3) continue;
-      // Each icon rises out of the More button in turn, middle first.
-      final delay = (s.abs() * .08).clamp(0.0, .3);
-      final t = Curves.easeOutBack.transform(_interval(v, .15 + delay, .75 + delay * .5));
-      final home = _slotCenter(geo, i, _spin.value);
-      final c = Offset.lerp(geo.moreOpen.center, home, t)! - origin;
-      final d = _lerpTable(_size, s) * lerpDouble(.4, 1, t)!;
-      final g = _lerpTable(_glyph, s) * lerpDouble(.4, 1, t)!;
-      final tilt = _lerpTable(_tilt, s) * s.sign * math.pi / 180;
-      final opacity = (_lerpTable(_fade, s) * _interval(v, .1 + delay, .45 + delay)).clamp(0.0, 1.0);
-      // Past the outer slot an icon blurs and darkens as it fades, like
-      // content going under the tab bar.
-      final out = (s.abs() - 2).clamp(0.0, 1.0);
-      Widget icon = Transform.rotate(
-        angle: tilt,
-        child: _GlassIcon(service: frostServices[i], glyph: g),
-      );
-      if (out > 0) {
-        final k = 1 - .7 * out;
-        icon = ImageFiltered(
-          imageFilter: ImageFilter.blur(sigmaX: 5 * out, sigmaY: 5 * out),
-          child: ColorFiltered(
-            colorFilter: ColorFilter.matrix([k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, k, 0, 0, 0, 0, 0, 1, 0]),
-            child: icon,
-          ),
-        );
-      }
-      items.add(
-        Positioned(
-          left: c.dx - d / 2,
-          top: c.dy - d / 2,
-          width: d,
-          height: d,
-          child: IgnorePointer(
-            child: Opacity(opacity: opacity, child: icon),
-          ),
-        ),
-      );
-    }
-    return items;
-  }
-
-  List<Widget> _buttons(_NavGeometry geo, double m, double c) {
-    final home = Rect.lerp(geo.homeClosed, geo.homeOpen, m)!;
-    final scan = Rect.lerp(geo.scanClosed, geo.scanOpen, m)!;
-    final more = Rect.lerp(geo.moreClosed, geo.moreOpen, m)!;
-    final search = Rect.lerp(geo.moreClosed, geo.searchOpen, m)!;
-    final homeFill = Color.lerp(_blue, _round, m)!;
-
-    return [
-      // More + Search share one flowing blue surface.
-      Positioned.fill(
-        child: IgnorePointer(
-          child: CustomPaint(
-            painter: _FluidPainter(more: more, search: search, opacity: m),
-          ),
-        ),
-      ),
-      Positioned.fromRect(
-        rect: home,
-        child: _NavButton(
-          fill: homeFill,
-          semanticLabel: 'Home',
-          onTap: _isOpen ? _close : () {},
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _CrossIcon(from: 'nav_home_solid.svg', to: 'nav_home.svg', t: m),
-              if (m < 1)
-                Flexible(
-                  child: ClipRect(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: 1 - m,
-                      child: Opacity(
-                        opacity: 1 - m,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Text('Home', maxLines: 1, style: _label(_ink)),
-                        ),
-                      ),
+    final w = MediaQuery.sizeOf(context).width;
+    final panelW = math.min(_panelMax, w);
+    final navW = _open ? panelW : _pillWidth();
+    final navH = !_open ? 60.0 : (_full ? 830.0 : 568.0);
+    // #nav: width .45s, height .6s, bottom .5s, each on its own curve.
+    return Stack(
+      children: [
+        Positioned.fill(child: _scrim()),
+        Positioned.fill(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: _open ? 0 : 22),
+              duration: const Duration(milliseconds: 500),
+              curve: _ease,
+              child: _panel(panelW),
+              builder: (_, b, child) => Padding(
+                padding: EdgeInsets.only(bottom: b),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: navW),
+                  duration: const Duration(milliseconds: 450),
+                  curve: _cWidth,
+                  child: child,
+                  builder: (_, nw, child) => TweenAnimationBuilder<double>(
+                    tween: Tween(end: navH),
+                    duration: const Duration(milliseconds: 600),
+                    curve: _cHeight,
+                    child: child,
+                    builder: (_, nh, child) => SizedBox(
+                      width: math.max(0, nw),
+                      height: math.max(0, nh),
+                      child: child,
                     ),
                   ),
                 ),
-            ],
-          ),
-        ),
-      ),
-      Positioned.fromRect(
-        rect: scan,
-        child: _NavButton(
-          fill: _round.withValues(alpha: m),
-          semanticLabel: 'Scan and pay',
-          onTap: () => widget.onTap('Scan & Pay'),
-          child: Center(child: SvgPicture.asset('assets/home_frost/nav_scan.svg', width: 22, height: 22)),
-        ),
-      ),
-      if (m > 0)
-        Positioned.fromRect(
-          rect: search,
-          child: _NavButton(
-            semanticLabel: 'Search services',
-            onTap: _openSearch,
-            child: Center(
-              child: Opacity(
-                opacity: c,
-                child: SvgPicture.asset('assets/home_frost/nav_search.svg', width: 22, height: 22),
               ),
             ),
           ),
         ),
-      Positioned.fromRect(
-        rect: more,
-        child: _NavButton(
-          semanticLabel: _isOpen ? 'Close services' : 'More services',
-          onTap: _toggle,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _CrossIcon(from: 'nav_grid.svg', to: 'nav_grid_solid.svg', t: m),
-              if (m > 0)
-                Flexible(
-                  child: ClipRect(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: m,
-                      child: Opacity(
-                        opacity: m,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 6),
-                          child: Text('More', maxLines: 1, style: _label(_ink)),
-                        ),
-                      ),
+      ],
+    );
+  }
+
+  Widget _scrim() => IgnorePointer(
+    ignoring: !_open,
+    child: AnimatedOpacity(
+      duration: const Duration(milliseconds: 350),
+      curve: _ease,
+      opacity: _open ? 1 : 0,
+      child: GestureDetector(
+        onTap: () => _setOpen(false),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+          child: const ColoredBox(
+            color: Color(0x8C02040E),
+            child: SizedBox.expand(),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _panel(double panelW) {
+    final full = _full && _open;
+    final radius = BorderRadius.vertical(
+      top: Radius.circular(_open ? 38 : 30),
+      bottom: Radius.circular(!_open ? 30 : (full ? 42 : 38)),
+    );
+    final sheetH = full ? 755.0 : 469.0;
+    return TweenAnimationBuilder<BorderRadius?>(
+      tween: BorderRadiusTween(end: radius),
+      duration: const Duration(milliseconds: 500),
+      curve: _ease,
+      builder: (_, r, child) => TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: _open ? _panelFill : _pillFill),
+        duration: const Duration(milliseconds: 400),
+        curve: _ease,
+        child: child,
+        builder: (_, bg, child) => DecoratedBox(
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: r,
+            boxShadow: [
+              BoxShadow(
+                color: _open
+                    ? const Color(0x8C000000)
+                    : const Color(0x00000000),
+                blurRadius: 34,
+                offset: const Offset(0, 14),
+              ),
+            ],
+          ),
+          child: ClipRRect(borderRadius: r ?? BorderRadius.zero, child: child),
+        ),
+      ),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(
+          sigmaX: _open ? 44 : 0,
+          sigmaY: _open ? 44 : 0,
+        ),
+        child: Stack(
+          key: _navKey,
+          clipBehavior: Clip.none,
+          children: [
+            // #sheet: centred, so it stays put while the panel resizes.
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: sheetH,
+              child: Offstage(
+                offstage: !_sheetOn,
+                child: IgnorePointer(
+                  ignoring: !_open,
+                  child: OverflowBox(
+                    minWidth: panelW,
+                    maxWidth: panelW,
+                    alignment: Alignment.topCenter,
+                    child: _sheetMotion(child: _sheet(panelW, full)),
+                  ),
+                ),
+              ),
+            ),
+            // #nav::after, the divider between the arc and the bar.
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 100,
+              height: 1,
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 300),
+                opacity: _open && !_searching ? 1 : 0,
+                child: const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.transparent,
+                        Color(0x2EFFFFFF),
+                        Color(0x2EFFFFFF),
+                        Colors.transparent,
+                      ],
+                      stops: [0, .3, .7, 1],
                     ),
                   ),
                 ),
-            ],
-          ),
+              ),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: _open ? 31 : 0,
+              height: 60,
+              child: _bar(),
+            ),
+            if (_flySi != null) _fly(),
+          ],
         ),
       ),
-    ];
+    );
   }
 
-  static TextStyle _label(Color c) => PNFrost.style(15, FontWeight.w600, color: c, tracking: -.1);
-}
-
-/// The fade under the nav: a blur that is full at the screen's bottom edge
-/// and melts away toward the top (the blurred backdrop masked by a
-/// gradient, so there is no hard line), under a gradient from the canvas at
-/// 85% to clear.
-class _BottomFade extends StatelessWidget {
-  const _BottomFade();
-
-  static const _mask = LinearGradient(
-    begin: Alignment.bottomCenter,
-    end: Alignment.topCenter,
-    colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-    stops: [0, .35, 1],
+  /// #sheet: opacity .3s after .16s and a springy rise after .12s when
+  /// opening; opacity .18s and transform .3s when closing.
+  Widget _sheetMotion({required Widget child}) => _Tr(
+    on: _open,
+    ms: 300,
+    delay: 160,
+    outMs: 180,
+    builder: (_, o, child) => Opacity(opacity: o.clamp(0.0, 1.0), child: child),
+    child: _Tr(
+      on: _open,
+      ms: 500,
+      delay: 120,
+      curve: _cSheet,
+      outMs: 300,
+      outCurve: _ease,
+      builder: (_, t, child) => Transform.translate(
+        offset: Offset(0, 16 * (1 - t)),
+        child: Transform.scale(scale: .97 + .03 * t, child: child),
+      ),
+      child: child,
+    ),
   );
 
-  @override
-  Widget build(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      ShaderMask(
-        blendMode: BlendMode.dstIn,
-        shaderCallback: _mask.createShader,
-        child: ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10, tileMode: TileMode.mirror),
-            child: const SizedBox.expand(),
+  // ── The sheet: services, search, veil and arc ─────────────────────────────
+
+  Widget _sheet(double w, bool full) {
+    final s = _svcs[_shown];
+    final hd = full ? 56.0 : 46.0;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // #det: lifts away while searching.
+        Positioned.fill(
+          child: IgnorePointer(
+            ignoring: _searching,
+            child: _Tr(
+              on: _searching,
+              ms: 200,
+              builder: (_, o, child) =>
+                  Opacity(opacity: (1 - o).clamp(0.0, 1.0), child: child),
+              child: _Tr(
+                on: _searching,
+                ms: 300,
+                curve: _cWidth,
+                builder: (_, t, child) => Transform.translate(
+                  offset: Offset(0, -10 * t),
+                  child: Transform.scale(scale: 1 - .02 * t, child: child),
+                ),
+                child: Stack(
+                  children: [
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: 0,
+                      height: hd,
+                      child: _header(s),
+                    ),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      top: hd,
+                      bottom: 0,
+                      child: _body(s),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
-      ),
-      const DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.bottomCenter,
-            end: Alignment.topCenter,
-            colors: [Color(0xD9040716), Color(0x8C040716), Color(0x00040716)],
-            stops: [0, .45, 1],
+        // #srp: the search panel.
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: 284,
+          child: IgnorePointer(
+            ignoring: !_searching,
+            child: _Tr(
+              on: _searching,
+              ms: 250,
+              delay: 80,
+              outMs: 180,
+              builder: (_, o, child) =>
+                  Opacity(opacity: o.clamp(0.0, 1.0), child: child),
+              child: _Tr(
+                on: _searching,
+                ms: 450,
+                delay: 50,
+                curve: _cSrp,
+                outMs: 300,
+                outCurve: _ease,
+                builder: (_, t, child) => Transform.translate(
+                  offset: Offset(0, 14 * (1 - t)),
+                  child: child,
+                ),
+                child: _search(),
+              ),
+            ),
           ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: full ? 545 : 260,
+          bottom: -75,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 300),
+              curve: _ease,
+              opacity: _searching ? 0 : 1,
+              child: _veil(),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: full ? 635 : 350,
+          height: 120,
+          child: IgnorePointer(
+            ignoring: _searching,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 300),
+              curve: _ease,
+              opacity: _searching ? .25 : 1,
+              child: ClipRect(child: _arc(w)), // #arcbox overflow: hidden
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// The title under a grabber: tap it, or drag up / down, to expand or
+  /// shrink the panel (it replaced the old View menu).
+  Widget _header(_Svc s) => Semantics(
+    button: true,
+    label: _full ? 'Collapse services' : 'Expand services',
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => setState(() => _full = !_full),
+      onVerticalDragStart: (_) => _dragDy = 0,
+      onVerticalDragUpdate: (d) => _dragDy += d.delta.dy,
+      onVerticalDragEnd: (d) {
+        final v = d.primaryVelocity ?? 0;
+        // A flick, or a slow drag of 24pt or more, picks the direction.
+        if (v.abs() > 50) {
+          setState(() => _full = v < 0);
+        } else if (_dragDy.abs() >= 24) {
+          setState(() => _full = _dragDy < 0);
+        }
+      },
+      child: Stack(
+        children: [
+          Align(
+            alignment: Alignment.topCenter,
+            child: Container(
+              margin: const EdgeInsets.only(top: 8),
+              width: 36,
+              height: 4,
+              decoration: BoxDecoration(
+                color: const Color(0x40FFFFFF),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Text(s.name, style: PNFrost.style(16, FontWeight.w600)),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// #body: fades and drops 6px while the service swaps (.15s / .2s).
+  Widget _body(_Svc s) => NotificationListener<ScrollUpdateNotification>(
+    // Like a sheet: dragging the content up expands the panel first, and
+    // pulling it down past the top shrinks it again.
+    onNotification: (n) {
+      if (n.dragDetails == null) return false;
+      if (!_full && n.scrollDelta! > 0) {
+        setState(() => _full = true);
+      } else if (_full && n.metrics.pixels < -40) {
+        setState(() => _full = false);
+      }
+      return false;
+    },
+    child: _bodyScroll(s),
+  );
+
+  Widget _bodyScroll(_Svc s) => SingleChildScrollView(
+    key: ValueKey(_shown), // the spec resets scrollTop on paint
+    physics: const AlwaysScrollableScrollPhysics(
+      parent: BouncingScrollPhysics(),
+    ),
+    padding: const EdgeInsets.only(bottom: 130),
+    child: _Tr(
+      on: !_swap,
+      ms: 150,
+      builder: (_, o, child) =>
+          Opacity(opacity: o.clamp(0.0, 1.0), child: child),
+      child: _Tr(
+        on: !_swap,
+        ms: 200,
+        builder: (_, t, child) =>
+            Transform.translate(offset: Offset(0, 6 * (1 - t)), child: child),
+        child: _servicePanel(s),
+      ),
+    ),
+  );
+
+  Widget _servicePanel(_Svc s) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Container(
+        margin: const EdgeInsets.fromLTRB(12, 14, 12, 0),
+        padding: const EdgeInsets.all(7),
+        decoration: BoxDecoration(
+          color: _sheetFill,
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Column(
+          children: [
+            for (var r = 0; r < s.keys.length; r += 2) ...[
+              if (r > 0) const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(child: _keyTile(s.keys[r])),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: r + 1 < s.keys.length
+                        ? _keyTile(s.keys[r + 1])
+                        : const SizedBox(),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+        child: Row(
+          children: [
+            _pillBtn('history', 'History', () => _press('${s.name} history')),
+            if (s.sched != null) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                child: _pillBtn(
+                  'calendar-time',
+                  s.sched!,
+                  () => _press(s.sched!),
+                  count: s.count,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              s.sec,
+              style: PNFrost.style(
+                12,
+                FontWeight.w400,
+                color: const Color(0x80FFFFFF),
+              ),
+            ),
+            GestureDetector(
+              onTap: () => _press('All ${s.sec.toLowerCase()}'),
+              child: Text(
+                'See all',
+                style: PNFrost.style(12, FontWeight.w600, color: _blue),
+              ),
+            ),
+          ],
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final c in s.chips) _chip(c),
+            _addChip('Add to ${s.sec.toLowerCase()}'),
+          ],
         ),
       ),
     ],
   );
-}
 
-/// Every rect the nav animates between, from the screen's centre line [cx]
-/// and the buttons' bottom edge [buttonsBottom] (the same open or closed).
-class _NavGeometry {
-  _NavGeometry({required this.cx, required this.buttonsBottom});
-
-  final double cx;
-  final double buttonsBottom;
-
-  double get _top => buttonsBottom - 52;
-  double get _pillLeft => cx - _pillW / 2;
-  double get _panelLeft => cx - _panelW / 2;
-
-  Rect get pill => Rect.fromLTWH(_pillLeft, buttonsBottom + 5 - _pillH, _pillW, _pillH);
-  Rect get panel => Rect.fromLTWH(_panelLeft, buttonsBottom + 19 - _panelH, _panelW, _panelH);
-
-  Rect _btn(double left, double w) => Rect.fromLTWH(left, _top, w, 52);
-
-  Rect get homeClosed => _btn(_pillLeft + 5, 97);
-  Rect get scanClosed => _btn(_pillLeft + 102, 48);
-  Rect get moreClosed => _btn(_pillLeft + 150, 48);
-  Rect get homeOpen => _btn(_panelLeft + 28, 48);
-  Rect get scanOpen => _btn(_panelLeft + 90, 48);
-  Rect get moreOpen => _btn(_panelLeft + 152, 92);
-  Rect get searchOpen => _btn(_panelLeft + 238, 52);
-
-  Offset get wheelCenter => Offset(cx, _top + 26 - _wheelRise);
-}
-
-/// A Figma nav icon cross-fading from its closed look [from] to its open
-/// look [to] as the panel opens ([t] 0 → 1).
-class _CrossIcon extends StatelessWidget {
-  const _CrossIcon({required this.from, required this.to, required this.t});
-
-  final String from;
-  final String to;
-  final double t;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 22,
-    child: Stack(
-      children: [
-        if (t < 1) Opacity(opacity: 1 - t, child: SvgPicture.asset('assets/home_frost/$from', width: 22, height: 22)),
-        if (t > 0) Opacity(opacity: t, child: SvgPicture.asset('assets/home_frost/$to', width: 22, height: 22)),
-      ],
-    ),
-  );
-}
-
-/// The pill / panel surface: navy glass, white rim, a 1pt top highlight and
-/// a deep soft shadow (Figma).
-class _Shell extends StatelessWidget {
-  const _Shell({required this.radius, required this.fill, this.child});
-
-  final double radius;
-  final Color fill;
-  final Widget? child;
-
-  @override
-  Widget build(BuildContext context) {
-    final br = BorderRadius.circular(radius);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: br,
-        boxShadow: const [BoxShadow(color: Color(0x8C000000), offset: Offset(0, 14), blurRadius: 34)],
-      ),
-      child: ClipRRect(
-        borderRadius: br,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: Container(
-            decoration: BoxDecoration(
-              color: fill,
-              borderRadius: br,
-              border: Border.all(color: _rim),
-            ),
-            child: child ?? const SizedBox.expand(),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _NavButton extends StatelessWidget {
-  const _NavButton({required this.child, required this.onTap, required this.semanticLabel, this.fill});
-
-  final Widget child;
-  final VoidCallback onTap;
-  final String semanticLabel;
-  final Color? fill;
-
-  @override
-  Widget build(BuildContext context) => PNPressable(
-    onTap: onTap,
-    semanticLabel: semanticLabel,
-    child: DecoratedBox(
-      decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(26)),
-      child: Padding(padding: const EdgeInsets.symmetric(horizontal: 13), child: child),
-    ),
-  );
-}
-
-/// The blue More pill and Search bubble as one liquid surface (Figma "Fluid
-/// button surface", 138×52): a stadium on the left, the bubble's circle on
-/// the right, and between them a neck pinched 8pt top and bottom. While the
-/// panel opens the bubble slides out of the pill and the pinch deepens.
-class _FluidPainter extends CustomPainter {
-  const _FluidPainter({required this.more, required this.search, required this.opacity});
-
-  final Rect more;
-  final Rect search;
-  final double opacity;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (opacity <= 0) return;
-    final paint = Paint()..color = _blue.withValues(alpha: opacity);
-    final top = more.top, h = more.height, r = h / 2;
-    final l = more.left;
-    final c = search.center.dx; // the bubble's centre
-    final neckL = c - 46; // where the pill's straight top meets the neck
-    if (neckL < l + r) {
-      // Early on the bubble is still inside the pill: one stadium.
-      final p = Path()
-        ..addRRect(RRect.fromLTRBR(l, top, math.max(more.right, search.right), top + h, Radius.circular(r)));
-      canvas.drawPath(p, paint);
-      return;
-    }
-    final d = 8 * opacity; // the pinch
-    final p = Path()
-      ..moveTo(l + r, top)
-      ..lineTo(neckL, top)
-      ..cubicTo(neckL + 11, top, neckL + 14, top + d, neckL + 23, top + d)
-      ..cubicTo(neckL + 32, top + d, neckL + 35, top, c, top)
-      ..arcToPoint(Offset(c, top + h), radius: Radius.circular(r))
-      ..cubicTo(neckL + 35, top + h, neckL + 32, top + h - d, neckL + 23, top + h - d)
-      ..cubicTo(neckL + 14, top + h - d, neckL + 11, top + h, neckL, top + h)
-      ..lineTo(l + r, top + h)
-      ..arcToPoint(Offset(l + r, top), radius: Radius.circular(r))
-      ..close();
-    canvas.drawPath(p, paint);
-  }
-
-  @override
-  bool shouldRepaint(_FluidPainter old) => old.more != more || old.search != search || old.opacity != opacity;
-}
-
-/// The backdrop behind the wheel (Figma "Union", 314×196): a dome whose top
-/// bulges over each icon slot (centre, neighbours, outer ones) and comes
-/// down the sides, joined to a 96pt band behind the buttons. Its top is 46pt
-/// above the middle icon's centre.
-Path _haloShape(_NavGeometry geo) {
-  final o = Offset(geo.cx - 157, geo.wheelCenter.dy - 46);
-  // The right half, from the top centre (Figma "Subtract"); the left half is
-  // its mirror image.
-  Path half(double sx) {
-    double x(double v) => o.dx + 157 + sx * v;
-    double y(double v) => o.dy + v;
-    return Path()
-      ..moveTo(x(0), y(0))
-      ..lineTo(x(.5084), y(0))
-      ..cubicTo(x(12.9333), y(.0001), x(24.1989), y(4.9007), x(32.4307), y(12.8506))
-      ..cubicTo(x(38.4483), y(18.6620), x(48.9374), y(20.6579), x(56.9105), y(17.9922))
-      ..cubicTo(x(60.8962), y(16.6596), x(65.1669), y(15.9375), x(69.6084), y(15.9375))
-      ..cubicTo(x(84.2922), y(15.9375), x(97.1074), y(23.8334), x(103.9353), y(35.5596))
-      ..cubicTo(x(107.9763), y(42.4995), x(119.4701), y(47.9063), x(127.5783), y(47.9063))
-      ..cubicTo(x(143.1625), y(47.9063), x(155.9171), y(59.8685), x(156.9347), y(75))
-      ..cubicTo(x(156.9781), y(75.6455), x(157), y(76.2968), x(157), y(76.9531))
-      ..lineTo(x(157), y(145))
-      ..cubicTo(x(157), y(151.6274), x(151.5581), y(157), x(144.8452), y(157))
-      ..lineTo(x(0), y(157))
-      ..close();
-  }
-
-  final band = Path()..addRect(Rect.fromLTWH(o.dx, o.dy + 100, 314, 96));
-  return Path.combine(PathOperation.union, Path.combine(PathOperation.union, half(1), half(-1)), band);
-}
-
-/// Clips the frost to the dome.
-class _HaloClip extends CustomClipper<Path> {
-  const _HaloClip(this.geo);
-
-  final _NavGeometry geo;
-
-  @override
-  Path getClip(Size size) => _haloShape(geo);
-
-  @override
-  bool shouldReclip(_HaloClip old) => old.geo.panel != geo.panel;
-}
-
-/// The dome filled #0D0D0D at 70% and blurred soft (Figma layer blur 44),
-/// and the arc: the top of a 340×184 ellipse whose rim runs through the
-/// icons, dashed 3/5, white 16% fading out within its top 23%.
-class _HaloPainter extends CustomPainter {
-  const _HaloPainter({required this.geo, required this.reveal});
-
-  final _NavGeometry geo;
-  final double reveal;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (reveal <= 0) return;
-    final ring = Rect.fromLTWH(geo.cx - 170, geo.wheelCenter.dy + 3, 340, 184);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          Colors.white.withValues(alpha: .16 * reveal),
-          const Color(0x00999999),
-        ],
-        stops: const [0, .2265],
-      ).createShader(ring);
-    // Only the top of the ring shows; dash just that part.
-    for (final m in (Path()..addOval(ring)).computeMetrics()) {
-      for (double t = 0; t < m.length; t += 8) {
-        final seg = m.extractPath(t, math.min(t + 3, m.length));
-        if (seg.getBounds().top > ring.top + 46) continue;
-        canvas.drawPath(seg, paint);
-      }
-    }
-    canvas.drawPath(
-      _haloShape(geo),
-      Paint()
-        ..color = const Color(0xFF0D0D0D).withValues(alpha: .7 * reveal)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_HaloPainter old) => old.reveal != reveal || old.geo.panel != geo.panel;
-}
-
-/// A service on the wheel: a white 10% glass circle with the service's 3D
-/// glass icon [glyph] pt across.
-class _GlassIcon extends StatelessWidget {
-  const _GlassIcon({required this.service, required this.glyph});
-
-  final FrostService service;
-  final double glyph;
-
-  @override
-  Widget build(BuildContext context) {
-    // The exported icon is its 48pt frame with the glyph 28pt across.
-    final k = glyph / 28;
-    return DecoratedBox(
-      decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1AF6F6F6)),
-      child: LayoutBuilder(
-        builder: (context, box) {
-          final c = box.biggest.center(Offset.zero);
-          final frame = Rect.fromCenter(center: c, width: 48 * k, height: 48 * k);
-          final b = service.bleed;
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: frame.left + b.left * k,
-                top: frame.top + b.top * k,
-                width: b.width * k,
-                height: b.height * k,
-                child: Image.asset('assets/home_frost/${service.icon}', fit: BoxFit.fill),
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-// ── Panel ───────────────────────────────────────────────────────────────────
-
-/// What the open panel shows for the chosen service. Every service shows
-/// the Fund Transfer layout for now; the real per-service content comes
-/// later.
-class _PanelBody extends StatelessWidget {
-  const _PanelBody({required this.title, required this.onTap});
-
-  final String title;
-  final ValueChanged<String> onTap;
-
-  static const _optionInk = Color(0xFFE8ECF8);
-
-  @override
-  Widget build(BuildContext context) {
-    Widget option(List<List<dynamic>> icon, String label) => Expanded(
-      child: PNPressable(
-        onTap: () => onTap(label),
-        semanticLabel: label,
-        child: Container(
-          height: 88,
-          decoration: BoxDecoration(color: const Color(0xFF28292A), borderRadius: BorderRadius.circular(14)),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              HugeIcon(icon: icon, size: 22, color: _optionInk),
-              const SizedBox(height: 8),
-              Text(label, maxLines: 1, style: PNFrost.style(13.5, FontWeight.w600, color: _optionInk)),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    Widget pill(List<List<dynamic>> icon, String label, {double h = 40, double r = 19, Widget? lead}) => PNPressable(
-      onTap: () => onTap(label),
-      semanticLabel: label,
-      child: Container(
-        height: h,
-        padding: EdgeInsets.only(left: lead == null ? 14 : 4, right: 12),
-        decoration: BoxDecoration(
-          color: const Color(0x0FFFFFFF),
-          borderRadius: BorderRadius.circular(r),
-          border: Border.all(color: const Color(0x1AFFFFFF)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            lead ?? HugeIcon(icon: icon, size: 16, color: const Color(0xE0FFFFFF)),
-            const SizedBox(width: 6),
-            Text(label, style: PNFrost.style(12.5, FontWeight.w600, color: const Color(0xE0FFFFFF))),
-            if (lead != null) ...[
-              const SizedBox(width: 6),
-              HugeIcon(icon: icon, size: 13, color: const Color(0x99FFFFFF)),
-            ],
-          ],
-        ),
-      ),
-    );
-
-    Widget avatar(String name, Color c) => Container(
-      width: 24,
-      height: 24,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-      child: Text(name[0], style: PNFrost.style(11, FontWeight.w700)),
-    );
-
-    // A soft light behind the content (Figma 338×416): #262626 at the bottom
-    // fading to clear blue at the top, at 60%.
-    const glow = Positioned(
-      left: -11,
-      top: 53,
-      width: 338,
-      height: 416,
-      child: IgnorePointer(
-        child: Opacity(
-          opacity: .6,
+  /// `.hit`: a white ring and a 4% bump, 1.1s ease-out.
+  Widget _hitRing(String name, double radius, Widget child) => KeyedSubtree(
+    key: _keyFor(name),
+    child: AnimatedBuilder(
+      animation: _hitCtl,
+      child: child,
+      builder: (_, child) {
+        var ring = 0.0, scale = 1.0;
+        if (_hit == name && _hitCtl.isAnimating) {
+          final t = _hitCtl.value;
+          double e(double x) => Curves.easeOut.transform(x.clamp(0.0, 1.0));
+          if (t < .15) {
+            ring = 2 * e(t / .15);
+            scale = 1 + .04 * e(t / .15);
+          } else if (t < .45) {
+            ring = 2 - .5 * e((t - .15) / .3);
+            scale = 1.04 - .04 * e((t - .15) / .3);
+          } else {
+            ring = 1.5 * (1 - e((t - .45) / .55));
+          }
+        }
+        return Transform.scale(
+          scale: scale,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [Color(0xFF262626), Color(0xFF262626), Color(0x00515D99)],
-                stops: [0, .35, 1],
-              ),
+              borderRadius: BorderRadius.circular(radius),
+              boxShadow: [
+                BoxShadow(
+                  color: ring > 0 ? Colors.white : Colors.transparent,
+                  spreadRadius: ring,
+                ),
+              ],
             ),
+            child: child,
+          ),
+        );
+      },
+    ),
+  );
+
+  /// .key: dips 2.5px while pressed (.07s); the icon turns blue and glows.
+  Widget _keyTile(_Key k) {
+    final dn = _dn == k.label;
+    return _hitRing(
+      k.label,
+      15,
+      _Press(
+        onTap: () => _press(k.label, isKey: true),
+        builder: (pressed) => AnimatedContainer(
+          duration: const Duration(milliseconds: 70),
+          transform: Matrix4.translationValues(0, pressed || dn ? 2.5 : 0, 0),
+          height: 88,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: _keyFill,
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: dn ? 1 : 0),
+                duration: const Duration(milliseconds: 200),
+                builder: (_, t, _) => Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    if (t > 0)
+                      ImageFiltered(
+                        imageFilter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                        child: Opacity(
+                          opacity: .8 * t,
+                          child: _Ti(k.icon, size: 22, color: _blue),
+                        ),
+                      ),
+                    _Ti(
+                      k.icon,
+                      size: 22,
+                      color: Color.lerp(_keyInk, _blue, t)!,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                k.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: PNFrost.style(13.5, FontWeight.w500, color: _keyInk),
+              ),
+            ],
           ),
         ),
       ),
     );
-
-    return Stack(clipBehavior: Clip.none, children: [glow, _content(option, pill, avatar)]);
   }
 
-  Widget _content(
-    Widget Function(List<List<dynamic>>, String) option,
-    Widget Function(List<List<dynamic>>, String, {double h, double r, Widget? lead}) pill,
-    Widget Function(String, Color) avatar,
-  ) {
-    const people = [
-      ('Sonia', Color(0xFF8E5BD8)),
-      ('Minhaz', Color(0xFF2F8F7A)),
-      ('Sarah', Color(0xFFC8574F)),
-      ('Emily', Color(0xFF3E6FD8)),
-      ('Savings', Color(0xFF2F7F5F)),
-      ('Rafi', Color(0xFFB8743A)),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: 46,
-          child: Stack(
+  Widget _pillBtn(
+    String icon,
+    String label,
+    VoidCallback onTap, {
+    int count = 0,
+  }) => GestureDetector(
+    onTap: onTap,
+    child: Container(
+      height: 38,
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: const Color(0x0FFFFFFF),
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: const Color(0x1AFFFFFF)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _Ti(icon, size: 16, color: const Color(0xE0FFFFFF)),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: PNFrost.style(
+                12.5,
+                FontWeight.w500,
+                color: const Color(0xE0FFFFFF),
+              ),
+            ),
+          ),
+          if (count > 0) ...[
+            const SizedBox(width: 2),
+            Container(
+              constraints: const BoxConstraints(minWidth: 18),
+              height: 18,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: _blue,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Text(
+                '$count',
+                style: PNFrost.style(10.5, FontWeight.w700, color: _ink),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
+
+  /// .chip: shrinks to 96% while pressed (.1s).
+  Widget _chip(_Chip c) => _hitRing(
+    c.name,
+    16,
+    _Press(
+      onTap: () => _press(c.name),
+      builder: (pressed) => AnimatedScale(
+        scale: pressed ? .96 : 1,
+        duration: const Duration(milliseconds: 100),
+        child: Container(
+          height: 32,
+          padding: EdgeInsets.only(
+            left: c.amount ? 13 : 4,
+            right: c.amount ? 13 : 11,
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0x0FFFFFFF),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0x1AFFFFFF)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Positioned(
-                left: 0,
-                right: 0,
-                top: 27,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 180),
-                  child: Text(
-                    title,
-                    key: ValueKey(title),
-                    textAlign: TextAlign.center,
-                    style: PNFrost.style(16, FontWeight.w600),
-                  ),
+              if (!c.amount) ...[_avatar(c), const SizedBox(width: 6)],
+              Text(
+                c.label,
+                style: PNFrost.style(
+                  12.5,
+                  FontWeight.w600,
+                  color: const Color(0xE6FFFFFF),
                 ),
               ),
-              Positioned(
-                right: 22,
-                top: 26,
-                child: PNPressable(
-                  onTap: () => onTap('Filter'),
-                  semanticLabel: 'Filter',
-                  child: const HugeIcon(icon: HugeIcons.strokeRoundedFilterHorizontal, size: 20, color: Colors.white),
+              if (c.trailing != null) ...[
+                const SizedBox(width: 6),
+                _Ti(c.trailing!, size: 13, color: const Color(0x73FFFFFF)),
+              ],
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _avatar(_Chip c) => Container(
+    width: 24,
+    height: 24,
+    clipBehavior: Clip.antiAlias,
+    alignment: Alignment.center,
+    decoration: const BoxDecoration(
+      color: Color(0xFF2A3360),
+      shape: BoxShape.circle,
+    ),
+    child: c.asset != null
+        ? Image.asset(c.asset!, fit: BoxFit.cover, width: 24, height: 24)
+        : _Ti(c.icon!, size: 13, color: const Color(0xFFDCE6FF)),
+  );
+
+  Widget _addChip(String name) => _Press(
+    onTap: () => _press(name),
+    builder: (pressed) => AnimatedScale(
+      scale: pressed ? .96 : 1,
+      duration: const Duration(milliseconds: 100),
+      child: CustomPaint(
+        painter: const _DashedPill(),
+        child: Container(
+          height: 32,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const _Ti('plus', size: 13, color: Color(0xA6FFFFFF)),
+              const SizedBox(width: 6),
+              Text(
+                'Add',
+                style: PNFrost.style(
+                  12.5,
+                  FontWeight.w500,
+                  color: const Color(0xA6FFFFFF),
                 ),
               ),
             ],
           ),
         ),
-        // Everything under the title scrolls inside the panel: it slides up
-        // from under the wheel and is cut off sharply 16pt below the title.
-        const SizedBox(height: 16),
-        Expanded(
-          child: ClipRect(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              // Room to bring the last row up past the wheel and buttons.
-              padding: const EdgeInsets.only(bottom: 210),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 5), // 21 below the header in all
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 13),
-                    child: Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1F1F20),
-                        borderRadius: BorderRadius.circular(22),
+      ),
+    ),
+  );
+
+  // #veil: a dark 290×250 radial oval, then five stacked half-ellipses that
+  // blur what's behind them more and more towards the bottom (4 → 56px), each
+  // feathered by a radial mask (solid to 62%, clear at its rim).
+  // Flutter can't mask a backdrop blur (a ShaderMask gives it an empty
+  // backdrop), so each layer's feather is 3 nested hard ovals: the mask is
+  // a = 1/3, 2/3 and 1 opaque at f = .873, .747, .62 of its radii, and the
+  // band blurs add up (σ² sums) to a² of the layer's σ inside each one (a
+  // faint mix of a strong blur reads as nearly sharp, as in the HTML).
+  Widget _veil() => LayoutBuilder(
+    builder: (_, box) {
+      final cx = box.maxWidth / 2, by = box.maxHeight;
+      return ClipRect(
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(child: CustomPaint(painter: _VeilPainter())),
+            for (final (w, h, blur) in const [
+              (580.0, 270.0, 4.0),
+              (520.0, 240.0, 8.0),
+              (460.0, 210.0, 16.0),
+              (400.0, 180.0, 32.0),
+              (340.0, 150.0, 56.0),
+            ])
+              for (final (f, k) in const [
+                (.873, .111), // σ share a²: (1/3)²
+                (.747, .430), // √((2/3)⁴ − (1/3)⁴)
+                (.62, .896), // √(1 − (2/3)⁴)
+              ])
+                Positioned(
+                  left: cx - f * w / 2,
+                  top: by - f * h,
+                  width: f * w,
+                  height: 2 * f * h,
+                  child: ClipOval(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(
+                        sigmaX: blur * k,
+                        sigmaY: blur * k,
                       ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              option(HugeIcons.strokeRoundedArrowDataTransferHorizontal, 'Own accounts'),
-                              const SizedBox(width: 8),
-                              option(HugeIcons.strokeRoundedBank, 'My bank accounts'),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              option(HugeIcons.strokeRoundedBuilding03, 'Other banks'),
-                              const SizedBox(width: 8),
-                              option(HugeIcons.strokeRoundedWallet02, 'MFS wallets'),
-                            ],
-                          ),
-                        ],
-                      ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 13),
-                    child: Row(
-                      children: [
-                        pill(HugeIcons.strokeRoundedClock01, 'History'),
-                        const SizedBox(width: 8),
-                        pill(HugeIcons.strokeRoundedCalendar03, 'Scheduled transfers'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Favourites',
-                            style: PNFrost.style(12, FontWeight.w400, color: const Color(0x80FFFFFF)),
-                          ),
-                        ),
-                        PNPressable(
-                          onTap: () => onTap('See all favourites'),
-                          semanticLabel: 'See all favourites',
-                          child: Text('See all', style: PNFrost.style(12, FontWeight.w600, color: _blue)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final (name, c) in people)
-                          pill(HugeIcons.strokeRoundedArrowRight01, name, h: 34, r: 16, lead: avatar(name, c)),
-                        pill(HugeIcons.strokeRoundedAdd01, 'Add', h: 34, r: 16),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+          ],
+        ),
+      );
+    },
+  );
+
+  // The oval of icons (the spec's drawArc). Each icon sits on the ellipse;
+  // its distance from the middle sets its size, opacity and tilt.
+  Widget _arc(double w) {
+    final cx = w / 2;
+    final tiles = <Widget>[];
+    for (var i = 0; i < _svcs.length; i++) {
+      final k = i - _pos;
+      final th = k * _step;
+      final a = k.abs();
+      if (th.abs() > 1.3 || i == _hideTile) continue;
+      final sc = a <= 1 ? 1.0 : math.max(.76, 1 - .24 * (a - 1));
+      final op = math.max(0.0, 1 - a * .2) * (i >= _ok ? .6 : 1);
+      tiles.add(
+        Positioned(
+          left: cx + _rx * math.sin(th) - 30,
+          top: _cy - _ry * math.cos(th) - 30,
+          width: 60,
+          height: 60,
+          child: Transform.rotate(
+            angle: th,
+            child: Transform.scale(
+              scale: sc,
+              child: _tile(i, a < .5 && i < _ok, sc, op),
             ),
           ),
         ),
-      ],
+      );
+    }
+    return Semantics(
+      label: 'Services wheel',
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragStart: (_) {
+          _ticker.stop();
+          _p0 = _pos;
+          _dragDx = 0;
+          _vel = 0;
+        },
+        onHorizontalDragUpdate: (d) {
+          _dragDx += d.delta.dx;
+          _pos = _rubber(_p0 - _dragDx / _px);
+          _sync();
+        },
+        onHorizontalDragEnd: (d) {
+          final v = -(d.primaryVelocity ?? 0) * .016 / _px; // slots per 16 ms
+          _target = _pos + v * 6;
+          _vel = v;
+          _settle();
+        },
+        child: CustomPaint(
+          painter: _ArcPainter(pos: _pos),
+          child: Stack(clipBehavior: Clip.none, children: tiles),
+        ),
+      ),
     );
   }
-}
 
-// ── Search ──────────────────────────────────────────────────────────────────
-
-/// Full-screen service search, opened from the Search bubble.
-class FrostSearchScreen extends StatefulWidget {
-  const FrostSearchScreen({super.key});
-
-  @override
-  State<FrostSearchScreen> createState() => _FrostSearchScreenState();
-}
-
-class _FrostSearchScreenState extends State<FrostSearchScreen> {
-  String _query = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final found = frostServices
-        .where((s) => s.name.toLowerCase().contains(_query.toLowerCase()))
-        .fold<Map<String, FrostService>>({}, (m, s) => m..putIfAbsent(s.name, () => s))
-        .values
-        .toList();
-    return Scaffold(
-      backgroundColor: PNFrost.canvas.withValues(alpha: .96),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: const Color(0x0FFFFFFF),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: const Color(0x1AFFFFFF)),
-                      ),
-                      child: Row(
-                        children: [
-                          const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, size: 20, color: Color(0x99FFFFFF)),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: TextField(
-                              autofocus: true,
-                              onChanged: (q) => setState(() => _query = q),
-                              cursorColor: _blue,
-                              style: PNFrost.style(15, FontWeight.w500),
-                              decoration: InputDecoration(
-                                isCollapsed: true,
-                                border: InputBorder.none,
-                                hintText: 'Search services',
-                                hintStyle: PNFrost.style(15, FontWeight.w500, color: const Color(0x66FFFFFF)),
+  Widget _tile(int i, bool on, double sc, double op) {
+    final s = _svcs[i];
+    final locked = i >= _ok;
+    final k = locked ? '#6A7090' : _arcK[i];
+    // .ch (all .25s): a frosted circle (backdrop blur 10). Its glow
+    // (box-shadow 0 0 26px -6px --c) shows only outside the circle, as CSS
+    // shadows do; inside, only the faint ::before pool of --k at the bottom.
+    // In glow mode .ch clips its children, the lock badge included.
+    Widget ch = TweenAnimationBuilder<double>(
+      tween: Tween(end: on ? 1 : 0),
+      duration: const Duration(milliseconds: 250),
+      curve: _ease,
+      builder: (_, t, _) {
+        final size = 55 + 5 * t;
+        return SizedBox.square(
+          dimension: size,
+          child: CustomPaint(
+            painter: _TileGlow(
+              _c(s.color).withValues(alpha: t.clamp(0.0, 1.0) * op),
+            ),
+            child: ClipOval(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Opacity(
+                  opacity: op,
+                  child: CustomPaint(
+                    painter: _TileFace(on: on, t: t.clamp(0.0, 1.0)),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          left: size * .1,
+                          right: size * .1,
+                          bottom: -size * .4,
+                          height: size * .7,
+                          child: Opacity(
+                            opacity: locked ? 0 : .1 + .25 * t.clamp(0.0, 1.0),
+                            child: ImageFiltered(
+                              imageFilter: ImageFilter.blur(
+                                sigmaX: 12,
+                                sigmaY: 12,
+                              ),
+                              child: DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: _c(k),
+                                  shape: const OvalBorder(),
+                                ),
                               ),
                             ),
                           ),
-                        ],
+                        ),
+                        if (locked)
+                          Positioned(
+                            right: -5,
+                            top: -5,
+                            child: Container(
+                              width: 16,
+                              height: 16,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2A3050),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: const Color(0x33FFFFFF),
+                                ),
+                              ),
+                              child: const _Ti(
+                                'lock',
+                                size: 9,
+                                color: Color(0xB3FFFFFF),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    // .ai.pop / .ai.shake animate the circle only, not the glyph.
+    if (_fxI == i) {
+      ch = AnimatedBuilder(
+        animation: _fxCtl,
+        child: ch,
+        builder: (_, child) {
+          final t = _fxCtl.value;
+          if (!_fxCtl.isAnimating) return child!;
+          if (_fxShake) {
+            const xs = [0.0, -4.0, 4.0, -4.0, 4.0, 0.0];
+            final p = t * 5, j = p.floor().clamp(0, 4);
+            return Transform.translate(
+              offset: Offset(lerpDouble(xs[j], xs[j + 1], p - j)!, 0),
+              child: child,
+            );
+          }
+          return Transform.scale(
+            scale: .7 + .3 * _cPop.transform(t),
+            child: child,
+          );
+        },
+      );
+    }
+    return Semantics(
+      button: true,
+      label: locked ? '${s.name} (coming soon)' : s.name,
+      child: GestureDetector(
+        onTap: () => _tapTile(i),
+        child: SizedBox(
+          width: 60,
+          height: 60,
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              ch,
+              // .ai:not(.on) .go: greyed and dimmed (.3s); the glyph stays 28px.
+              _Tr(
+                on: on,
+                ms: 300,
+                builder: (_, t, child) => Opacity(
+                  opacity: (.85 + .15 * t).clamp(0.0, 1.0) * op,
+                  child: ColorFiltered(
+                    colorFilter: ColorFilter.matrix(
+                      _dimMatrix(t.clamp(0.0, 1.0)),
+                    ),
+                    child: child,
+                  ),
+                ),
+                child: Transform.scale(
+                  scale: 1 / sc,
+                  child: SvgPicture.string(
+                    _arcSvg(i, k),
+                    width: 28,
+                    height: 28,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// #fly: the result's icon, moved on cubic-bezier(.5,-.25,.3,1.25) and
+  /// grown with ease, .62s.
+  Widget _fly() => AnimatedBuilder(
+    animation: _flyCtl,
+    builder: (_, _) {
+      final v = _flyCtl.value;
+      final m = _cFly.transform(v), e = _ease.transform(v);
+      final tl = Offset.lerp(_flyFrom.topLeft, _flyTo.topLeft, m)!;
+      final side = lerpDouble(36, 56, e)!;
+      return Positioned(
+        left: tl.dx,
+        top: tl.dy,
+        width: side,
+        height: side,
+        child: IgnorePointer(
+          child: Container(
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: const Color(0xF2283055),
+              borderRadius: BorderRadius.circular(lerpDouble(12, 19, e)!),
+              border: Border.all(color: const Color(0x33FFFFFF)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x80000000),
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: _glow(_flySi!, 28),
+          ),
+        ),
+      );
+    },
+  );
+
+  // ── The bar ───────────────────────────────────────────────────────────────
+
+  Widget _bar() {
+    final act = _open ? 'more' : _page;
+    return Center(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _navBtn(
+            active: act == 'home',
+            label: 'Home',
+            semantics: 'Home',
+            icon: (c, fill) => _swIcon(_housePaths, c, fill),
+            onTap: () {
+              _page = 'home';
+              _open ? _setOpen(false) : setState(() {});
+            },
+          ),
+          const SizedBox(width: 14),
+          _navBtn(
+            active: act == 'scan',
+            label: 'Scan',
+            semantics: 'Scan and pay',
+            icon: (c, _) => _Ti('scan', size: 22, color: c),
+            onTap: () {
+              _page = 'scan';
+              _open ? _setOpen(false) : setState(() {});
+              _press('Scan & Pay');
+            },
+          ),
+          const SizedBox(width: 14),
+          _gw(
+            _navBtn(
+              active: act == 'more',
+              label: 'More',
+              semantics: 'More services',
+              icon: (c, fill) => AnimatedRotation(
+                turns: _open ? .25 : 0,
+                duration: const Duration(milliseconds: 500),
+                curve: _cRotate,
+                child: _swIcon(_petalPaths, c, fill),
+              ),
+              onTap: () => _setOpen(!_open),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// svg.sw: outline, filling in .25s when active.
+  Widget _swIcon(String paths, Color c, double fill) {
+    final tint = ColorFilter.mode(c, BlendMode.srcIn);
+    return Stack(
+      children: [
+        SvgPicture.string(
+          _swSvg(paths, filled: false),
+          width: 22,
+          height: 22,
+          colorFilter: tint,
+        ),
+        Opacity(
+          opacity: fill.clamp(0.0, 1.0),
+          child: SvgPicture.string(
+            _swSvg(paths, filled: true),
+            width: 22,
+            height: 22,
+            colorFilter: tint,
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// .nb: padding .45s spring, background and colour .3s, scale .95 on press;
+  /// its label opens with max-width .45s, margin .45s and opacity .25s
+  /// after .12s, and closes with .4s / .4s / .2s.
+  Widget _navBtn({
+    required bool active,
+    required String label,
+    required String semantics,
+    required Widget Function(Color c, double fill) icon,
+    required VoidCallback onTap,
+  }) {
+    final lw = _textW(label, _labelStyle(_ink));
+    return Semantics(
+      button: true,
+      label: semantics,
+      child: _Press(
+        onTap: onTap,
+        builder: (pressed) => AnimatedScale(
+          scale: pressed ? .95 : 1,
+          duration: const Duration(milliseconds: 150),
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(end: active ? 15 : 13),
+            duration: const Duration(milliseconds: 450),
+            curve: _cWidth,
+            builder: (_, pad, _) => TweenAnimationBuilder<double>(
+              tween: Tween(end: active ? 1 : 0),
+              duration: const Duration(milliseconds: 300),
+              curve: _ease,
+              builder: (_, c, _) => Container(
+                height: 52,
+                padding: EdgeInsets.symmetric(horizontal: math.max(0, pad)),
+                decoration: BoxDecoration(
+                  color: Color.lerp(_btnFill, _blue, c),
+                  borderRadius: BorderRadius.circular(26),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: _Tr(
+                        on: active,
+                        ms: 250,
+                        builder: (_, f, _) =>
+                            icon(Color.lerp(_offInk, _ink, c)!, f),
+                      ),
+                    ),
+                    _Tr(
+                      on: active,
+                      ms: 450,
+                      outMs: 400,
+                      curve: _cLabel,
+                      builder: (_, mw, _) => _Tr(
+                        on: active,
+                        ms: 450,
+                        outMs: 400,
+                        builder: (_, mg, _) => _Tr(
+                          on: active,
+                          ms: 250,
+                          delay: 120,
+                          outMs: 200,
+                          builder: (_, o, _) => Padding(
+                            padding: EdgeInsets.only(left: math.max(0, 6 * mg)),
+                            child: SizedBox(
+                              width: math.min(lw, math.max(0, 60 * mw)),
+                              child: ClipRect(
+                                child: OverflowBox(
+                                  alignment: Alignment.centerLeft,
+                                  maxWidth: double.infinity,
+                                  child: Opacity(
+                                    opacity: o.clamp(0.0, 1.0),
+                                    child: Text(
+                                      label,
+                                      maxLines: 1,
+                                      softWrap: false,
+                                      style: _labelStyle(
+                                        Color.lerp(_offInk, _ink, c)!,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// .gw: More and the search bubble. Opening, the bubble slides out from
+  /// under More (margin .55s, scale .5s, opacity .2s, all after .1s) and the
+  /// two merge with the spec's goo filter.
+  Widget _gw(Widget more) => _Tr(
+    on: _open,
+    ms: 550,
+    delay: 100,
+    curve: _cMargin,
+    outDelay: 0,
+    builder: (_, m, _) => _Tr(
+      on: _open,
+      ms: 500,
+      delay: 100,
+      curve: _cScale,
+      builder: (_, s, _) => _Tr(
+        on: _open,
+        ms: 200,
+        delay: 100,
+        builder: (_, o, _) {
+          final margin = -52 * (1 - m);
+          final spacer = math.max(0.0, 52 + margin);
+          final right = math.max(0.0, -(52 + margin));
+          final scale = .5 + .5 * s;
+          final op = o.clamp(0.0, 1.0);
+          return TweenAnimationBuilder<Color?>(
+            tween: ColorTween(end: _searching ? _blueLight : _blue),
+            duration: const Duration(milliseconds: 250),
+            builder: (_, bubble, _) => Stack(
+              clipBehavior: Clip.none,
+              children: [
+                if (_open && op > 0)
+                  Positioned.fill(
+                    child: CustomPaint(
+                      painter: _GooPainter(
+                        spacer: spacer,
+                        right: right,
+                        r2: 26 * scale,
+                        color: bubble!.withValues(alpha: op),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  PNPressable(
-                    onTap: () => Navigator.of(context).pop(),
-                    semanticLabel: 'Close search',
-                    child: Text('Cancel', style: PNFrost.style(15, FontWeight.w600, color: _blue)),
+                Positioned(
+                  right: right,
+                  top: 0,
+                  child: IgnorePointer(
+                    ignoring: !_open,
+                    child: Opacity(
+                      opacity: op,
+                      child: Transform.scale(
+                        scale: scale,
+                        child: Semantics(
+                          button: true,
+                          label: 'Search services',
+                          child: GestureDetector(
+                            onTap: () => _setSearch(!_searching),
+                            child: Container(
+                              width: 52,
+                              height: 52,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: bubble,
+                              ),
+                              child: const _Ti('search', size: 21, color: _ink),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    more,
+                    SizedBox(width: spacer, height: 52),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    ),
+  );
+
+  // ── Search ────────────────────────────────────────────────────────────────
+
+  Widget _search() {
+    final q = _q.text.trim().toLowerCase();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 44,
+            padding: const EdgeInsets.fromLTRB(14, 0, 8, 0),
+            decoration: BoxDecoration(
+              color: const Color(0x14FFFFFF),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(color: const Color(0x24FFFFFF)),
+            ),
+            child: Row(
+              children: [
+                const _Ti('search', size: 18, color: Color(0x80FFFFFF)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _q,
+                    focusNode: _qFocus,
+                    cursorColor: _blue,
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _submit(),
+                    style: PNFrost.style(14, FontWeight.w400),
+                    decoration: InputDecoration.collapsed(
+                      hintText: 'Search services, people, bills',
+                      hintStyle: PNFrost.style(
+                        14,
+                        FontWeight.w400,
+                        color: const Color(0x66FFFFFF),
+                      ),
+                    ),
+                  ),
+                ),
+                if (_q.text.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  GestureDetector(
+                    onTap: () {
+                      _q.clear();
+                      setState(() {});
+                      _qFocus.requestFocus();
+                    },
+                    child: Container(
+                      width: 26,
+                      height: 26,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        color: Color(0x1FFFFFFF),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const _Ti('x', size: 14),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          Expanded(child: q.isEmpty ? _help() : _results(q)),
+        ],
+      ),
+    );
+  }
+
+  Widget _help() => Padding(
+    padding: const EdgeInsets.fromLTRB(4, 18, 4, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'What do you want to do?',
+          style: PNFrost.style(15, FontWeight.w600),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Search a service, a person or a bill, such as “Sonia”, “electricity” or “VISA”.',
+          style: PNFrost.style(
+            12.5,
+            FontWeight.w400,
+            color: const Color(0x8CFFFFFF),
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final s in [
+              'Sonia',
+              'Electricity',
+              'VISA',
+              'Data packs',
+              'bKash',
+            ])
+              GestureDetector(
+                onTap: () {
+                  _q.text = s;
+                  setState(() {});
+                  _qFocus.requestFocus();
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0x12FFFFFF),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0x1AFFFFFF)),
+                  ),
+                  child: Text(
+                    s,
+                    style: PNFrost.style(
+                      12.5,
+                      FontWeight.w400,
+                      color: const Color(0xE0FFFFFF),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+
+  Widget _results(String q) {
+    final rs = _find(q);
+    if (rs.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(4, 14, 4, 0),
+        child: Text(
+          'No match for “${_q.text}”. Try another word.',
+          style: PNFrost.style(
+            12.5,
+            FontWeight.w400,
+            color: const Color(0x80FFFFFF),
+          ),
+        ),
+      );
+    }
+    // .sg: each row rises in (.3s), 35 ms after the one above.
+    return ListView(
+      padding: const EdgeInsets.only(top: 10, bottom: 8),
+      children: [
+        for (var i = 0; i < rs.length; i++)
+          _Tr(
+            key: ValueKey('$q/$i'),
+            on: true,
+            appear: true,
+            ms: 300,
+            delay: i * 35,
+            builder: (_, t, child) => Opacity(
+              opacity: t.clamp(0.0, 1.0),
+              child: Transform.translate(
+                offset: Offset(0, 6 * (1 - t)),
+                child: child,
+              ),
+            ),
+            child: _row(rs[i], q, _rowKeys[i]),
+          ),
+      ],
+    );
+  }
+
+  Widget _row(_Hit r, String q, GlobalKey iconKey) {
+    final dis = r.si >= _ok;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _go(r, iconKey),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Row(
+          children: [
+            Container(
+              key: iconKey,
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: const Color(0x12FFFFFF),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0x14FFFFFF)),
+              ),
+              child: _glow(r.si, 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text.rich(
+                    _highlight(r.label, q, dis),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    dis ? 'Coming soon' : r.sub,
+                    style: PNFrost.style(
+                      11.5,
+                      FontWeight.w400,
+                      color: const Color(0x73FFFFFF),
+                    ),
                   ),
                 ],
               ),
             ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                children: [
-                  for (final s in found)
-                    PNPressable(
-                      onTap: () => Navigator.of(context).pop(),
-                      semanticLabel: s.name,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          children: [
-                            SizedBox.square(dimension: 44, child: _GlassIcon(service: s, glyph: 22)),
-                            const SizedBox(width: 12),
-                            Text(s.name, style: PNFrost.style(15, FontWeight.w600)),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+            _Ti(
+              dis ? 'lock' : 'arrow-up-right',
+              size: 16,
+              color: const Color(0x66FFFFFF),
             ),
           ],
         ),
       ),
     );
+  }
+
+  TextSpan _highlight(String label, String q, bool dis) {
+    final base = PNFrost.style(
+      13.5,
+      FontWeight.w400,
+      color: dis ? const Color(0x66FFFFFF) : const Color(0xCCFFFFFF),
+    );
+    final i = label.toLowerCase().indexOf(q);
+    if (q.isEmpty || i < 0) return TextSpan(text: label, style: base);
+    return TextSpan(
+      children: [
+        TextSpan(text: label.substring(0, i), style: base),
+        TextSpan(
+          text: label.substring(i, i + q.length),
+          style: base.copyWith(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        TextSpan(text: label.substring(i + q.length), style: base),
+      ],
+    );
+  }
+}
+
+// ── Motion helpers ──────────────────────────────────────────────────────────
+
+/// A CSS transition between two states: 0 → 1 when [on] turns true, back to
+/// 0 when false, each direction with its own duration, delay and curve (the
+/// value holds during the delay). Overshooting curves overshoot.
+class _Tr extends StatefulWidget {
+  const _Tr({
+    super.key,
+    required this.on,
+    required this.builder,
+    this.ms = 300,
+    this.curve = _ease,
+    this.delay = 0,
+    this.outMs,
+    this.outCurve,
+    this.outDelay = 0,
+    this.appear = false,
+    this.child,
+  });
+
+  final bool on;
+  final int ms;
+  final Curve curve;
+  final int delay;
+  final int? outMs;
+  final Curve? outCurve;
+  final int outDelay;
+
+  /// Start from 0 and run the "on" transition when first built (an animation
+  /// rather than a transition, like `.sg`).
+  final bool appear;
+  final ValueWidgetBuilder<double> builder;
+  final Widget? child;
+
+  @override
+  State<_Tr> createState() => _TrState();
+}
+
+class _TrState extends State<_Tr> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController.unbounded(
+    vsync: this,
+    value: widget.appear ? 0 : (widget.on ? 1 : 0),
+  );
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.appear && widget.on) _run();
+  }
+
+  @override
+  void didUpdateWidget(_Tr old) {
+    super.didUpdateWidget(old);
+    if (old.on != widget.on) _run();
+  }
+
+  void _run() {
+    _t?.cancel();
+    final on = widget.on;
+    void go() => _c.animateTo(
+      on ? 1 : 0,
+      duration: Duration(
+        milliseconds: on ? widget.ms : (widget.outMs ?? widget.ms),
+      ),
+      curve: on ? widget.curve : (widget.outCurve ?? widget.curve),
+    );
+    final delay = on ? widget.delay : widget.outDelay;
+    if (delay > 0) {
+      _c.stop();
+      _t = Timer(Duration(milliseconds: delay), go);
+    } else {
+      go();
+    }
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    child: widget.child,
+    builder: (ctx, child) => widget.builder(ctx, _c.value, child),
+  );
+}
+
+/// Reports whether a finger is down, for `:active` styles.
+class _Press extends StatefulWidget {
+  const _Press({required this.onTap, required this.builder});
+
+  final VoidCallback onTap;
+  final Widget Function(bool pressed) builder;
+
+  @override
+  State<_Press> createState() => _PressState();
+}
+
+class _PressState extends State<_Press> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTapDown: (_) => _set(true),
+    onTapUp: (_) => _set(false),
+    onTapCancel: () => _set(false),
+    onTap: widget.onTap,
+    child: widget.builder(_down),
+  );
+}
+
+// ── Painters ────────────────────────────────────────────────────────────────
+
+/// A CSS elliptical radial-gradient: centre [c], radii [rx] × [ry].
+Shader _oval(
+  Offset c,
+  double rx,
+  double ry,
+  List<Color> colors,
+  List<double> stops,
+) {
+  final m = Matrix4.translationValues(c.dx, c.dy, 0)
+    ..multiply(Matrix4.diagonal3Values(rx / ry, 1, 1))
+    ..multiply(Matrix4.translationValues(-c.dx, -c.dy, 0));
+  return ui.Gradient.radial(c, ry, colors, stops, TileMode.clamp, m.storage);
+}
+
+/// #veil's background: radial-gradient(290px 250px at 50% 100%,
+/// rgba(13,13,13,.86) 55%, transparent 100%).
+class _VeilPainter extends CustomPainter {
+  @override
+  bool shouldRepaint(_VeilPainter old) => false;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = _oval(
+          Offset(size.width / 2, size.height),
+          290,
+          250,
+          const [Color(0xDB0D0D0D), Color(0xDB0D0D0D), Color(0x000D0D0D)],
+          const [0, .55, 1],
+        ),
+    );
+  }
+}
+
+/// `.ai.on .ch` box-shadow 0 0 26px -6px --c: drawn outside the circle only
+/// (CSS never paints an outer shadow under its box). CSS blur 26px = sigma 13.
+class _TileGlow extends CustomPainter {
+  _TileGlow(this.color);
+
+  final Color color;
+
+  @override
+  bool shouldRepaint(_TileGlow old) => old.color != color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (color.a == 0) return;
+    final c = size.center(Offset.zero), r = size.width / 2;
+    canvas.save();
+    canvas.clipPath(
+      Path()
+        ..fillType = PathFillType.evenOdd
+        ..addRect(Rect.fromCircle(center: c, radius: r + 60))
+        ..addOval(Rect.fromCircle(center: c, radius: r)),
+    );
+    canvas.drawCircle(
+      c,
+      r - 6,
+      Paint()
+        ..color = color
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 13),
+    );
+    canvas.restore();
+  }
+}
+
+/// `.ai .ch` face: white .06 off; on, linear-gradient(160deg, white .17,
+/// white .05) with an inset 0 1px 0 white .18 top light. 1px border, white
+/// .08 → .22. (CSS can't tween the gradient, so it switches at once.)
+class _TileFace extends CustomPainter {
+  _TileFace({required this.on, required this.t});
+
+  final bool on;
+  final double t;
+
+  @override
+  bool shouldRepaint(_TileFace old) => old.on != on || old.t != t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final c = rect.center, r = size.width / 2;
+    final fill = Paint();
+    if (on) {
+      fill.shader = const LinearGradient(
+        begin: Alignment(-.438, -1.205), // 160deg over a square box
+        end: Alignment(.438, 1.205),
+        colors: [Color(0x2BFFFFFF), Color(0x0DFFFFFF)],
+      ).createShader(rect);
+    } else {
+      fill.color = const Color(0x0FFFFFFF);
+    }
+    canvas.drawCircle(c, r, fill);
+    if (t > 0) {
+      final circle = Path()..addOval(rect);
+      canvas.drawPath(
+        Path.combine(
+          PathOperation.difference,
+          circle,
+          circle.shift(const Offset(0, 1)),
+        ),
+        Paint()..color = Colors.white.withValues(alpha: .18 * t),
+      );
+    }
+    canvas.drawCircle(
+      c,
+      r - .5,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = Colors.white.withValues(alpha: .08 + .14 * t),
+    );
+  }
+}
+
+/// The dotted oval behind the icons, cut open under each visible tile.
+class _ArcPainter extends CustomPainter {
+  _ArcPainter({required this.pos});
+
+  final double pos;
+
+  @override
+  bool shouldRepaint(_ArcPainter old) => old.pos != pos;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cx = size.width / 2;
+    final rect = Rect.fromCenter(
+      center: Offset(cx, _cy),
+      width: 2 * _rx,
+      height: 2 * _ry,
+    );
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x52FFFFFF), Color(0x00999999)],
+        stops: [0, .6],
+      ).createShader(rect);
+    canvas.saveLayer(Offset.zero & size, Paint());
+    for (final m in (Path()..addOval(rect)).computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 8) {
+        canvas.drawPath(
+          m.extractPath(d, math.min(d + 3, m.length)),
+          stroke,
+        ); // dasharray 3 5
+      }
+    }
+    final cut = Paint()..blendMode = BlendMode.dstOut;
+    for (var i = 0; i < _svcs.length; i++) {
+      final k = i - pos;
+      final th = k * _step;
+      final a = k.abs();
+      if (th.abs() > 1.3) continue;
+      final sc = a <= 1 ? 1.0 : math.max(.76, 1 - .24 * (a - 1));
+      final r = (a < .5 && i < _ok ? 30.0 : 27.5) * sc + 1;
+      canvas.drawCircle(
+        Offset(cx + _rx * math.sin(th), _cy - _ry * math.cos(th)),
+        r,
+        cut,
+      );
+    }
+    canvas.restore();
+  }
+}
+
+/// The spec's goo filter between More and the search bubble: a metaball neck
+/// joining More's round end to the bubble.
+class _GooPainter extends CustomPainter {
+  _GooPainter({
+    required this.spacer,
+    required this.right,
+    required this.r2,
+    required this.color,
+  });
+
+  final double spacer, right, r2;
+  final Color color;
+
+  @override
+  bool shouldRepaint(_GooPainter old) =>
+      old.spacer != spacer ||
+      old.right != right ||
+      old.r2 != r2 ||
+      old.color != color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const r1 = 26.0;
+    final c1 = Offset(
+      size.width - spacer - r1,
+      size.height / 2,
+    ); // More's round end
+    final c2 = Offset(size.width - right - 26, size.height / 2); // the bubble
+    final d = (c2 - c1).distance;
+    if (r2 <= 0 || d <= (r1 - r2).abs() || d > r1 + r2 + 14) {
+      return; // 14 ≈ the blur's reach
+    }
+    const v = .5, handle = 2.4;
+    final u1 = d < r1 + r2
+        ? math.acos(
+            ((r1 * r1 + d * d - r2 * r2) / (2 * r1 * d)).clamp(-1.0, 1.0),
+          )
+        : 0.0;
+    final u2 = d < r1 + r2
+        ? math.acos(
+            ((r2 * r2 + d * d - r1 * r1) / (2 * r2 * d)).clamp(-1.0, 1.0),
+          )
+        : 0.0;
+    final between = math.atan2(c2.dy - c1.dy, c2.dx - c1.dx);
+    final spread = math.acos(((r1 - r2) / d).clamp(-1.0, 1.0));
+    final a1 = between + u1 + (spread - u1) * v;
+    final a2 = between - u1 - (spread - u1) * v;
+    final a3 = between + math.pi - u2 - (math.pi - u2 - spread) * v;
+    final a4 = between - math.pi + u2 + (math.pi - u2 - spread) * v;
+    Offset at(Offset c, double a, double r) =>
+        c + Offset(math.cos(a), math.sin(a)) * r;
+    final p1 = at(c1, a1, r1),
+        p2 = at(c1, a2, r1),
+        p3 = at(c2, a3, r2),
+        p4 = at(c2, a4, r2);
+    final k =
+        math.min(v * handle, (p1 - p3).distance / (r1 + r2)) *
+        math.min(1.0, d * 2 / (r1 + r2));
+    final h1 = at(p1, a1 - math.pi / 2, r1 * k),
+        h2 = at(p2, a2 + math.pi / 2, r1 * k);
+    final h3 = at(p3, a3 + math.pi / 2, r2 * k),
+        h4 = at(p4, a4 - math.pi / 2, r2 * k);
+    final path = Path()
+      ..moveTo(p1.dx, p1.dy)
+      ..cubicTo(h1.dx, h1.dy, h3.dx, h3.dy, p3.dx, p3.dy)
+      ..lineTo(p4.dx, p4.dy)
+      ..cubicTo(h4.dx, h4.dy, h2.dx, h2.dy, p2.dx, p2.dy)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+}
+
+/// `.chip.add`: a dashed 1px outline.
+class _DashedPill extends CustomPainter {
+  const _DashedPill();
+
+  @override
+  bool shouldRepaint(_DashedPill old) => false;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rr = RRect.fromRectAndRadius(
+      (Offset.zero & size).deflate(.5),
+      Radius.circular(size.height / 2),
+    );
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = const Color(0x1AFFFFFF);
+    for (final m in (Path()..addRRect(rr)).computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 6) {
+        canvas.drawPath(m.extractPath(d, math.min(d + 3, m.length)), p);
+      }
+    }
   }
 }

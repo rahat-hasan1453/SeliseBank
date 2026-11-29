@@ -54,7 +54,8 @@ class _HomeFrostState extends State<HomeFrost> {
 
   /// From the top of the screen to the sheet: status bar + 8, the 44pt
   /// header, 83, the 190pt balance pager and 43 (Figma).
-  static double _sheetTop(double statusBar) => statusBar + 8 + 44 + 83 + 190 + 43;
+  static double _sheetTop(double statusBar) =>
+      statusBar + 8 + 44 + 83 + 190 + 43;
 
   /// The sheet pins right under the status bar.
   static double _pinTop(double statusBar) => statusBar;
@@ -88,7 +89,13 @@ class _HomeFrostState extends State<HomeFrost> {
   /// The Home quick-action cards open the services panel on their own service;
   /// the flow starts from an option in that panel. Other taps go to [_open].
   void _onCard(String name) {
-    const cards = {'Fund Transfer', 'Top up', 'Payments', 'Card payment', 'More'};
+    const cards = {
+      'Fund Transfer',
+      'Top up',
+      'Payments',
+      'Card payment',
+      'More',
+    };
     if (cards.contains(name)) {
       _nav.openService(name);
     } else {
@@ -124,6 +131,8 @@ class _HomeFrostState extends State<HomeFrost> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
+        // The keyboard covers the nav panel's lower half; the search box stays in view.
+        resizeToAvoidBottomInset: false,
         backgroundColor: PNFrost.canvas,
         body: Stack(
           children: [
@@ -133,7 +142,8 @@ class _HomeFrostState extends State<HomeFrost> {
               child: IgnorePointer(
                 child: ValueListenableBuilder<double>(
                   valueListenable: _progress,
-                  builder: (context, p, _) => ColoredBox(color: PNFrost.canvas.withValues(alpha: p)),
+                  builder: (context, p, _) =>
+                      ColoredBox(color: PNFrost.canvas.withValues(alpha: p)),
                 ),
               ),
             ),
@@ -149,7 +159,10 @@ class _HomeFrostState extends State<HomeFrost> {
                   // The header and balance scroll away, fading as they go.
                   ValueListenableBuilder<double>(
                     valueListenable: _progress,
-                    builder: (context, p, child) => Opacity(opacity: (1 - p * 1.3).clamp(0.0, 1.0), child: child),
+                    builder: (context, p, child) => Opacity(
+                      opacity: (1 - p * 1.3).clamp(0.0, 1.0),
+                      child: child,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -171,7 +184,8 @@ class _HomeFrostState extends State<HomeFrost> {
                           page: _page,
                           hidden: _hidden,
                           onPage: (i) => setState(() => _page = i),
-                          onToggleHidden: () => setState(() => _hidden = !_hidden),
+                          onToggleHidden: () =>
+                              setState(() => _hidden = !_hidden),
                           onSwitchAccount: () => _toast('Switch account'),
                         ),
                       ],
@@ -192,7 +206,9 @@ class _HomeFrostState extends State<HomeFrost> {
               ),
             ),
             // The floating nav; More opens the services panel over the page.
-            Positioned.fill(child: FrostNav(onTap: _open, controller: _nav)),
+            Positioned.fill(
+              child: FrostNav(onTap: _open, controller: _nav),
+            ),
             // The status bar's own shade keeps the clock readable over the hero.
             Positioned(
               top: 0,
@@ -200,7 +216,9 @@ class _HomeFrostState extends State<HomeFrost> {
               right: 0,
               height: mq.padding.top,
               child: const IgnorePointer(
-                child: DecoratedBox(decoration: BoxDecoration(gradient: PNFrost.statusShade)),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: PNFrost.statusShade),
+                ),
               ),
             ),
           ],
@@ -221,7 +239,10 @@ class _HeroBackground extends StatelessWidget {
     // The hero is Home's main motion: it moves at Medium too and stands still
     // only for the system's Reduce Motion or the app's Off.
     final still =
-        View.of(context).platformDispatcher.accessibilityFeatures.disableAnimations ||
+        View.of(context)
+            .platformDispatcher
+            .accessibilityFeatures
+            .disableAnimations ||
         PNMotion.level == MotionLevel.off;
     return Stack(
       children: [
@@ -232,7 +253,10 @@ class _HeroBackground extends StatelessWidget {
           height: PNFrost.heroHeight,
           child: MediaQuery(
             data: mq.copyWith(disableAnimations: still),
-            child: PNAmbient(style: PNAmbientStyle.hero, palette: PNAmbientPalette.hero),
+            child: PNAmbient(
+              style: PNAmbientStyle.hero,
+              palette: PNAmbientPalette.hero,
+            ),
           ),
         ),
         const Positioned(
@@ -287,7 +311,10 @@ class _ControlSurface extends StatelessWidget {
       border: Border.all(color: PNFrost.controlRim),
     ),
     child: DecoratedBox(
-      decoration: BoxDecoration(gradient: PNFrost.controlSheen, borderRadius: radius),
+      decoration: BoxDecoration(
+        gradient: PNFrost.controlSheen,
+        borderRadius: radius,
+      ),
       child: child,
     ),
   );
@@ -308,17 +335,20 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget circle(List<List<dynamic>> icon, String label, VoidCallback onTap) => PNPressable(
-      onTap: onTap,
-      semanticLabel: label,
-      child: SizedBox.square(
-        dimension: PNFrost.controlSize,
-        child: _ControlSurface(
-          radius: BorderRadius.circular(PNFrost.controlSize / 2),
-          child: Center(child: HugeIcon(icon: icon, size: 20, color: PNFrost.text)),
-        ),
-      ),
-    );
+    Widget circle(List<List<dynamic>> icon, String label, VoidCallback onTap) =>
+        PNPressable(
+          onTap: onTap,
+          semanticLabel: label,
+          child: SizedBox.square(
+            dimension: PNFrost.controlSize,
+            child: _ControlSurface(
+              radius: BorderRadius.circular(PNFrost.controlSize / 2),
+              child: Center(
+                child: HugeIcon(icon: icon, size: 20, color: PNFrost.text),
+              ),
+            ),
+          ),
+        );
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -327,20 +357,37 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(greeting, style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textSoft, height: 1.2)),
+              Text(
+                greeting,
+                style: PNFrost.style(
+                  12,
+                  FontWeight.w400,
+                  color: PNFrost.textSoft,
+                  height: 1.2,
+                ),
+              ),
               const SizedBox(height: 4),
               Text(
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: PNFrost.style(20, FontWeight.w500, height: 1.2, tracking: -.5),
+                style: PNFrost.style(
+                  20,
+                  FontWeight.w500,
+                  height: 1.2,
+                  tracking: -.5,
+                ),
               ),
             ],
           ),
         ),
         circle(HugeIcons.strokeRoundedUser, 'Profile', onProfile),
         const SizedBox(width: 8),
-        circle(HugeIcons.strokeRoundedNotification03, 'Notifications', onNotifications),
+        circle(
+          HugeIcons.strokeRoundedNotification03,
+          'Notifications',
+          onNotifications,
+        ),
       ],
     );
   }
@@ -389,7 +436,14 @@ class _BalancePager extends StatelessWidget {
                       onToggleHidden: onToggleHidden,
                     ),
                     const SizedBox(height: 16),
-                    Text('Available Balance', style: PNFrost.style(16, FontWeight.w500, color: PNFrost.textGrey)),
+                    Text(
+                      'Available Balance',
+                      style: PNFrost.style(
+                        16,
+                        FontWeight.w500,
+                        color: PNFrost.textGrey,
+                      ),
+                    ),
                     const SizedBox(height: 4),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -397,7 +451,11 @@ class _BalancePager extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           hidden ? '৳ ••••••' : pnTaka(a.balance),
-                          style: PNFrost.style(44, FontWeight.w700, height: 1.2),
+                          style: PNFrost.style(
+                            44,
+                            FontWeight.w700,
+                            height: 1.2,
+                          ),
                         ),
                       ),
                     ),
@@ -468,7 +526,14 @@ class _AccountChip extends StatelessWidget {
                   children: [
                     Text(mask, style: PNFrost.style(12, FontWeight.w500)),
                     const SizedBox(width: 6),
-                    Text(name, style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textGrey)),
+                    Text(
+                      name,
+                      style: PNFrost.style(
+                        12,
+                        FontWeight.w400,
+                        color: PNFrost.textGrey,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -479,7 +544,9 @@ class _AccountChip extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
                 child: HugeIcon(
-                  icon: hidden ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView,
+                  icon: hidden
+                      ? HugeIcons.strokeRoundedViewOff
+                      : HugeIcons.strokeRoundedView,
                   size: 20,
                   color: PNFrost.text,
                 ),
@@ -499,7 +566,11 @@ class _AccountChip extends StatelessWidget {
 /// scrolling; the sections inside scroll normally and are clipped to the
 /// frame, so they slide under the rim.
 class _FrostSheet extends StatelessWidget {
-  const _FrostSheet({required this.shift, required this.child, required this.bottomInset});
+  const _FrostSheet({
+    required this.shift,
+    required this.child,
+    required this.bottomInset,
+  });
 
   final ValueListenable<double> shift;
   final Widget child;
@@ -512,7 +583,12 @@ class _FrostSheet extends StatelessWidget {
       ClipPath(
         clipper: _SheetClip(shift),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(0, 32, 0, 40 + bottomInset + 72), // + the floating nav
+          padding: EdgeInsets.fromLTRB(
+            0,
+            32,
+            0,
+            40 + bottomInset + 72,
+          ), // + the floating nav
           child: child,
         ),
       ),
@@ -542,7 +618,8 @@ class _SheetClip extends CustomClipper<Path> {
   static const double gap = 16;
 
   @override
-  Path getClip(Size size) => _sheetShape(size.width, shift.value + gap, size.height);
+  Path getClip(Size size) =>
+      _sheetShape(size.width, shift.value + gap, size.height);
 
   @override
   bool shouldReclip(_SheetClip old) => old.shift != shift;
@@ -573,17 +650,27 @@ class _SheetPainter extends CustomPainter {
     final bounds = Rect.fromLTWH(0, 0, w, h);
 
     canvas.drawPath(shape, Paint()..color = PNFrost.sheetFill);
-    canvas.drawPath(shape, Paint()..shader = PNFrost.sheetShade.createShader(bounds));
+    canvas.drawPath(
+      shape,
+      Paint()..shader = PNFrost.sheetShade.createShader(bounds),
+    );
     canvas.drawPath(shape, Paint()..color = PNFrost.sheetPlate);
 
     // Tint glow, 519pt down the sheet (Figma).
     canvas.save();
     canvas.clipPath(shape);
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(w / 2 - 15.5, 519 + 75), width: 445, height: 150),
+      Rect.fromCenter(
+        center: Offset(w / 2 - 15.5, 519 + 75),
+        width: 445,
+        height: 150,
+      ),
       Paint()
         ..color = PNFrost.sheetGlow
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, PNFrost.sheetGlowBlur),
+        ..maskFilter = const MaskFilter.blur(
+          BlurStyle.normal,
+          PNFrost.sheetGlowBlur,
+        ),
     );
     canvas.restore();
 

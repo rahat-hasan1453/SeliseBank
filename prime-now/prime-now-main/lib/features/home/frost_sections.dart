@@ -4,8 +4,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../design_system/design_system.dart';
+import 'frost_cards_tilted.dart';
 import 'frost_decor.dart';
 
 /// The sections on the dark Home's sheet, top to bottom, as in Figma
@@ -35,16 +37,7 @@ class FrostSections extends StatelessWidget {
         const SizedBox(height: 28),
         side(const FrostStitch()),
         const SizedBox(height: 28),
-        side(_SectionHeader(title: 'My Cards', onViewAll: () => onTap('My Cards'))),
-        const SizedBox(height: 24),
-        side(
-          _CardWallet(
-            balance: balance,
-            hidden: hidden,
-            onToggleHidden: onToggleHidden,
-            onOpen: () => onTap('Card details'),
-          ),
-        ),
+        _MyCards(balance: balance, hidden: hidden, onToggleHidden: onToggleHidden, onTap: onTap),
         const SizedBox(height: 28 + 22),
         side(_SectionHeader(title: 'Grow Your Money', onViewAll: () => onTap('Grow Your Money'))),
         const SizedBox(height: 12),
@@ -84,7 +77,13 @@ class _SectionHeader extends StatelessWidget {
 
 /// A round button on the sheet: white 3% → 1% (or [strong]: 12% → 2%).
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.label, required this.onTap, this.size = 40, this.strong = false});
+  const _RoundButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.size = 40,
+    this.strong = false,
+  });
 
   final List<List<dynamic>> icon;
   final String label;
@@ -108,79 +107,12 @@ class _RoundButton extends StatelessWidget {
         ),
         border: Border.all(color: const Color(0x1FFFFFFF)),
       ),
-      child: Center(child: HugeIcon(icon: icon, size: 20, color: PNFrost.text)),
-    ),
-  );
-}
-
-/// A glass button in the card pocket (Figma "Action / Hide balance",
-/// "Action / Adjust"): a 40pt circle, white 3.2% → 0.6% top to bottom, over
-/// a light glass blur, with a lit rim (Figma glass effect) and a solid
-/// white glyph.
-class _PocketButton extends StatelessWidget {
-  const _PocketButton({required this.icon, required this.label, required this.onTap});
-
-  final Widget icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => PNPressable(
-    onTap: onTap,
-    semanticLabel: label,
-    child: SizedBox.square(
-      dimension: 40,
-      child: ClipOval(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-          child: CustomPaint(
-            painter: const _GlassRim(),
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  // Figma's fill is white 3.2% → 0.6%; its glass effect
-                  // lightens the body further, so this is a little brighter.
-                  colors: [Color(0x1CFFFFFF), Color(0x0DFFFFFF)],
-                ),
-              ),
-              child: Center(child: SizedBox.square(dimension: 20, child: Center(child: icon))),
-            ),
-          ),
-        ),
+      child: Center(
+        child: HugeIcon(icon: icon, size: 20, color: PNFrost.text),
       ),
     ),
   );
 }
-
-/// The glass rim: light catching the top-left and bottom-right edges.
-class _GlassRim extends CustomPainter {
-  const _GlassRim();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final r = Offset.zero & size;
-    canvas.drawOval(
-      r.deflate(.5),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0x2EFFFFFF), Color(0x08FFFFFF), Color(0x08FFFFFF), Color(0x38FFFFFF)],
-          stops: [0, .4, .6, 1],
-        ).createShader(r),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_GlassRim old) => false;
-}
-
-// ── Quick actions ───────────────────────────────────────────────────────────
 
 /// A 3D glass icon exported from Figma at 3×. [bleed] is where its glow
 /// reaches past the 48pt frame (Figma render bounds).
@@ -371,19 +303,40 @@ class _CardLook {
 const _debit = _CardLook(
   kind: 'Debit',
   fill: LinearGradient(colors: [Color(0xFF832E43), Color(0xFF651529)]),
-  tones: [Color(0xFFFFD8E2), Color(0xFFE49AAD), Color(0xFFC46E84), Color(0xFF880022), Color(0xFF561324), Color(0xFF27030C)],
+  tones: [
+    Color(0xFFFFD8E2),
+    Color(0xFFE49AAD),
+    Color(0xFFC46E84),
+    Color(0xFF880022),
+    Color(0xFF561324),
+    Color(0xFF27030C),
+  ],
   sheenFirst: false,
 );
 const _credit = _CardLook(
   kind: 'Credit',
   fill: LinearGradient(colors: [Color(0xFFB68549), Color(0xFFB68549)]),
-  tones: [Color(0xFFFFEED8), Color(0xFFE4C39A), Color(0xFFC49D6E), Color(0xFF886133), Color(0xFF563813), Color(0xFF271703)],
+  tones: [
+    Color(0xFFFFEED8),
+    Color(0xFFE4C39A),
+    Color(0xFFC49D6E),
+    Color(0xFF886133),
+    Color(0xFF563813),
+    Color(0xFF271703),
+  ],
   sheenFirst: true,
 );
 const _corporate = _CardLook(
   kind: 'Credit',
   fill: LinearGradient(colors: [Color(0xFF5B54C2), Color(0xFF4B47A6)]),
-  tones: [Color(0xFFDAD8FF), Color(0xFF9E9AE4), Color(0xFF726EC4), Color(0xFF373388), Color(0xFF161356), Color(0xFF040327)],
+  tones: [
+    Color(0xFFDAD8FF),
+    Color(0xFF9E9AE4),
+    Color(0xFF726EC4),
+    Color(0xFF373388),
+    Color(0xFF161356),
+    Color(0xFF040327),
+  ],
   sheenFirst: true,
 );
 
@@ -400,7 +353,10 @@ class _BankCard extends StatelessWidget {
     return Container(
       width: width,
       height: 200,
-      foregroundDecoration: BoxDecoration(borderRadius: br, border: Border.all(color: const Color(0x2EFFFFFF))),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: br,
+        border: Border.all(color: const Color(0x2EFFFFFF)),
+      ),
       decoration: BoxDecoration(gradient: look.fill, borderRadius: br),
       child: ClipRRect(
         borderRadius: br,
@@ -425,6 +381,99 @@ class _BankCard extends StatelessWidget {
   }
 }
 
+/// My Cards, in the style picked from its Edit button (saved on the device).
+class _MyCards extends StatefulWidget {
+  const _MyCards({required this.balance, required this.hidden, required this.onToggleHidden, required this.onTap});
+
+  final double balance;
+  final bool hidden;
+  final VoidCallback onToggleHidden;
+  final ValueChanged<String> onTap;
+
+  @override
+  State<_MyCards> createState() => _MyCardsState();
+}
+
+class _MyCardsState extends State<_MyCards> {
+  static const _key = 'home.cardStyle';
+  FrostCardStyle _style = FrostCardStyle.wallet;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      final saved = FrostCardStyle.values.asNameMap()[p.getString(_key)];
+      if (saved != null && mounted) setState(() => _style = saved);
+    });
+  }
+
+  Future<void> _edit() async {
+    final picked = await showFrostCardStyleSheet(context, _style, _preview);
+    if (picked == null || picked == _style || !mounted) return;
+    setState(() => _style = picked);
+    (await SharedPreferences.getInstance()).setString(_key, picked.name);
+  }
+
+  /// A still copy of [s] for the Edit sheet's thumbnails.
+  Widget _preview(FrostCardStyle s) {
+    void none() {}
+    return switch (s) {
+      FrostCardStyle.wallet => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Center(
+          child: _CardWallet(
+            balance: widget.balance,
+            hidden: widget.hidden,
+            onToggleHidden: none,
+            onOpen: none,
+            onInsights: none,
+            onEdit: none,
+          ),
+        ),
+      ),
+      FrostCardStyle.tilted => FrostTiltedCards(
+        balance: widget.balance,
+        hidden: widget.hidden,
+        onToggleHidden: none,
+        onOpen: none,
+        onInsights: none,
+        onEdit: none,
+      ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    void open() => widget.onTap('Card details');
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      child: switch (_style) {
+        FrostCardStyle.wallet => Padding(
+          key: const ValueKey(FrostCardStyle.wallet),
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+          child: _CardWallet(
+            balance: widget.balance,
+            hidden: widget.hidden,
+            onToggleHidden: widget.onToggleHidden,
+            onOpen: open,
+            onInsights: () => widget.onTap('Card insights'),
+            onEdit: _edit,
+          ),
+        ),
+        FrostCardStyle.tilted => FrostTiltedCards(
+          key: const ValueKey(FrostCardStyle.tilted),
+          balance: widget.balance,
+          hidden: widget.hidden,
+          onToggleHidden: widget.onToggleHidden,
+          onOpen: open,
+          onInsights: () => widget.onTap('Card insights'),
+          onEdit: _edit,
+        ),
+      },
+    );
+  }
+}
+
 /// The wallet: three cards fanned behind a notched, frosted pocket that holds
 /// the front account's balance.
 class _CardWallet extends StatelessWidget {
@@ -433,12 +482,16 @@ class _CardWallet extends StatelessWidget {
     required this.hidden,
     required this.onToggleHidden,
     required this.onOpen,
+    required this.onInsights,
+    required this.onEdit,
   });
 
   final double balance;
   final bool hidden;
   final VoidCallback onToggleHidden;
   final VoidCallback onOpen;
+  final VoidCallback onInsights;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -467,16 +520,28 @@ class _CardWallet extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(left: x + 48, top: 0, child: const _BankCard(look: _debit, width: 274, boltShift: 35)),
-              Positioned(left: x + 36, top: 28, child: const _BankCard(look: _credit, width: 298, boltShift: 39)),
-              Positioned(left: x + 24, top: 56, child: const _BankCard(look: _corporate, width: 322, boltShift: 79)),
+              Positioned(
+                left: x + 48,
+                top: 0,
+                child: const _BankCard(look: _debit, width: 274, boltShift: 35),
+              ),
+              Positioned(
+                left: x + 36,
+                top: 28,
+                child: const _BankCard(look: _credit, width: 298, boltShift: 39),
+              ),
+              Positioned(
+                left: x + 24,
+                top: 56,
+                child: const _BankCard(look: _corporate, width: 322, boltShift: 79),
+              ),
               Positioned(left: x + 10, top: 84, width: 350, height: 180, child: const _Pocket()),
               Positioned(left: x + 24, top: 100, child: const FrostStitch(vertical: true, length: 146)),
               Positioned(left: x + 346, top: 100, child: const FrostStitch(vertical: true, length: 146)),
               Positioned(
                 left: x + 10,
                 width: 350,
-                top: 116,
+                top: 108, // Figma 116, raised for the 48pt actions
                 child: Column(
                   children: [
                     Text(
@@ -493,25 +558,13 @@ class _CardWallet extends StatelessWidget {
                       hidden ? '2002 **** **** ****' : '2002 **** **** 5678',
                       style: PNFrost.style(12, FontWeight.w600, color: const Color(0xA3FFFFFF)),
                     ),
-                    const SizedBox(height: 14), // Figma 22, raised 8pt
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _PocketButton(
-                          label: hidden ? 'Show balance' : 'Hide balance',
-                          onTap: onToggleHidden,
-                          // Figma "view-off-slash"; the open eye while hidden.
-                          icon: hidden
-                              ? const HugeIcon(icon: HugeIcons.strokeRoundedView, size: 20, color: PNFrost.text)
-                              : SvgPicture.asset('assets/home_frost/pocket_hide.svg', width: 17.92, height: 16.67),
-                        ),
-                        const SizedBox(width: 14),
-                        _PocketButton(
-                          label: 'Open card',
-                          onTap: onOpen,
-                          icon: SvgPicture.asset('assets/home_frost/pocket_open.svg', width: 11.67, height: 11.67),
-                        ),
-                      ],
+                    const SizedBox(height: 12), // Figma 22
+                    FrostCardActions(
+                      hidden: hidden,
+                      onToggleHidden: onToggleHidden,
+                      onOpen: onOpen,
+                      onInsights: onInsights,
+                      onEdit: onEdit,
                     ),
                   ],
                 ),
@@ -847,7 +900,9 @@ class _Offer extends StatelessWidget {
                 )
               else
                 Positioned.fill(child: Image.asset('assets/home_frost/$image', fit: BoxFit.cover)),
-              Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _InnerGlow(glow, 16)))),
+              Positioned.fill(
+                child: IgnorePointer(child: CustomPaint(painter: _InnerGlow(glow, 16))),
+              ),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -1003,9 +1058,7 @@ class _IncomeExpense extends StatelessWidget {
                 child: SizedBox.square(
                   dimension: 150,
                   child: CustomPaint(
-                    painter: _Ring(
-                      parts: [(expense, const Color(0xCCDA2586)), (income, _incomeColor)],
-                    ),
+                    painter: _Ring(parts: [(expense, const Color(0xCCDA2586)), (income, _incomeColor)]),
                   ),
                 ),
               ),

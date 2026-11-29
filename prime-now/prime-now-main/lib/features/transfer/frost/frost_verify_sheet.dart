@@ -19,8 +19,8 @@ const _demoCode = '461084';
 Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018••••••26'}) {
   return showGeneralDialog<bool>(
     context: context,
-    barrierDismissible: false,
-    barrierLabel: 'Verify',
+    barrierDismissible: true,
+    barrierLabel: 'Close',
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 320),
     pageBuilder: (_, _, _) => _VerifySheet(phone: phone),
@@ -33,7 +33,7 @@ Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018•
               opacity: c,
               child: BackdropFilter(
                 filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: const ColoredBox(color: Color(0x80000000)),
+                child: const IgnorePointer(child: ColoredBox(color: Color(0x80000000))), // taps reach the barrier
               ),
             ),
           ),

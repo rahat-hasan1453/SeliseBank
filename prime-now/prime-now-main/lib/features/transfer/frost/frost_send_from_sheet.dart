@@ -29,7 +29,7 @@ Future<FrostAccount?> showSendFromSheet(
               opacity: c,
               child: BackdropFilter(
                 filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: const ColoredBox(color: Color(0x73000000)),
+                child: const IgnorePointer(child: ColoredBox(color: Color(0x73000000))), // taps reach the barrier
               ),
             ),
           ),
