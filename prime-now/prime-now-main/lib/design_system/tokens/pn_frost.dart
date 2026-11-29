@@ -37,7 +37,7 @@ abstract final class PNFrost {
 
   // ── Sheet (L4) ────────────────────────────────────────────────────────
   /// Where the sheet starts on the page.
-  static const double sheetTop = 430;
+  static const double sheetTop = 403;
   static const double sheetRadius = 48;
 
   /// #1B2644 at 60%.

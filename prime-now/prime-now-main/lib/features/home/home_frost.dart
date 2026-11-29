@@ -59,9 +59,8 @@ class _HomeFrostState extends State<HomeFrost> {
   bool _scanTab = false;
 
   /// From the top of the screen to the sheet: status bar + 8, the 44pt
-  /// header, 83, the 190pt balance pager and 43 (Figma).
-  static double _sheetTop(double statusBar) =>
-      statusBar + 8 + 44 + 83 + 190 + 43;
+  /// header, 60, the 169pt balance block and 60 (Figma, Homepage).
+  static double _sheetTop(double statusBar) => statusBar + 8 + 44 + 60 + 169 + 60;
 
   /// The sheet pins right under the status bar.
   static double _pinTop(double statusBar) => statusBar;
@@ -201,7 +200,7 @@ class _HomeFrostState extends State<HomeFrost> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 83),
+                        const SizedBox(height: 60),
                         _BalancePager(
                           controller: _pages,
                           page: _page,
@@ -214,7 +213,7 @@ class _HomeFrostState extends State<HomeFrost> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 43),
+                  const SizedBox(height: 60),
                   _FrostSheet(
                     shift: _shift,
                     bottomInset: mq.padding.bottom,
@@ -434,8 +433,10 @@ class _BalancePager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Figma: the account chip, the label and the amount are 123pt; 40 under
+    // them the page dots (6pt): 169 in all.
     return SizedBox(
-      height: 190,
+      height: 169,
       child: Column(
         children: [
           Expanded(
@@ -446,7 +447,7 @@ class _BalancePager extends StatelessWidget {
               itemBuilder: (context, i) {
                 final a = _accounts[i];
                 return Column(
-                  mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     _AccountChip(
                       mask: a.mask,
@@ -458,23 +459,23 @@ class _BalancePager extends StatelessWidget {
                     const SizedBox(height: 16),
                     Text(
                       'Available Balance',
-                      style: PNFrost.style(
-                        16,
-                        FontWeight.w500,
-                        color: PNFrost.textGrey,
-                      ),
+                      style: PNFrost.style(16, FontWeight.w500, color: PNFrost.textGrey, height: 19 / 16),
                     ),
                     const SizedBox(height: 4),
+                    // 48 in from the 16pt gutter on each side: 274pt at most.
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 16 + 48),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
                           hidden ? '৳ ••••••' : pnTaka(a.balance),
-                          style: PNFrost.style(
-                            44,
-                            FontWeight.w700,
+                          style: PNFrost.style(40, FontWeight.w700, height: 1.2),
+                          // The ৳ comes from another font; without this its line is 4pt taller than Figma's 48.
+                          strutStyle: const StrutStyle(
+                            fontFamily: PNFrost.font,
+                            fontSize: 40,
                             height: 1.2,
+                            forceStrutHeight: true,
                           ),
                         ),
                       ),
@@ -484,7 +485,7 @@ class _BalancePager extends StatelessWidget {
               },
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 40),
           Semantics(
             label: 'Account ${page + 1} of ${_accounts.length}',
             child: Row(
