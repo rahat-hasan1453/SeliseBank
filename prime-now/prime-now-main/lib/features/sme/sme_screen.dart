@@ -51,7 +51,9 @@ Future<void> openSme(
         ).animate(CurvedAnimation(parent: a, curve: PNMotion.sheet)),
         child: SmeLook(
           sme: sme,
-          child: ObPage(child: SmeApp(sme: sme, profile: profile, pick: pick)),
+          child: ObPage(
+            child: SmeApp(sme: sme, profile: profile, pick: pick),
+          ),
         ),
       ),
     ),
@@ -74,7 +76,10 @@ class SmeLook extends StatelessWidget {
       final business = sme.isOpen && _business.contains(sme.page);
       if (!business) return child!;
       final colorful = context.pn.colors.liquidIcons;
-      return Theme(data: businessTheme(colorful: colorful), child: child!);
+      return Theme(
+        data: businessTheme(colorful: colorful),
+        child: child!,
+      );
     },
     child: child,
   );
@@ -603,7 +608,6 @@ class _UnlockState extends State<_Unlock> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     final b = _s.current!;
@@ -859,7 +863,6 @@ class _Home extends StatelessWidget {
       ReadOut([('Submitted', showDate(b.submitted ?? DateTime.now())), ('Account', 'SME Current Account')]),
     ];
   }
-
 }
 
 /// A step's mark: its number, or a green tick once done.
@@ -1216,7 +1219,8 @@ class _Face extends StatelessWidget {
       SizedBox(height: 14),
       FlowQuestion(
         title: 'Check it’s you',
-        subtitle: '$kBrandBank needs a fresh face check for a business account, even though your personal account has one. It takes a few seconds.',
+        subtitle:
+            '$kBrandBank needs a fresh face check for a business account, even though your personal account has one. It takes a few seconds.',
       ),
       SizedBox(height: 16),
       InfoLines([
@@ -1411,7 +1415,8 @@ class _Checking extends StatelessWidget {
     ),
     title: 'We’re checking',
     accent: 'your business',
-    text: '${Brand.bank} needs to confirm a few details before opening the account. Someone will call you within 3 working days, and may visit the business address.',
+    text:
+        '${Brand.bank} needs to confirm a few details before opening the account. Someone will call you within 3 working days, and may visit the business address.',
     button: 'Done',
     onButton: () => sme.go(SmePage.home),
   );

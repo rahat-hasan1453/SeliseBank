@@ -205,8 +205,7 @@ enum PayVerb {
 
 /// What the pay sheet pays: [items] (ticked ones in [on]), or Even Up.
 class PayPlan {
-  PayPlan({required this.person, required this.items, required this.verb, this.decline, Set<int>? on})
-    : on = on ?? {};
+  PayPlan({required this.person, required this.items, required this.verb, this.decline, Set<int>? on}) : on = on ?? {};
   final String person;
   final List<CirclePart> items;
   final PayVerb verb;
@@ -255,7 +254,10 @@ class CircleBook extends ChangeNotifier {
   Map<String, CirclePerson> get allPeople => _people;
 
   /// Who you're connected with now, in the order they joined.
-  List<CirclePerson> get people => [for (final p in _people.values) if (!p.gone) p];
+  List<CirclePerson> get people => [
+    for (final p in _people.values)
+      if (!p.gone) p,
+  ];
 
   CirclePerson person(String id) => _people[id]!;
 
@@ -666,8 +668,12 @@ class CircleBook extends ChangeNotifier {
   PayPlan evenUpPlan(String id) => PayPlan(person: id, items: const [], verb: PayVerb.evenUp);
 
   /// What [plan] pays.
-  num payTotal(PayPlan plan) =>
-      plan.evenUp ? -evenNet(plan.person) : sumOf([for (final r in plan.items) if (plan.on.contains(r.id)) r]);
+  num payTotal(PayPlan plan) => plan.evenUp
+      ? -evenNet(plan.person)
+      : sumOf([
+          for (final r in plan.items)
+            if (plan.on.contains(r.id)) r,
+        ]);
 
   /// After the PIN: Even Up pays both ways off; otherwise each ticked item
   /// is paid, or lent when it's a loan asked of the customer.

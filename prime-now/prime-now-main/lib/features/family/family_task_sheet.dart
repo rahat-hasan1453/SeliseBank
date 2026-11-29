@@ -245,13 +245,7 @@ class _TaskSheetState extends State<TaskSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(kid.name, style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15.5)),
-                Text(
-                  _status(k),
-                  style: PNTypography.caption1.copyWith(
-                    color: c.textSecondary,
-                    fontSize: 12.5,
-                  ),
-                ),
+                Text(_status(k), style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 12.5)),
               ],
             ),
           ),
@@ -295,12 +289,16 @@ class _TaskSheetState extends State<TaskSheet> {
         Text.rich(
           TextSpan(
             children: [
-              if (t.amount > 0) TextSpan(
-                text: tk(t.amount),
-                style: PNTypography.amountL.copyWith(color: c.textPrimary, fontSize: 32),
-              ),
+              if (t.amount > 0)
+                TextSpan(
+                  text: tk(t.amount),
+                  style: PNTypography.amountL.copyWith(color: c.textPrimary, fontSize: 32),
+                ),
               if (t.amount > 0 && t.stars > 0)
-                TextSpan(text: '  +  ', style: PNTypography.bodySemi.copyWith(color: c.textSecondary, fontSize: 18)),
+                TextSpan(
+                  text: '  +  ',
+                  style: PNTypography.bodySemi.copyWith(color: c.textSecondary, fontSize: 18),
+                ),
               if (t.stars > 0)
                 TextSpan(
                   text: '${t.stars}★',
@@ -310,7 +308,10 @@ class _TaskSheetState extends State<TaskSheet> {
                   ),
                 ),
               if (t.repeating)
-                TextSpan(text: '  each time', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
+                TextSpan(
+                  text: '  each time',
+                  style: PNTypography.caption1.copyWith(color: c.textSecondary),
+                ),
             ],
           ),
         ),
@@ -464,7 +465,9 @@ class _TaskSheetState extends State<TaskSheet> {
               children: [
                 PNIcon(PNGlyph.check, size: 16, color: ticked ? famGreen : c.textSecondary),
                 const SizedBox(width: 10),
-                Expanded(child: Text(item, style: PNTypography.body.copyWith(color: c.textPrimary, fontSize: 14))),
+                Expanded(
+                  child: Text(item, style: PNTypography.body.copyWith(color: c.textPrimary, fontSize: 14)),
+                ),
               ],
             ),
           ),
@@ -695,7 +698,9 @@ class _TaskSheetState extends State<TaskSheet> {
         ],
         if (!failed) ...[
           const SizedBox(height: 6),
-          Center(child: PNTextButton(label: 'Ask ${k.name} to redo it', onTap: () => _go(_View.redo))),
+          Center(
+            child: PNTextButton(label: 'Ask ${k.name} to redo it', onTap: () => _go(_View.redo)),
+          ),
         ],
       ],
     );
@@ -750,30 +755,28 @@ class _TaskSheetState extends State<TaskSheet> {
     // As tall as the content, up to the screen; then it scrolls.
     return Flexible(
       child: ListenableBuilder(
-      listenable: _f,
-      builder: (context, _) => SingleChildScrollView(
-        child: AnimatedSwitcher(
-          duration: PNMotion.base,
-          transitionBuilder: (w, a) {
-            final incoming = w.key == child.key;
-            return FadeTransition(
-              opacity: a,
-              child: SlideTransition(
-                position: Tween(
-                  begin: Offset(.12 * dir * (incoming ? 1 : -1), 0),
-                  end: Offset.zero,
-                ).animate(CurvedAnimation(parent: a, curve: PNMotion.press)),
-                child: w,
-              ),
-            );
-          },
-          layoutBuilder: (current, previous) => Stack(
-            alignment: Alignment.topCenter,
-            children: [...previous, ?current],
+        listenable: _f,
+        builder: (context, _) => SingleChildScrollView(
+          child: AnimatedSwitcher(
+            duration: PNMotion.base,
+            transitionBuilder: (w, a) {
+              final incoming = w.key == child.key;
+              return FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: Offset(.12 * dir * (incoming ? 1 : -1), 0),
+                    end: Offset.zero,
+                  ).animate(CurvedAnimation(parent: a, curve: PNMotion.press)),
+                  child: w,
+                ),
+              );
+            },
+            layoutBuilder: (current, previous) =>
+                Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
+            child: child,
           ),
-          child: child,
         ),
-      ),
       ),
     );
   }
@@ -876,9 +879,7 @@ Future<void> openTaskHistory(BuildContext context, FamilyState f, {String? only}
                                 Text.rich(
                                   TextSpan(
                                     children: [
-                                      TextSpan(
-                                        text: '${only == null ? '${f.kid(r.kid)!.name} · ' : ''}${r.time} · ',
-                                      ),
+                                      TextSpan(text: '${only == null ? '${f.kid(r.kid)!.name} · ' : ''}${r.time} · '),
                                       TextSpan(
                                         text: _outcome(r),
                                         style: TextStyle(

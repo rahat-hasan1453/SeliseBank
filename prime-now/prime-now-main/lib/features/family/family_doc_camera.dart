@@ -162,10 +162,15 @@ class _DocCameraState extends State<_DocCamera> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (_snapped) ...[const PNIcon(PNGlyph.checkCircle, size: 18, color: _green), const SizedBox(width: 6)],
+                        if (_snapped) ...[
+                          const PNIcon(PNGlyph.checkCircle, size: 18, color: _green),
+                          const SizedBox(width: 6),
+                        ],
                         Text(
                           hint,
-                          style: PNTypography.body.copyWith(color: _snapped ? _green : Colors.white.withValues(alpha: .85)),
+                          style: PNTypography.body.copyWith(
+                            color: _snapped ? _green : Colors.white.withValues(alpha: .85),
+                          ),
                         ),
                       ],
                     ),
@@ -245,7 +250,13 @@ class _PagePreview extends StatelessWidget {
           line(110),
           const SizedBox(height: 10),
           for (var i = 0; i < 7; i++)
-            Row(children: [line(60), const SizedBox(width: 12), Expanded(child: line(double.infinity))]),
+            Row(
+              children: [
+                line(60),
+                const SizedBox(width: 12),
+                Expanded(child: line(double.infinity)),
+              ],
+            ),
         ],
       ),
     );
@@ -319,7 +330,9 @@ class _CamButton extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .12)),
-      child: Center(child: PNIcon(glyph, size: size * .4, color: Colors.white)),
+      child: Center(
+        child: PNIcon(glyph, size: size * .4, color: Colors.white),
+      ),
     ),
   );
 }

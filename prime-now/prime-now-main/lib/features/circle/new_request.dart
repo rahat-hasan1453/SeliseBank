@@ -19,7 +19,9 @@ import '../../brand/brand_config.dart';
 Future<void> openNewRequest(BuildContext context, CircleBook book, {CircleKind? kind}) => Navigator.of(context).push(
   CupertinoPageRoute<void>(
     fullscreenDialog: true,
-    builder: (_) => ObPage(child: NewRequestPage(book: book, kind: kind)),
+    builder: (_) => ObPage(
+      child: NewRequestPage(book: book, kind: kind),
+    ),
   ),
 );
 
@@ -71,6 +73,7 @@ class _NewRequestPageState extends State<NewRequestPage> {
       _each[id] = int.tryParse(d) ?? 0;
     });
   }
+
   String? _why;
 
   late _Step _step = _next();
@@ -175,13 +178,7 @@ class _NewRequestPageState extends State<NewRequestPage> {
     Widget pin(_Step s, PNGlyph g, String label, String value, {String? detail}) => _SoftLanding(
       key: ValueKey(s),
       landed: _landed == s,
-      child: PinnedCard(
-        label: label,
-        leading: pinGlyph(g),
-        value: value,
-        detail: detail,
-        onEdit: () => _edit(s),
-      ),
+      child: PinnedCard(label: label, leading: pinGlyph(g), value: value, detail: detail, onEdit: () => _edit(s)),
     );
     final step = _step;
     return pinsThen([
@@ -227,7 +224,9 @@ class _NewRequestPageState extends State<NewRequestPage> {
       children: [
         const FlowQuestion(title: 'Who will pay?', subtitle: 'Pick one or more of your people.'),
         const SizedBox(height: 14),
-        SpringIn(child: _WhoList(book: _book, selected: _sel, onToggle: _toggle, onConnect: _connect)),
+        SpringIn(
+          child: _WhoList(book: _book, selected: _sel, onToggle: _toggle, onConnect: _connect),
+        ),
       ],
     ),
     _Step.split => Column(
@@ -392,11 +391,7 @@ class _NewRequestPageState extends State<NewRequestPage> {
     children: [
       FlowHeader(title: 'New', accent: ' Request', onClose: () => Navigator.of(context).maybePop()),
       Expanded(
-        child: ObConversation(
-          stepKey: _step,
-          dock: _dock(),
-          children: [..._pins(), _body()],
-        ),
+        child: ObConversation(stepKey: _step, dock: _dock(), children: [..._pins(), _body()]),
       ),
     ],
   );

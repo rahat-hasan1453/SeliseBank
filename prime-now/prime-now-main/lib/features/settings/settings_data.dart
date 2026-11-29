@@ -95,6 +95,7 @@ class SettingsProfile {
 
   /// Each nominee and their share (%).
   final List<(String, int)> nominees;
+
   /// "4:30 PM, 13 Oct 2026". Unless given, this session's login: a few
   /// minutes before the app opened, so Settings always shows a recent one.
   String get lastLogin => _lastLogin ?? _loginAt(sessionStartedAt.subtract(const Duration(minutes: 4)));
@@ -295,7 +296,10 @@ class SettingsState extends ChangeNotifier {
   bool get biometricOn => on.entries.any((e) => e.value && hardware.has(e.key));
 
   /// The phone's biometrics, Face ID first.
-  List<Biometric> get available => [for (final b in Biometric.values) if (hardware.has(b)) b];
+  List<Biometric> get available => [
+    for (final b in Biometric.values)
+      if (hardware.has(b)) b,
+  ];
 
   bool isOn(Biometric b) => hardware.has(b) && on[b]!;
 
@@ -373,7 +377,10 @@ class SettingsState extends ChangeNotifier {
   String get securityLine {
     final have = available;
     if (have.isEmpty) return 'mPIN and username';
-    final lit = [for (final b in have) if (on[b]!) b.label];
+    final lit = [
+      for (final b in have)
+        if (on[b]!) b.label,
+    ];
     final names = lit.isEmpty ? [for (final b in have) b.label] : lit;
     return 'mPIN, username, ${names.join(' and ')} ${lit.isEmpty ? 'off' : 'on'}';
   }

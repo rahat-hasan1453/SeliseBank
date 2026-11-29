@@ -195,7 +195,8 @@ class HomeController extends ChangeNotifier {
   /// Whether [app] belongs on this Home (Add Widget offers only these).
   static bool fits(PNApp app, {required bool business, bool latest = false}) =>
       FeatureFlags.on(app) &&
-      !(business ? notInBusiness : onlyInBusiness).contains(app) && !(latest && notInLatest.contains(app));
+      !(business ? notInBusiness : onlyInBusiness).contains(app) &&
+      !(latest && notInLatest.contains(app));
 
   /// Apps the released app doesn't have (Latest release leaves them out).
   static const notInLatest = {PNApp.nowadvance, PNApp.wegrow, PNApp.family, PNApp.business, PNApp.collections};
@@ -719,7 +720,8 @@ class HomeController extends ChangeNotifier {
   /// it later hides it, so it isn't added back.
   static void _addFamily(List<HomeItem> l, List<PNApp> dock, List<PNApp> hid) {
     const f = PNApp.family;
-    final has = dock.contains(f) ||
+    final has =
+        dock.contains(f) ||
         hid.contains(f) ||
         l.any((it) => (it is AppItem && it.app == f) || (it is FolderItem && it.apps.contains(f)));
     if (has) return;
@@ -730,7 +732,8 @@ class HomeController extends ChangeNotifier {
   /// Business (SME) is new: added once after Family, like Family was.
   static void _addBusiness(List<HomeItem> l, List<PNApp> dock, List<PNApp> hid) {
     const b = PNApp.business;
-    final has = dock.contains(b) ||
+    final has =
+        dock.contains(b) ||
         hid.contains(b) ||
         l.any((it) => (it is AppItem && it.app == b) || (it is FolderItem && it.apps.contains(b)));
     if (has) return;
@@ -793,6 +796,10 @@ List<TileSize> widgetSizesFor(PNApp app) => switch (app) {
   PNApp.settings ||
   PNApp.circle ||
   PNApp.expenditure => const [TileSize.s, TileSize.m, TileSize.l],
-  PNApp.support || PNApp.topup || PNApp.pay || PNApp.loan || PNApp.contacts => const [TileSize.s, TileSize.m, TileSize.l],
+  PNApp.support ||
+  PNApp.topup ||
+  PNApp.pay ||
+  PNApp.loan ||
+  PNApp.contacts => const [TileSize.s, TileSize.m, TileSize.l],
   _ => const [TileSize.s],
 };

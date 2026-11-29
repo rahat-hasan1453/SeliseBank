@@ -211,8 +211,7 @@ class _SignupViewState extends State<SignupView> {
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final s in suggestions)
-                        FlowChip(label: s, onTap: () => _field.currentState?.fill(s)),
+                      for (final s in suggestions) FlowChip(label: s, onTap: () => _field.currentState?.fill(s)),
                     ],
                   ),
                 ),
@@ -238,8 +237,6 @@ class _SignupViewState extends State<SignupView> {
     bad: _mpin.bad,
     shakes: _mpin.shakes,
     onKey: _key,
-    below: _f.signStep == SignStep.pinAgain
-        ? PNTextButton(label: 'Set a different mPIN', onTap: _differentPin)
-        : null,
+    below: _f.signStep == SignStep.pinAgain ? PNTextButton(label: 'Set a different mPIN', onTap: _differentPin) : null,
   );
 }

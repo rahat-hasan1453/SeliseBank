@@ -105,7 +105,10 @@ class LoanDetailScreen extends StatelessWidget {
                           color: c.amberText,
                           glyph: PNGlyph.alertCircle,
                         ),
-                        LoanStatus.repaid => const LoanNote('Repaid on time. Nothing more to do.', glyph: PNGlyph.checkCircle),
+                        LoanStatus.repaid => const LoanNote(
+                          'Repaid on time. Nothing more to do.',
+                          glyph: PNGlyph.checkCircle,
+                        ),
                         _ => LoanNote(
                           'Repays automatically on ${loanDate(l.due)} from $repayAccount. '
                           'We’ll remind you ${LoanConfig.remindDays} days before.',

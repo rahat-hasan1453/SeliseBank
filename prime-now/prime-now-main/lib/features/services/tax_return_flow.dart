@@ -22,7 +22,9 @@ Future<void> openTaxReturn(BuildContext context, {required AccountServices servi
             begin: const Offset(0, 1),
             end: Offset.zero,
           ).animate(CurvedAnimation(parent: a, curve: PNMotion.sheet)),
-          child: ObPage(child: TaxReturnFlow(services: services, pick: pick)),
+          child: ObPage(
+            child: TaxReturnFlow(services: services, pick: pick),
+          ),
         ),
       ),
     );

@@ -116,6 +116,7 @@ class _TransferScreenState extends State<TransferScreen> {
       _flow.pickFavorite(widget.scope!.options[i].value);
     });
   }
+
   late var _favorites = [...widget.favorites];
   late var _recent = [...widget.recent];
 
@@ -418,7 +419,10 @@ class _TransferScreenState extends State<TransferScreen> {
                             if (!_flow.viaOtherBank || (b != ownBank && b != primeNow)) b,
                         ],
                         banks: _flow.viaOtherBank
-                            ? [for (final b in bankDirectory) if (b.name != ownBank && b.name != primeNow) b]
+                            ? [
+                                for (final b in bankDirectory)
+                                  if (b.name != ownBank && b.name != primeNow) b,
+                              ]
                             : bankDirectory,
                       ),
                     )
@@ -1054,7 +1058,9 @@ class _WalletList extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(26),
-                  color: w == selected ? context.pn.colors.accent.withAlpha(0xD9) : Colors.white.withValues(alpha: c.isDark ? .08 : .55),
+                  color: w == selected
+                      ? context.pn.colors.accent.withAlpha(0xD9)
+                      : Colors.white.withValues(alpha: c.isDark ? .08 : .55),
                   border: Border.all(
                     color: w == selected
                         ? Colors.white.withValues(alpha: .35)

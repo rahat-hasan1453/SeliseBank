@@ -148,7 +148,10 @@ class ObFieldState extends State<ObField> {
 
   /// Fill it from outside (a tapped suggestion).
   void fill(String v) {
-    text.value = TextEditingValue(text: v, selection: TextSelection.collapsed(offset: v.length));
+    text.value = TextEditingValue(
+      text: v,
+      selection: TextSelection.collapsed(offset: v.length),
+    );
   }
 
   bool get _ok => widget.valid(text.text);
@@ -296,7 +299,7 @@ class MpinPad extends StatelessWidget {
         TransferKeypad(onKey: onKey, bottomLeft: ''),
         ?below,
       ],
-      );
+    );
     return bare ? pad : FlowPanel(child: pad);
   }
 }
@@ -325,7 +328,10 @@ class DigitsFormatter extends TextInputFormatter {
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     var d = newValue.text.replaceAll(RegExp(r'\D'), '');
     if (d.length > max) d = d.substring(0, max);
-    return TextEditingValue(text: d, selection: TextSelection.collapsed(offset: d.length));
+    return TextEditingValue(
+      text: d,
+      selection: TextSelection.collapsed(offset: d.length),
+    );
   }
 }
 
@@ -342,7 +348,10 @@ class DobFormatter extends TextInputFormatter {
         : d.length > 2
         ? '${d.substring(0, 2)} ${d.substring(2)}'
         : d;
-    return TextEditingValue(text: out, selection: TextSelection.collapsed(offset: out.length));
+    return TextEditingValue(
+      text: out,
+      selection: TextSelection.collapsed(offset: out.length),
+    );
   }
 }
 
@@ -423,10 +432,7 @@ class _ChoiceListState<T> extends State<ChoiceList<T>> {
                           ],
                         ),
                       ),
-                      if (it.tag != null) ...[
-                        const SizedBox(width: 8),
-                        _Tag(it.tag!),
-                      ],
+                      if (it.tag != null) ...[const SizedBox(width: 8), _Tag(it.tag!)],
                       const SizedBox(width: 12),
                       _Radio(on: it.value == on),
                     ],
@@ -454,10 +460,7 @@ class _Radio extends StatelessWidget {
       height: 22,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(
-          color: on ? c.accentWord : c.textPrimary.withValues(alpha: .45),
-          width: on ? 7 : 2,
-        ),
+        border: Border.all(color: on ? c.accentWord : c.textPrimary.withValues(alpha: .45), width: on ? 7 : 2),
       ),
     );
   }
@@ -688,11 +691,7 @@ class ReadOut extends StatelessWidget {
                       child: Text(
                         v,
                         textAlign: TextAlign.right,
-                        style: PNTypography.caption1Semi.copyWith(
-                          color: c.textPrimary,
-                          fontSize: 13,
-                          letterSpacing: 0,
-                        ),
+                        style: PNTypography.caption1Semi.copyWith(color: c.textPrimary, fontSize: 13, letterSpacing: 0),
                       ),
                     ),
                   ],
@@ -774,6 +773,7 @@ class ObMoment extends StatelessWidget {
   final String? rest;
   final String text;
   final Widget? extra;
+
   /// The dock's primary action; give [button] and [onButton], or a [dock].
   final String? button;
   final VoidCallback? onButton;
@@ -829,6 +829,7 @@ class ObLogo extends StatelessWidget {
 
   /// The mark's width; its glow spills outside.
   final double width;
+
   /// Null: the logo is just the logo (the small one on the mPIN step).
   final VoidCallback? onHold;
 
@@ -848,7 +849,15 @@ class ObLogo extends StatelessWidget {
             top: -15 * k,
             width: 111 * k,
             height: 79 * k,
-            child: IgnorePointer(child: Padding(padding: EdgeInsets.fromLTRB(18 * k, 18 * k, 0, 0), child: Align(alignment: Alignment.topLeft, child: PNLogoMark(width: width)))),
+            child: IgnorePointer(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(18 * k, 18 * k, 0, 0),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: PNLogoMark(width: width),
+                ),
+              ),
+            ),
           ),
         ],
       ),

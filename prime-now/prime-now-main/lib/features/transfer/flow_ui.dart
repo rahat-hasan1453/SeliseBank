@@ -472,7 +472,10 @@ class WalletAvatar extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => PNGlassIcon(size: size, child: WalletMark(wallet, size: size * .58));
+  Widget build(BuildContext context) => PNGlassIcon(
+    size: size,
+    child: WalletMark(wallet, size: size * .58),
+  );
 }
 
 /// A wallet's own mark, sized to read like the bKash and Nagad marks.

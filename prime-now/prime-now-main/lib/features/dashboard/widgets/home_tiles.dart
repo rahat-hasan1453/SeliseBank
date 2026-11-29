@@ -298,7 +298,9 @@ class _Locked extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(child: IgnorePointer(child: Opacity(opacity: .5, child: child))),
+          Positioned.fill(
+            child: IgnorePointer(child: Opacity(opacity: .5, child: child)),
+          ),
           Positioned(top: icon ? 0 : -6, right: icon ? 4 : -6, child: const LockBadge()),
         ],
       ),

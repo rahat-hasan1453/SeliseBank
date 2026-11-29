@@ -762,10 +762,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
     };
     return [
       if (step == _Step.source) ...[const SizedBox(height: 14), _firstQuestion()],
-      if (q != null) ...[
-        const SizedBox(height: 14),
-        FlowQuestion(key: ValueKey(step), title: q.$1, subtitle: q.$2),
-      ],
+      if (q != null) ...[const SizedBox(height: 14), FlowQuestion(key: ValueKey(step), title: q.$1, subtitle: q.$2)],
       if (step == _Step.source || step == _Step.where) ...[const SizedBox(height: 16), ..._whereAnswers()],
       if (step == _Step.kind) ...[
         const SizedBox(height: 16),
@@ -1010,10 +1007,7 @@ class _AddMoneyScreenState extends State<AddMoneyScreen> {
           const FlowQuestion(title: 'History', subtitle: 'Every time you’ve added money, newest first.'),
           for (final r in history) ...[
             if (monthLabel(r.at) != month)
-              Padding(
-                padding: const EdgeInsets.only(top: 22),
-                child: TransferLabel(month = monthLabel(r.at)),
-              ),
+              Padding(padding: const EdgeInsets.only(top: 22), child: TransferLabel(month = monthLabel(r.at))),
             _HistoryRow(
               record: r,
               amount: _taka(r.amount),
@@ -1085,7 +1079,11 @@ class SourceAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = source;
-    if (s.isOther) return PNGlassIcon(size: size, child: PNGlyphMark(svgBody: PNGlyph.card.body, size: size * .47));
+    if (s.isOther)
+      return PNGlassIcon(
+        size: size,
+        child: PNGlyphMark(svgBody: PNGlyph.card.body, size: size * .47),
+      );
     // Your personal account is a Prime NOW one: the NOW mark.
     if (s.own) return BankLogo(bank: bankNamed(primeNow)!, size: size);
     return s.isCard
@@ -1225,10 +1223,10 @@ class _Pill extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
-              color: picked ? context.pn.colors.accent.withAlpha(0xD9) : Colors.white.withValues(alpha: c.isDark ? .08 : .55),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: picked ? .35 : (c.isDark ? .16 : .7)),
-              ),
+              color: picked
+                  ? context.pn.colors.accent.withAlpha(0xD9)
+                  : Colors.white.withValues(alpha: c.isDark ? .08 : .55),
+              border: Border.all(color: Colors.white.withValues(alpha: picked ? .35 : (c.isDark ? .16 : .7))),
             ),
             child: Row(
               children: [
@@ -1662,12 +1660,7 @@ class _PaymentPage extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: FlowChip(
-                label: 'It’s paid',
-                primary: true,
-                height: 46,
-                onTap: () => end(GatewayResult.paid),
-              ),
+              child: FlowChip(label: 'It’s paid', primary: true, height: 46, onTap: () => end(GatewayResult.paid)),
             ),
             const SizedBox(width: 8),
             Expanded(

@@ -221,10 +221,7 @@ class _CheckingViewState extends State<CheckingView> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox.square(
-              dimension: 34,
-              child: CircularProgressIndicator(strokeWidth: 3, color: c.accentWord),
-            ),
+            SizedBox.square(dimension: 34, child: CircularProgressIndicator(strokeWidth: 3, color: c.accentWord)),
             const SizedBox(height: 18),
             Text('Checking your username', style: PNTypography.title.copyWith(color: c.textPrimary)),
             const SizedBox(height: 4),
@@ -293,10 +290,7 @@ class _LoginPinViewState extends State<LoginPinView> {
           children: [
             const SizedBox(height: 14),
             // The small logo over the greeting: no avatar.
-            Align(
-              alignment: Alignment.centerLeft,
-              child: const ObLogo(width: 52),
-            ),
+            Align(alignment: Alignment.centerLeft, child: const ObLogo(width: 52)),
             const SizedBox(height: 18),
             LoginGreeting(first: 'Welcome back,', name: _f.ownerName),
             const SizedBox(height: 6),
@@ -359,7 +353,10 @@ class LoginFaceIdView extends StatelessWidget {
             secondary: 'Not now',
             onSecondary: () => _answer(false),
           ),
-          children: [const SizedBox(height: 14), ...faceIdOffer(title: 'Log in with Face ID next time?')],
+          children: [
+            const SizedBox(height: 14),
+            ...faceIdOffer(title: 'Log in with Face ID next time?'),
+          ],
         ),
       ),
     ],
@@ -500,9 +497,7 @@ class _UpdateLoginViewState extends State<UpdateLoginView> {
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: [
-                  for (final s in suggestions) FlowChip(label: s, onTap: () => _field.currentState?.fill(s)),
-                ],
+                children: [for (final s in suggestions) FlowChip(label: s, onTap: () => _field.currentState?.fill(s))],
               ),
             ),
           ],
@@ -511,10 +506,7 @@ class _UpdateLoginViewState extends State<UpdateLoginView> {
           key: _field,
           hint: 'Or type your own username',
           initial: _f.newUsername,
-          formatters: [
-            FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9.]')),
-            LengthLimitingTextInputFormatter(20),
-          ],
+          formatters: [FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9.]')), LengthLimitingTextInputFormatter(20)],
           valid: validUsername,
           note: (v) => v.isNotEmpty && !validUsername(v) ? '8–20 letters or numbers' : null,
           onSubmit: (v) {
@@ -765,7 +757,10 @@ Future<bool?> showBiometricCheck(BuildContext context, {required bool touch}) =>
   barrierDismissible: false,
   barrierColor: Colors.black.withValues(alpha: .4),
   transitionDuration: PNMotion.base,
-  pageBuilder: (ctx, a, _) => FadeTransition(opacity: a, child: _BiometricCheck(touch: touch)),
+  pageBuilder: (ctx, a, _) => FadeTransition(
+    opacity: a,
+    child: _BiometricCheck(touch: touch),
+  ),
 );
 
 class _BiometricCheck extends StatefulWidget {

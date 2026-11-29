@@ -75,15 +75,8 @@ class MoneySource {
   final String? expiry;
 
   /// The same source with a card's expiry, once given.
-  MoneySource withExpiry(String expiry) => MoneySource(
-    kind: kind,
-    name: name,
-    number: number,
-    brand: brand,
-    type: type,
-    branch: branch,
-    expiry: expiry,
-  );
+  MoneySource withExpiry(String expiry) =>
+      MoneySource(kind: kind, name: name, number: number, brand: brand, type: type, branch: branch, expiry: expiry);
 
   final SourceKind kind;
 
@@ -245,9 +238,7 @@ class MockAddMoneyBank implements AddMoneyBank {
 /// same saved list is "Your own accounts" in My Bennys: saving or removing in
 /// either place shows in both.
 class AddMoneyBook extends ChangeNotifier {
-  AddMoneyBook({List<MoneySource>? saved, List<AddRecord>? history})
-    : saved = [...?saved],
-      history = [...?history];
+  AddMoneyBook({List<MoneySource>? saved, List<AddRecord>? history}) : saved = [...?saved], history = [...?history];
 
   /// The sample customer: two accounts and two cards saved, and a few weeks of history.
   factory AddMoneyBook.sample({DateTime? now, String holder = 'MARIAH KHATUN'}) {

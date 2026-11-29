@@ -47,25 +47,23 @@ Future<void> openLoan(
 );
 
 /// A loan's detail, pushed sideways.
-Future<void> openLoanDetail(BuildContext context, {required LoanBook book, required Loan loan, required AddMoneyFor addMoney}) =>
-    Navigator.of(context).push(
-      CupertinoPageRoute<void>(
-        builder: (_) => LoanDetailScreen(book: book, loan: loan, addMoney: addMoney),
-      ),
-    );
+Future<void> openLoanDetail(
+  BuildContext context, {
+  required LoanBook book,
+  required Loan loan,
+  required AddMoneyFor addMoney,
+}) => Navigator.of(context).push(
+  CupertinoPageRoute<void>(
+    builder: (_) => LoanDetailScreen(book: book, loan: loan, addMoney: addMoney),
+  ),
+);
 
 /// Loan. The hub (what's owed, each partner's limit, the loans), then Get a
 /// loan one question at a time: the partner (skipped, and pinned, while only
 /// one can lend), "Which invoice?" (one; a tap goes straight to the review),
 /// the review, Slide → PIN + OTP, "Getting your loan", "Supplier paid".
 class LoanScreen extends StatefulWidget {
-  const LoanScreen({
-    super.key,
-    required this.book,
-    required this.addMoney,
-    this.start = LoanStart.hub,
-    this.invoice,
-  });
+  const LoanScreen({super.key, required this.book, required this.addMoney, this.start = LoanStart.hub, this.invoice});
 
   final LoanBook book;
   final AddMoneyFor addMoney;
@@ -256,7 +254,10 @@ class _LoanScreenState extends State<LoanScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        for (final p in _book.partners) ...[_PartnerCard(book: _book, partner: p, onGetLoan: _getLoan), const SizedBox(height: 10)],
+        for (final p in _book.partners) ...[
+          _PartnerCard(book: _book, partner: p, onGetLoan: _getLoan),
+          const SizedBox(height: 10),
+        ],
         if (!_book.canBorrow) ...[
           LoanNote(LoanConfig.pausedNote, color: c.dangerText, glyph: PNGlyph.alertCircle),
           const SizedBox(height: 10),
@@ -357,11 +358,7 @@ class _LoanScreenState extends State<LoanScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final i in _book.invoices) ...[
-                InvoiceRow(
-                  invoice: i,
-                  fits: _book.fits(i, _lender!),
-                  onTap: () => _set(() => _invoice = i),
-                ),
+                InvoiceRow(invoice: i, fits: _book.fits(i, _lender!), onTap: () => _set(() => _invoice = i)),
                 const SizedBox(height: 8),
               ],
             ],
@@ -431,7 +428,10 @@ class _LoanScreenState extends State<LoanScreen> {
               ),
               const SizedBox(height: 8),
               IgnorePointer(
-                child: Opacity(opacity: .4, child: SlideToSend(label: 'Slide to get loan', onComplete: () {})),
+                child: Opacity(
+                  opacity: .4,
+                  child: SlideToSend(label: 'Slide to get loan', onComplete: () {}),
+                ),
               ),
             ],
           );
@@ -481,10 +481,7 @@ class _LoanScreenState extends State<LoanScreen> {
       padding: const EdgeInsets.only(top: 120),
       child: Column(
         children: [
-          SizedBox.square(
-            dimension: 44,
-            child: CircularProgressIndicator(strokeWidth: 3, color: c.textPrimary),
-          ),
+          SizedBox.square(dimension: 44, child: CircularProgressIndicator(strokeWidth: 3, color: c.textPrimary)),
           const SizedBox(height: 20),
           Text('Getting your loan', style: PNTypography.titleL.copyWith(color: c.textPrimary, fontSize: 24)),
           const SizedBox(height: 8),
@@ -654,7 +651,10 @@ class LoanRow extends StatelessWidget {
     final (line, color) = switch (status) {
       LoanStatus.overdue when short > 0 => ('Add ${taka(short)} to $repayAccount to repay', c.dangerText),
       LoanStatus.overdue => ('Repays as soon as $repayAccount has enough', c.dangerText),
-      LoanStatus.repaid => ('${l.partner.name} · repaid ${takaExact(l.repay)} on ${loanDate(l.repaidOn!)}', c.textSecondary),
+      LoanStatus.repaid => (
+        '${l.partner.name} · repaid ${takaExact(l.repay)} on ${loanDate(l.repaidOn!)}',
+        c.textSecondary,
+      ),
       _ => ('${l.partner.name} · auto-repays ${takaExact(l.repay)} on ${loanDate(l.due)}', c.textSecondary),
     };
     return PNPressable(
@@ -782,7 +782,9 @@ class _Terms extends StatelessWidget {
                       color: agreed ? c.accentWord : Colors.transparent,
                       border: Border.all(color: agreed ? c.accentWord : c.textSecondary, width: 1.5),
                     ),
-                    child: agreed ? const Center(child: PNIcon(PNGlyph.check, size: 14, color: PNPalette.ink, stroke: 3)) : null,
+                    child: agreed
+                        ? const Center(child: PNIcon(PNGlyph.check, size: 14, color: PNPalette.ink, stroke: 3))
+                        : null,
                   ),
                   const SizedBox(width: 10),
                   Flexible(

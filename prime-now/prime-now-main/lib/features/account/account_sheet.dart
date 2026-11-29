@@ -161,9 +161,8 @@ class _AccountSheetState extends State<_AccountSheet> with WidgetsBindingObserve
     then();
   }
 
-  void _upgrade() => widget.onUpgrade == null
-      ? widget.toast('Opening upgrade to Regular')
-      : _closeThen(widget.onUpgrade!);
+  void _upgrade() =>
+      widget.onUpgrade == null ? widget.toast('Opening upgrade to Regular') : _closeThen(widget.onUpgrade!);
 
   @override
   Widget build(BuildContext context) {

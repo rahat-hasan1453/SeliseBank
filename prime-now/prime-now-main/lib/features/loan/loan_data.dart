@@ -84,13 +84,7 @@ enum LoanStatus { active, dueSoon, overdue, repaid }
 
 /// One loan: one invoice, paid to its supplier, repaid once.
 class Loan {
-  const Loan({
-    required this.id,
-    required this.invoice,
-    required this.applied,
-    this.partner = hishabee,
-    this.repaidOn,
-  });
+  const Loan({required this.id, required this.invoice, required this.applied, this.partner = hishabee, this.repaidOn});
 
   /// The Loan ID (not the invoice number).
   final String id;
@@ -208,8 +202,7 @@ class LoanBook extends ChangeNotifier {
   int shortfall(Loan l) => l.repay <= balance ? 0 : (l.repay - balance).ceil();
 
   /// The due-soon loan the balance doesn't cover.
-  Loan? get dueSoonShort =>
-      active.where((l) => l.status(now) == LoanStatus.dueSoon && shortfall(l) > 0).firstOrNull;
+  Loan? get dueSoonShort => active.where((l) => l.status(now) == LoanStatus.dueSoon && shortfall(l) > 0).firstOrNull;
 
   /// The partners the customer can borrow from now.
   List<LoanPartner> get eligible => partners.where((p) => p.live && available(p) > 0).toList();

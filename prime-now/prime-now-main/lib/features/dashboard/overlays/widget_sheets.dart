@@ -201,8 +201,7 @@ List<GalleryEntry> featuredWidgets() => [
 ];
 
 List<GalleryEntry> get _featured => [
-  if (inBusiness)
-    (id: PNApp.collections.name, title: 'Collections today', blurb: 'What came in by Merchant QR today.'),
+  if (inBusiness) (id: PNApp.collections.name, title: 'Collections today', blurb: 'What came in by Merchant QR today.'),
   (id: PNApp.transfer.name, title: 'Transfer Money', blurb: 'Send to recent people in a tap.'),
   (id: ShortcutsItem.key, title: 'Quick actions', blurb: 'Your shortcuts: Pay, Top Up, NOW Advance and more.'),
   (id: PNApp.upcoming.name, title: 'Upcoming payment', blurb: 'Scheduled transfers and bills this month.'),
@@ -225,24 +224,25 @@ List<GalleryEntry> get _featured => [
 /// App shortcuts: a Small widget (icon, name, one line) for every other app.
 List<GalleryEntry> shortcutWidgets() => [
   for (final a in PNApp.values)
-    if (HomeController.fits(a, business: inBusiness, latest: inLatest) && !const [
-      PNApp.collections,
-      PNApp.transfer,
-      PNApp.upcoming,
-      PNApp.transactions,
-      PNApp.expenditure,
-      PNApp.savings,
-      PNApp.circle,
-      PNApp.settings,
-      PNApp.support,
-      PNApp.topup,
-      PNApp.pay,
-      PNApp.loan,
-      PNApp.wegrow, // inside Loan
-      PNApp.contacts,
-      PNApp.appnow,
-      PNApp.scan,
-    ].contains(a))
+    if (HomeController.fits(a, business: inBusiness, latest: inLatest) &&
+        !const [
+          PNApp.collections,
+          PNApp.transfer,
+          PNApp.upcoming,
+          PNApp.transactions,
+          PNApp.expenditure,
+          PNApp.savings,
+          PNApp.circle,
+          PNApp.settings,
+          PNApp.support,
+          PNApp.topup,
+          PNApp.pay,
+          PNApp.loan,
+          PNApp.wegrow, // inside Loan
+          PNApp.contacts,
+          PNApp.appnow,
+          PNApp.scan,
+        ].contains(a))
       (id: a.name, title: a.label, blurb: a.content.sub),
 ];
 
@@ -906,7 +906,12 @@ Future<void> showCustomizeSheet(BuildContext context, {VoidCallback? onShowCheck
           const SizedBox(height: 8),
           Row(
             children: [
-              for (final col in [context.pn.colors.accent, const Color(0xFF42B97F), const Color(0xFF2C6080), const Color(0xFFC4166D)])
+              for (final col in [
+                context.pn.colors.accent,
+                const Color(0xFF42B97F),
+                const Color(0xFF2C6080),
+                const Color(0xFFC4166D),
+              ])
                 Padding(
                   padding: const EdgeInsets.only(right: 10),
                   child: Container(

@@ -73,6 +73,7 @@ flutter:
     - shaders/ambient_liquid.frag
     - shaders/ambient_mesh.frag
     - shaders/ambient_silk.frag
+    - shaders/ambient_hero.frag
 
   assets:
     - assets/brand/
@@ -83,6 +84,7 @@ flutter:
     - assets/account/
     - assets/transfer/
     - assets/icons/
+    - assets/home_frost/
 
   # Bundled (SIL OFL) — no runtime font fetching.
   fonts:
@@ -111,6 +113,16 @@ flutter:
     - family: Outfit
       fonts:
         - asset: assets/fonts/Outfit-Bold.ttf
+          weight: 700
+    # The dark Home's font (Figma Homepage). Licence: assets/fonts/Urbanist-OFL.txt
+    - family: Urbanist
+      fonts:
+        - asset: assets/fonts/Urbanist-Regular.ttf
+        - asset: assets/fonts/Urbanist-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Urbanist-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Urbanist-Bold.ttf
           weight: 700
 
   # An image asset can refer to one or more resolution-specific "variants", see

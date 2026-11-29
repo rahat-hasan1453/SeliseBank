@@ -137,11 +137,7 @@ final _toggling = Expando<bool>();
 /// One attempt. True: "Try again" was tapped.
 Future<bool> _toggle(BuildContext context, SettingsState settings, Biometric b, BioCheck bioCheck) async {
   final turningOn = !settings.isOn(b);
-  final ok = await showMpinCheck(
-    context,
-    line: 'To turn ${turningOn ? 'on' : 'off'} ${b.label}',
-    glyph: bioGlyph(b),
-  );
+  final ok = await showMpinCheck(context, line: 'To turn ${turningOn ? 'on' : 'off'} ${b.label}', glyph: bioGlyph(b));
   if (ok != true || !context.mounted) return false;
   if (!turningOn) {
     settings.setOn(b, false);
@@ -302,7 +298,9 @@ Future<void> openCredentialFlow(BuildContext context, SettingsState settings, Cr
     Navigator.of(context).push(
       CupertinoPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => ObPage(child: CredentialFlow(settings: settings, kind: kind)),
+        builder: (_) => ObPage(
+          child: CredentialFlow(settings: settings, kind: kind),
+        ),
       ),
     );
 
@@ -319,7 +317,10 @@ class NameFormatter extends TextInputFormatter {
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     var t = newValue.text.replaceAll(RegExp(r"[^A-Za-z .'\-]"), '').replaceAll(RegExp(r'\s{2,}'), ' ');
     if (t.length > 40) t = t.substring(0, 40);
-    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+    return TextEditingValue(
+      text: t,
+      selection: TextSelection.collapsed(offset: t.length),
+    );
   }
 }
 
@@ -334,7 +335,10 @@ class ExpiryFormatter extends TextInputFormatter {
     if (oldValue.text.endsWith(' / ') && newValue.text.length < oldValue.text.length) d = d.substring(0, 1);
     if (d.length > 4) d = d.substring(0, 4);
     final out = d.length > 2 ? '${d.substring(0, 2)} / ${d.substring(2)}' : d;
-    return TextEditingValue(text: out, selection: TextSelection.collapsed(offset: out.length));
+    return TextEditingValue(
+      text: out,
+      selection: TextSelection.collapsed(offset: out.length),
+    );
   }
 }
 
@@ -479,7 +483,10 @@ class _CredentialFlowState extends State<CredentialFlow> {
     if (ok != true || !mounted) return;
     if (!_mpin) _s.setUsername(_username!);
     // Mock: the backend logs out every other phone; this one stays in.
-    final on = [for (final b in _s.available) if (_s.isOn(b)) b.label];
+    final on = [
+      for (final b in _s.available)
+        if (_s.isOn(b)) b.label,
+    ];
     final stays = on.isEmpty ? '' : ' ${on.join(' and ')} stays on.';
     Navigator.of(context).pushReplacement(
       CupertinoPageRoute<void>(
@@ -656,12 +663,7 @@ class _CredentialFlowState extends State<CredentialFlow> {
       if (_newDone && step != _Step.newPin && step != _Step.confirmPin)
         land(
           'new',
-          PinnedCard(
-            label: 'New mPIN',
-            leading: pinGlyph(PNGlyph.lock),
-            value: '••••••',
-            onEdit: _editNewPin,
-          ),
+          PinnedCard(label: 'New mPIN', leading: pinGlyph(PNGlyph.lock), value: '••••••', onEdit: _editNewPin),
         ),
       if (_username != null && step != _Step.username)
         land(
@@ -683,10 +685,7 @@ class _CredentialFlowState extends State<CredentialFlow> {
     _Step.nominee => ('What’s your nominee’s full name?', 'As written on their NID.'),
     _Step.dob => ('Your date of birth?', 'As on your NID.'),
     _Step.account => ('Your account number?', 'Your 13-digit ${Brand.bank} account number.'),
-    _Step.card when _card == CardQuestion.pin => (
-      'Your debit card’s PIN?',
-      'The 4 digits you use at ATMs and shops.',
-    ),
+    _Step.card when _card == CardQuestion.pin => ('Your debit card’s PIN?', 'The 4 digits you use at ATMs and shops.'),
     _Step.card => ('Your debit card’s expiry date?', 'As printed on the front of the card.'),
     _Step.checking => ('Checking your answers…', null),
     _Step.current => ('Enter your current mPIN', 'The 6-digit mPIN you log in with now.'),
@@ -769,7 +768,12 @@ class _CredentialFlowState extends State<CredentialFlow> {
       return Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Semantics(
-          label: '$text, ${_typed.isEmpty ? 'not typed yet' : ok ? 'met' : 'not met'}',
+          label:
+              '$text, ${_typed.isEmpty
+                  ? 'not typed yet'
+                  : ok
+                  ? 'met'
+                  : 'not met'}',
           excludeSemantics: true,
           child: Row(
             children: [
@@ -883,11 +887,7 @@ class _CredentialFlowState extends State<CredentialFlow> {
     final (title, sub) = _question;
     return Column(
       children: [
-        FlowHeader(
-          title: _mpin ? 'Change' : 'Reset',
-          accent: _mpin ? ' mPIN' : ' Username',
-          onClose: _close,
-        ),
+        FlowHeader(title: _mpin ? 'Change' : 'Reset', accent: _mpin ? ' mPIN' : ' Username', onClose: _close),
         Expanded(
           child: ObConversation(
             stepKey: step,

@@ -170,4 +170,3 @@ const mockBranches = [
   'Sylhet',
   'Uttara',
 ];
-

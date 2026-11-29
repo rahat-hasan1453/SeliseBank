@@ -121,12 +121,7 @@ class _ScannerState extends State<_Scanner> {
                 right: PNSpace.edge,
                 child: Row(
                   children: [
-                    GlassCircleButton(
-                      icon: PNGlyph.close,
-                      label: 'Close scanner',
-                      size: 44,
-                      onTap: _leave,
-                    ),
+                    GlassCircleButton(icon: PNGlyph.close, label: 'Close scanner', size: 44, onTap: _leave),
                     Expanded(
                       child: widget.title == null
                           ? const SizedBox()

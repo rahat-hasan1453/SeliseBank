@@ -354,10 +354,7 @@ class _CountedList extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(a.title, style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
-                            Text(
-                              a.line,
-                              style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11.5),
-                            ),
+                            Text(a.line, style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11.5)),
                           ],
                         ),
                       ),

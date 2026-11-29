@@ -62,6 +62,7 @@ class WealthScreen extends StatefulWidget {
 
   /// Upcoming Payments, on a payment's detail or "What do you want to schedule?".
   final void Function(UpcomingIntent? intent) openUpcoming;
+
   /// NOW Buddy, opened on questions about the named month.
   final void Function(String month)? openBuddy;
 
@@ -177,7 +178,10 @@ class _WealthScreenState extends State<WealthScreen> {
               left: 0,
               right: 0,
               top: -40,
-              child: Opacity(opacity: _biz ? 1 : wealthGlow, child: PNHeroBackground(flow: !_biz)),
+              child: Opacity(
+                opacity: _biz ? 1 : wealthGlow,
+                child: PNHeroBackground(flow: !_biz),
+              ),
             ),
             // Business: the faint seal, below the eye (never behind it).
             if (_biz)
@@ -213,12 +217,7 @@ class _WealthScreenState extends State<WealthScreen> {
                               key: const ValueKey('page'),
                               onRefresh: _load,
                               child: ListView(
-                                padding: EdgeInsets.fromLTRB(
-                                  PNSpace.edge,
-                                  4,
-                                  PNSpace.edge,
-                                  empty || _biz ? 40 : 110,
-                                ),
+                                padding: EdgeInsets.fromLTRB(PNSpace.edge, 4, PNSpace.edge, empty || _biz ? 40 : 110),
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 children: empty ? _empty(context) : _page(context, b, hidden),
                               ),
@@ -261,9 +260,7 @@ class _WealthScreenState extends State<WealthScreen> {
           children: [
             const _Label('Business activity'),
             _Grid(
-              children: [
-                for (final a in m.activity) _ActivityTile(a: a, hidden: hidden, onTap: () => _openTile(a, m)),
-              ],
+              children: [for (final a in m.activity) _ActivityTile(a: a, hidden: hidden, onTap: () => _openTile(a, m))],
             ),
             // Business keeps its own layout: what's coming, this month only.
             if (m.current) ..._ahead(b, hidden),
@@ -283,13 +280,7 @@ class _WealthScreenState extends State<WealthScreen> {
     figures: false,
     header: AnimatedSwitcher(
       duration: PNMotion.base,
-      child: _MonthFigures(
-        key: ValueKey(m.month),
-        month: m,
-        ledger: m.ledger!,
-        hidden: hidden,
-        onDetails: details,
-      ),
+      child: _MonthFigures(key: ValueKey(m.month), month: m, ledger: m.ledger!, hidden: hidden, onDetails: details),
     ),
   );
 
@@ -496,17 +487,9 @@ class _WealthScreenState extends State<WealthScreen> {
               sub: 'Bills, transfers, Top Up and more',
             ),
             WealthDivider(),
-            WealthRow(
-              app: PNApp.savings,
-              title: 'How your month is going',
-              sub: 'Spent, saved and anything overdue',
-            ),
+            WealthRow(app: PNApp.savings, title: 'How your month is going', sub: 'Spent, saved and anything overdue'),
             WealthDivider(),
-            WealthRow(
-              app: PNApp.upcoming,
-              title: 'Coming up',
-              sub: 'Payments due in the next 30 days',
-            ),
+            WealthRow(app: PNApp.upcoming, title: 'Coming up', sub: 'Payments due in the next 30 days'),
           ],
         ),
       ),
@@ -568,7 +551,6 @@ class _Heading extends StatelessWidget {
     );
   }
 }
-
 
 /// "✓ All bills paid on time" or "! Nothing put into savings".
 class WealthReason extends StatelessWidget {
@@ -700,7 +682,6 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.value != value || old.warm != warm || old.stroke != stroke;
 }
 
-
 /// A coloured dot and its name.
 class _Key extends StatelessWidget {
   const _Key(this.text, this.color);
@@ -767,8 +748,7 @@ class WealthMonthsChart extends StatelessWidget {
     final biz = book.business;
     final rows = [
       for (final mo in book.months)
-        if (book.monthOf(mo) case final w)
-          (m: mo, inn: w.ledger?.inTotal ?? w.cameIn, out: w.spent, saved: w.saved),
+        if (book.monthOf(mo) case final w) (m: mo, inn: w.ledger?.inTotal ?? w.cameIn, out: w.spent, saved: w.saved),
     ];
     final sel = rows.firstWhere((r) => r.m == selected, orElse: () => rows.last);
     final top = rows.fold<double>(1, (s, r) => math.max(s, math.max(r.inn, math.max(r.out, r.saved))));
@@ -924,7 +904,10 @@ class _Section extends StatelessWidget {
                   children: [
                     for (final (i, (v, col)) in parts.indexed) ...[
                       if (i > 0) const SizedBox(width: 2),
-                      Expanded(flex: math.max(1, (v * 100).round()), child: Container(height: 8, color: col)),
+                      Expanded(
+                        flex: math.max(1, (v * 100).round()),
+                        child: Container(height: 8, color: col),
+                      ),
                     ],
                   ],
                 ),
@@ -1235,9 +1218,15 @@ class _SplitCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(5),
             child: Row(
               children: [
-                Expanded(flex: math.max(1, owedToYou.round()), child: Container(height: 8, color: owed)),
+                Expanded(
+                  flex: math.max(1, owedToYou.round()),
+                  child: Container(height: 8, color: owed),
+                ),
                 const SizedBox(width: 2),
-                Expanded(flex: math.max(1, youOwe.round()), child: Container(height: 8, color: _lavender)),
+                Expanded(
+                  flex: math.max(1, youOwe.round()),
+                  child: Container(height: 8, color: _lavender),
+                ),
               ],
             ),
           ),
@@ -1515,9 +1504,7 @@ class _BuddyBar extends StatelessWidget {
               const SizedBox(width: 16),
               PNIcon(PNGlyph.sparkles, size: 20, color: c.accentWord),
               const SizedBox(width: 10),
-              Expanded(
-                child: Text('Ask Assistant about $month', style: _st(PNTypography.body, c.textSecondary)),
-              ),
+              Expanded(child: Text('Ask Assistant about $month', style: _st(PNTypography.body, c.textSecondary))),
               PNIcon(PNGlyph.arrowUp, size: 18, color: c.textSecondary),
               const SizedBox(width: 18),
             ],
@@ -1694,8 +1681,7 @@ class WealthChevron extends StatelessWidget {
   const WealthChevron({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      PNIcon(PNGlyph.chevronRight, size: 16, color: context.pn.colors.textSecondary);
+  Widget build(BuildContext context) => PNIcon(PNGlyph.chevronRight, size: 16, color: context.pn.colors.textSecondary);
 }
 
 class WealthDivider extends StatelessWidget {
@@ -2096,13 +2082,7 @@ class WealthMonthSheet extends StatelessWidget {
 /// The picked month's figures, heading the bars' card: the month named,
 /// Income and Expenses big, Saved under them.
 class _MonthFigures extends StatelessWidget {
-  const _MonthFigures({
-    super.key,
-    required this.month,
-    required this.ledger,
-    required this.hidden,
-    this.onDetails,
-  });
+  const _MonthFigures({super.key, required this.month, required this.ledger, required this.hidden, this.onDetails});
 
   /// "Details ›" at the top right, and Income and Expenses, open Your
   /// Months on this month (the overview's card). Null: none of that.
@@ -2134,6 +2114,7 @@ class _MonthFigures extends StatelessWidget {
             : PNPressable(onTap: onDetails, scale: .97, semanticLabel: '$k: details', child: body),
       );
     }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -2183,7 +2164,6 @@ class _MonthFigures extends StatelessWidget {
     );
   }
 }
-
 
 // ── Financial Health ──
 

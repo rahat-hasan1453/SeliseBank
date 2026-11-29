@@ -89,14 +89,7 @@ typedef WealthHint = ({PNApp app, String title, String body, String action, Stri
 
 /// One part of the month's ledger: a kind of money, how many payments and
 /// the amount (whole taka). [only] narrows the Transactions sheet to it.
-typedef LedgerPart = ({
-  String label,
-  PNApp app,
-  Color color,
-  int count,
-  double amount,
-  bool Function(Txn t) only,
-});
+typedef LedgerPart = ({String label, PNApp app, Color color, int count, double amount, bool Function(Txn t) only});
 
 /// A reason under the verdict: a fact, good or not.
 typedef MonthReason = ({bool ok, String text});
@@ -108,12 +101,7 @@ typedef MonthReason = ({bool ok, String text});
 /// neither. Each tile is rounded to whole taka first and the totals are
 /// built from the rounded tiles, so what's on screen always adds up.
 class WealthLedger {
-  const WealthLedger({
-    required this.income,
-    required this.expenses,
-    required this.saved,
-    required this.lateBills,
-  });
+  const WealthLedger({required this.income, required this.expenses, required this.saved, required this.lateBills});
 
   /// Income, a tile per part of the app (Other catches any new kind).
   final List<LedgerPart> income;
@@ -157,9 +145,7 @@ class WealthLedger {
   List<MonthReason> get reasons => [
     (
       ok: lateBills == 0,
-      text: lateBills == 0
-          ? 'All bills paid on time'
-          : '$lateBills ${lateBills == 1 ? 'bill' : 'bills'} paid late',
+      text: lateBills == 0 ? 'All bills paid on time' : '$lateBills ${lateBills == 1 ? 'bill' : 'bills'} paid late',
     ),
     (ok: saved > 0, text: saved > 0 ? 'Put money into savings' : 'Nothing put into savings'),
   ];
@@ -311,13 +297,7 @@ class WealthBook {
   }
 
   /// "3% more than Oct" (the month before, to the same day while this runs).
-  String _change(
-    double now,
-    double before,
-    String prev, {
-    required DateTime m,
-    required bool Function(Txn) f,
-  }) {
+  String _change(double now, double before, String prev, {required DateTime m, required bool Function(Txn) f}) {
     if (before <= 0) {
       // Nothing by this day last month: the last month that had any, never "Nothing in Oct".
       for (var back = 1; back <= 12; back++) {
@@ -429,10 +409,7 @@ class WealthBook {
     }
     if (fromSavings(t)) {
       final back = _principalIn(t);
-      return [
-        if (t.amount - back > 0) (savingsProfit, t.amount - back),
-        if (back > 0) (backFromSavings, back),
-      ];
+      return [if (t.amount - back > 0) (savingsProfit, t.amount - back), if (back > 0) (backFromSavings, back)];
     }
     return [(_feature(t.category), t.amount)];
   }
@@ -590,9 +567,8 @@ class WealthBook {
 
   /// Bills that failed first and were paid later that month.
   int _lateBills(List<Txn> ts) {
-    final failed = mockTransactions(now).where(
-      (t) => t.failed && t.category == TxnCategory.bills && ts.any((x) => _inMonth(x.at, t.at)),
-    );
+    final failed = mockTransactions(now)
+        .where((t) => t.failed && t.category == TxnCategory.bills && ts.any((x) => _inMonth(x.at, t.at)));
     return failed.where((f) => ts.any((t) => t.name == f.name && t.category == TxnCategory.bills)).length;
   }
 
@@ -620,9 +596,7 @@ class WealthBook {
         amount: sum(collections, (_) => true),
         what: plural(collections.length, 'QR payment'),
         status: _change(sum(collections, (_) => true), sum(before, qr), prev, m: m, f: qr),
-        bar: ts.where((t) => t.credit).isEmpty
-            ? 0
-            : sum(collections, (_) => true) / sum(ts, (t) => t.credit),
+        bar: ts.where((t) => t.credit).isEmpty ? 0 : sum(collections, (_) => true) / sum(ts, (t) => t.credit),
         color: wealthGreen,
         only: (t) => qr(t) && _inMonth(t.at, m) && t.status == TxnStatus.done,
       ),
@@ -737,7 +711,6 @@ class WealthBook {
 
   /// Savings maturing within this many days (or matured and waiting).
   static const maturingWithinDays = 30;
-
 
   List<WealthHint> get hints {
     if (business) return const [];

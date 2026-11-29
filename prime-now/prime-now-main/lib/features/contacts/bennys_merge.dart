@@ -29,7 +29,10 @@ class _MergeBennysScreenState extends State<MergeBennysScreen> {
   bool _review = false;
   Contact? _keep;
 
-  List<Contact> get _chosen => [for (final c in widget.all) if (_ids.contains(c.id)) c];
+  List<Contact> get _chosen => [
+    for (final c in widget.all)
+      if (_ids.contains(c.id)) c,
+  ];
 
   void _toggle(Contact c) {
     HapticFeedback.selectionClick();
@@ -104,7 +107,10 @@ class _MergeBennysScreenState extends State<MergeBennysScreen> {
       for (final p in all)
         if (all.any((o) => !identical(o, p) && o.numbers.any(p.numbers.contains))) p,
     ];
-    final rest = [for (final p in all) if (!alike.contains(p)) p];
+    final rest = [
+      for (final p in all)
+        if (!alike.contains(p)) p,
+    ];
     Widget row(Contact p) => BennyPickRow(
       contact: p,
       line: bennySummary(p),
@@ -189,10 +195,7 @@ class _MergeBennysScreenState extends State<MergeBennysScreen> {
               style: PNTypography.caption1Semi.copyWith(color: c.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 6),
-            _Fact(
-              _count(after.phones, 'phone number'),
-              after.shared == 0 ? null : '${after.shared} shared, kept once',
-            ),
+            _Fact(_count(after.phones, 'phone number'), after.shared == 0 ? null : '${after.shared} shared, kept once'),
             _Fact(_count(after.banks.length, 'bank account'), after.banks.isEmpty ? null : list(after.banks)),
             _Fact(_count(after.cards.length, 'credit card'), after.cards.isEmpty ? null : list(after.cards)),
             const _Fact('Payment history', 'combined'),
@@ -225,7 +228,9 @@ class _Fact extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: PNTypography.caption1Semi.copyWith(color: c.textPrimary, fontSize: 14))),
+          Expanded(
+            child: Text(label, style: PNTypography.caption1Semi.copyWith(color: c.textPrimary, fontSize: 14)),
+          ),
           if (detail != null) ...[
             const SizedBox(width: 12),
             Expanded(
@@ -259,7 +264,11 @@ class _Radio extends StatelessWidget {
         border: Border.all(color: on ? c.kvPositive : c.textPrimary.withValues(alpha: .45), width: 2),
       ),
       padding: const EdgeInsets.all(3),
-      child: on ? DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: c.kvPositive)) : null,
+      child: on
+          ? DecoratedBox(
+              decoration: BoxDecoration(shape: BoxShape.circle, color: c.kvPositive),
+            )
+          : null,
     );
   }
 }

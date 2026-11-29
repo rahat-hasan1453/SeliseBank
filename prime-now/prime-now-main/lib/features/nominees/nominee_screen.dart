@@ -27,12 +27,7 @@ Future<void> openNomineeManagement(
 }) => Navigator.of(context).push(
   CupertinoPageRoute<void>(
     builder: (_) => ObPage(
-      child: NomineeManagementPage(
-        accountId: accountId,
-        hasAccount: hasAccount,
-        nominees: nominees,
-        savings: savings,
-      ),
+      child: NomineeManagementPage(accountId: accountId, hasAccount: hasAccount, nominees: nominees, savings: savings),
     ),
   ),
 );
@@ -105,10 +100,7 @@ class _NomineeManagementPageState extends State<NomineeManagementPage> {
             Text('Each one has its own nominees.', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
             const SizedBox(height: 12),
             ChoiceList<String>(
-              items: [
-                for (final a in _accounts)
-                  (value: a.id, title: a.label, line: _book.split(a), tag: null),
-              ],
+              items: [for (final a in _accounts) (value: a.id, title: a.label, line: _book.split(a), tag: null)],
               current: _accountId,
               onPick: (id) => Navigator.of(ctx).pop(id),
             ),
@@ -203,10 +195,7 @@ class _NomineeManagementPageState extends State<NomineeManagementPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text('Account', style: PNTypography.caption2Medium.copyWith(color: c.textSecondary)),
-                        Text(
-                          account.label,
-                          style: PNTypography.bodySemi.copyWith(color: c.textPrimary),
-                        ),
+                        Text(account.label, style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
                       ],
                     ),
                   ),
@@ -603,7 +592,9 @@ Future<void> showPersonSheet(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Center(child: NomineeAvatar(person: p, index: index < 0 ? 0 : index, size: 76)),
+                Center(
+                  child: NomineeAvatar(person: p, index: index < 0 ? 0 : index, size: 76),
+                ),
                 const SizedBox(height: 10),
                 Text(
                   p.name,
@@ -695,7 +686,9 @@ Future<bool?> openManageNominees(
         begin: const Offset(0, 1),
         end: Offset.zero,
       ).animate(CurvedAnimation(parent: a, curve: PNMotion.sheet)),
-      child: ObPage(child: ManageNominees(book: book, account: account, accounts: accounts)),
+      child: ObPage(
+        child: ManageNominees(book: book, account: account, accounts: accounts),
+      ),
     ),
   ),
 );
@@ -771,10 +764,7 @@ class _ManageNomineesState extends State<ManageNominees> {
       today: _today(),
       candidates: [
         for (final id in candidates)
-          (
-            person: _person(id),
-            accounts: accountTitles(_book.accountsOf(id, widget.accounts, except: widget.account)),
-          ),
+          (person: _person(id), accounts: accountTitles(_book.accountsOf(id, widget.accounts, except: widget.account))),
       ],
     );
     final n = r?.nominee;

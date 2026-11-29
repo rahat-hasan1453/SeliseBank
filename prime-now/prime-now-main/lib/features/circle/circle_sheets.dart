@@ -217,25 +217,22 @@ class _ShareChip extends StatelessWidget {
 }
 
 /// The sheet's body scrolls when it's taller than the screen allows.
-Widget _scrolling(BuildContext context, {required List<Widget> body, List<Widget> bottom = const []}) =>
-    ConstrainedBox(
-      // Below the status bar too, so a long sheet scrolls instead of spilling off the bottom.
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * .84 - MediaQuery.paddingOf(context).top,
+Widget _scrolling(BuildContext context, {required List<Widget> body, List<Widget> bottom = const []}) => ConstrainedBox(
+  // Below the status bar too, so a long sheet scrolls instead of spilling off the bottom.
+  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .84 - MediaQuery.paddingOf(context).top),
+  child: Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Flexible(
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+        ),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Flexible(
-            child: SingleChildScrollView(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
-            ),
-          ),
-          ...bottom,
-        ],
-      ),
-    );
+      ...bottom,
+    ],
+  ),
+);
 
 // ── Request details ──
 
@@ -243,7 +240,10 @@ Widget _scrolling(BuildContext context, {required List<Widget> body, List<Widget
 /// type, reason and dates; Share Details; and what can be done. [onBack]:
 /// opened from a group, with Back to it.
 Future<void> showPartDetails(BuildContext context, CircleBook book, CirclePart r, {VoidCallback? onBack}) =>
-    showGlassSheet<void>(context, builder: (ctx) => _Details(book: book, part: r, page: context, onBack: onBack));
+    showGlassSheet<void>(
+      context,
+      builder: (ctx) => _Details(book: book, part: r, page: context, onBack: onBack),
+    );
 
 class _Details extends StatelessWidget {
   const _Details({required this.book, required this.part, required this.page, this.onBack});
@@ -413,11 +413,7 @@ Future<void> showGroupSheet(BuildContext context, CircleBook book, int group) =>
             ),
           ),
           const CircleLabel('Request Details', top: 16),
-          ReadOut([
-            ('Request Type', r0.kind.title),
-            ('Reason', r0.why),
-            ('Requested on', circleDate(r0.date)),
-          ]),
+          ReadOut([('Request Type', r0.kind.title), ('Reason', r0.why), ('Requested on', circleDate(r0.date))]),
           if (open.isNotEmpty)
             PNTextButton(
               label: 'Cancel for those who haven’t ${r0.isLoan ? 'lent' : 'paid'} (${open.length})',
@@ -504,8 +500,10 @@ class _GroupLine extends StatelessWidget {
 
 /// Pay Now, Pay Your Side, Even Up: tick what to pay (full amounts only),
 /// from the Transaction Account, slide, PIN, then the receipt.
-Future<void> showPaySheet(BuildContext context, CircleBook book, PayPlan plan) =>
-    showGlassSheet<void>(context, builder: (_) => _PaySheet(book: book, plan: plan, page: context));
+Future<void> showPaySheet(BuildContext context, CircleBook book, PayPlan plan) => showGlassSheet<void>(
+  context,
+  builder: (_) => _PaySheet(book: book, plan: plan, page: context),
+);
 
 class _PaySheet extends StatefulWidget {
   const _PaySheet({required this.book, required this.plan, required this.page});
@@ -644,9 +642,27 @@ class _PaySheetState extends State<_PaySheet> {
   Widget _items(BuildContext context, CirclePerson p) {
     final items = _plan.items;
     final groups = [
-      ('Payments', [for (final r in items) if (!r.isLoan) r]),
-      ('Repayments', [for (final r in items) if (r.isLoan && !r.isLoanAsk) r]),
-      ('Loans to give', [for (final r in items) if (r.isLoanAsk) r]),
+      (
+        'Payments',
+        [
+          for (final r in items)
+            if (!r.isLoan) r,
+        ],
+      ),
+      (
+        'Repayments',
+        [
+          for (final r in items)
+            if (r.isLoan && !r.isLoanAsk) r,
+        ],
+      ),
+      (
+        'Loans to give',
+        [
+          for (final r in items)
+            if (r.isLoanAsk) r,
+        ],
+      ),
     ].where((g) => g.$2.isNotEmpty).toList();
     final many = groups.length > 1;
     return CircleGlass(
@@ -904,7 +920,9 @@ class _AmountKv extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          Expanded(child: Text(k, style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13))),
+          Expanded(
+            child: Text(k, style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13)),
+          ),
           Text(v, style: PNTypography.bodySemi.copyWith(color: c.kvPositive, fontSize: 15)),
         ],
       ),
@@ -973,12 +991,12 @@ class _Found extends StatelessWidget {
       children: [
         Text('Found on ${Brand.app}', style: PNTypography.titleL.copyWith(color: c.textPrimary)),
         const SizedBox(height: 12),
-        CircleGlass(padding: const EdgeInsets.all(14), child: _PersonBlock(label: 'Connect with', person: p)),
-        const SizedBox(height: 10),
-        Text(
-          'You’ll both see each other in Split NOW.',
-          style: PNTypography.caption1.copyWith(color: c.textSecondary),
+        CircleGlass(
+          padding: const EdgeInsets.all(14),
+          child: _PersonBlock(label: 'Connect with', person: p),
         ),
+        const SizedBox(height: 10),
+        Text('You’ll both see each other in Split NOW.', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
         const SizedBox(height: 14),
         ObPrimaryButton(label: 'Connect', onTap: () => Navigator.of(context).pop(false)),
         PNTextButton(label: 'Scan again', onTap: () => Navigator.of(context).pop(true)),
@@ -1026,10 +1044,7 @@ Future<void> showCircleDemo(BuildContext context, CircleBook book) => showGlassS
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'New to Split NOW',
-                      style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15),
-                    ),
+                    Text('New to Split NOW', style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
                     Text(
                       'Someone opening Split NOW for the first time',
                       style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11.5),

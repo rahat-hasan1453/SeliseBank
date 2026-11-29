@@ -64,7 +64,9 @@ enum CardFlowKind { activate, changePin, block, unblock, newCard }
 
 Route<void> _flowRoute(CardHost host, CardFlowKind kind, {bool viaQr = false}) => CupertinoPageRoute<void>(
   fullscreenDialog: true,
-  builder: (_) => ObPage(child: CardFlow(host: host, kind: kind, viaQr: viaQr)),
+  builder: (_) => ObPage(
+    child: CardFlow(host: host, kind: kind, viaQr: viaQr),
+  ),
 );
 
 /// Opens [kind]. Activate starts on the scanner.
@@ -74,7 +76,10 @@ Future<void> openCardFlow(BuildContext context, CardHost host, CardFlowKind kind
     return nav.push(
       PageRouteBuilder<void>(
         transitionDuration: PNMotion.base,
-        pageBuilder: (_, a, _) => FadeTransition(opacity: a, child: CardScanner(host: host)),
+        pageBuilder: (_, a, _) => FadeTransition(
+          opacity: a,
+          child: CardScanner(host: host),
+        ),
       ),
     );
   }
@@ -199,7 +204,10 @@ class _CardScannerState extends State<CardScanner> {
                       const TextSpan(
                         children: [
                           TextSpan(text: 'Scan '),
-                          TextSpan(text: 'QR', style: TextStyle(color: PNPalette.lilac)),
+                          TextSpan(
+                            text: 'QR',
+                            style: TextStyle(color: PNPalette.lilac),
+                          ),
                         ],
                       ),
                       textAlign: TextAlign.center,
@@ -338,13 +346,29 @@ class CardCodeFormatter extends TextInputFormatter {
     var raw = newValue.text.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
     if (raw.length > 8) raw = raw.substring(0, 8);
     final t = raw.length > 4 ? '${raw.substring(0, 4)} ${raw.substring(4)}' : raw;
-    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+    return TextEditingValue(
+      text: t,
+      selection: TextSelection.collapsed(offset: t.length),
+    );
   }
 }
 
 // ── The flows ──
 
-enum _Step { code, checkCard, identity, newPin, confirmPin, type, reason, wantNew, checkBalance, cardQ, review, unblock }
+enum _Step {
+  code,
+  checkCard,
+  identity,
+  newPin,
+  confirmPin,
+  type,
+  reason,
+  wantNew,
+  checkBalance,
+  cardQ,
+  review,
+  unblock,
+}
 
 class CardFlow extends StatefulWidget {
   const CardFlow({super.key, required this.host, required this.kind, this.viaQr = false});
@@ -597,9 +621,7 @@ class _CardFlowState extends State<CardFlow> {
         _reissueCard(now);
     }
     HapticFeedback.mediumImpact();
-    Navigator.of(context).pushReplacement(
-      CupertinoPageRoute<void>(builder: (ctx) => ObPage(child: _moment(ctx))),
-    );
+    Navigator.of(context).pushReplacement(CupertinoPageRoute<void>(builder: (ctx) => ObPage(child: _moment(ctx))));
   }
 
   void _reissueCard(DateTime now) {
@@ -641,7 +663,11 @@ class _CardFlowState extends State<CardFlow> {
       ),
       CardFlowKind.changePin => ('Card PIN', 'changed', 'Use your new PIN at ATMs and shops from now on.'),
       CardFlowKind.unblock => ('Card', 'unblocked', 'It works again at shops, ATMs and online.'),
-      _ when _permanent == true => ('Card blocked', 'for good', 'It can’t be used again. Get a new card anytime from Home.'),
+      _ when _permanent == true => (
+        'Card blocked',
+        'for good',
+        'It can’t be used again. Get a new card anytime from Home.',
+      ),
       _ => ('Card', 'blocked', 'Shops, ATMs and online payments are stopped. Unblock it anytime from Home.'),
     };
     return ObMoment(
@@ -709,8 +735,7 @@ class _CardFlowState extends State<CardFlow> {
             locked: widget.viaQr,
           ),
         ),
-      if (_kind == CardFlowKind.changePin || _kind == CardFlowKind.block || _kind == CardFlowKind.unblock)
-        _debitCard(),
+      if (_kind == CardFlowKind.changePin || _kind == CardFlowKind.block || _kind == CardFlowKind.unblock) _debitCard(),
       if (_kind == CardFlowKind.unblock) ...[
         _land(
           'since',
@@ -777,13 +802,15 @@ class _CardFlowState extends State<CardFlow> {
             onEdit: () => setState(() => _wantNew = null),
           ),
         ),
-      if (_reissue && _balanceOk)
-        ..._questions.pins(),
+      if (_reissue && _balanceOk) ..._questions.pins(),
     ]);
   }
 
   (String, String?) get _question => switch (_step) {
-    _Step.code => ('Enter the code under the QR', 'It’s on the letter that came with your card: 8 letters and numbers.'),
+    _Step.code => (
+      'Enter the code under the QR',
+      'It’s on the letter that came with your card: 8 letters and numbers.',
+    ),
     _Step.checkCard => ('Checking your card…', null),
     _Step.identity => (
       _kind == CardFlowKind.activate ? 'Confirm it’s you' : 'First, confirm it’s you',
@@ -855,7 +882,12 @@ class _CardFlowState extends State<CardFlow> {
           key: const ValueKey('type-list'),
           items: const [
             (value: false, title: 'Temporary', line: 'You can unblock your card anytime.', tag: null),
-            (value: true, title: 'Permanent', line: 'Your card will be blocked for good and can’t be used again.', tag: null),
+            (
+              value: true,
+              title: 'Permanent',
+              line: 'Your card will be blocked for good and can’t be used again.',
+              tag: null,
+            ),
           ],
           onPick: (p) => _go(() {
             // A different type: its reasons differ, so the reason clears.
@@ -904,7 +936,9 @@ class _CardFlowState extends State<CardFlow> {
       children: [
         Row(
           children: [
-            Expanded(child: Text('Re-issue fee', style: PNTypography.caption1.copyWith(color: c.textSecondary))),
+            Expanded(
+              child: Text('Re-issue fee', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
+            ),
             Text('৳575', style: PNTypography.amountL.copyWith(color: c.textPrimary, fontSize: 24)),
           ],
         ),
@@ -1070,15 +1104,15 @@ Future<void> showCardDemo(BuildContext context, CardController card) => showGlas
           ),
           SettingsGroup(
             rows: [
-                toggle('The QR isn’t for this card', 'Next time you scan in Activate', card.failQr, (v) {
-                  card.setDemo(qr: v);
-                }),
-                toggle('Camera isn’t allowed', 'Next time you tap Activate', card.cameraOff, (v) {
-                  card.setDemo(camera: v);
-                }),
-                toggle('Balance is under ৳575', 'Next time you ask for a new card', card.lowBalance, (v) {
-                  card.setDemo(balance: v);
-                }),
+              toggle('The QR isn’t for this card', 'Next time you scan in Activate', card.failQr, (v) {
+                card.setDemo(qr: v);
+              }),
+              toggle('Camera isn’t allowed', 'Next time you tap Activate', card.cameraOff, (v) {
+                card.setDemo(camera: v);
+              }),
+              toggle('Balance is under ৳575', 'Next time you ask for a new card', card.lowBalance, (v) {
+                card.setDemo(balance: v);
+              }),
             ],
           ),
           const SizedBox(height: 10),

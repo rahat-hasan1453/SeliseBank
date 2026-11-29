@@ -150,7 +150,9 @@ class NomineeAvatar extends StatelessWidget {
         dimension: size,
         child: CustomPaint(
           painter: _DashedCircle(color: danger.withValues(alpha: .8)),
-          child: Center(child: PNIcon(PNGlyph.camera, size: size * .42, color: danger)),
+          child: Center(
+            child: PNIcon(PNGlyph.camera, size: size * .42, color: danger),
+          ),
         ),
       );
     }

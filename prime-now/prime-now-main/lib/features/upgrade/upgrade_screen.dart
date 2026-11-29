@@ -112,13 +112,7 @@ const _steps = ['Your income', 'Your address'];
 /// Simplified → Regular: an intro, step 1 (income and its proof), step 2
 /// (address and its proof, with Apply), then the account is Regular.
 class UpgradeView extends StatefulWidget {
-  const UpgradeView({
-    super.key,
-    required this.account,
-    required this.profile,
-    this.pick,
-    this.demo = true,
-  });
+  const UpgradeView({super.key, required this.account, required this.profile, this.pick, this.demo = true});
 
   final AccountState account;
   final UpgradeProfile profile;
@@ -334,10 +328,7 @@ class _Income extends StatelessWidget {
                   onContinue: u.setMonthly,
                 ),
               ),
-              IncomeSub.proof => ObDock(
-                primary: 'Continue',
-                onPrimary: u.has(ProofKind.income) ? u.toAddress : null,
-              ),
+              IncomeSub.proof => ObDock(primary: 'Continue', onPrimary: u.has(ProofKind.income) ? u.toAddress : null),
               _ => null,
             },
             children: [
@@ -591,9 +582,7 @@ class ProofCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: dark
-                ? const [Color(0x2EFFFFFF), Color(0x268E6CF5)]
-                : const [Color(0xD9FFFFFF), Color(0xB3EEE8FD)],
+            colors: dark ? const [Color(0x2EFFFFFF), Color(0x268E6CF5)] : const [Color(0xD9FFFFFF), Color(0xB3EEE8FD)],
           ),
           border: Border.all(color: dark ? const Color(0x3DFFFFFF) : context.pn.colors.accent.withAlpha(0x29)),
           boxShadow: [
@@ -794,10 +783,7 @@ class ProofFileRow extends StatelessWidget {
     final image = file.isImage && file.path != null;
     return Container(
       padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        color: c.textPrimary.withValues(alpha: .06),
-      ),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: c.textPrimary.withValues(alpha: .06)),
       child: Row(
         children: [
           Container(
@@ -886,10 +872,7 @@ Future<void> showProofInfo(BuildContext context, ProofKind kind) => showGlassShe
       children: [
         Text(kind.title, style: PNTypography.titleL.copyWith(color: c.textPrimary)),
         const SizedBox(height: 4),
-        Text(
-          '${kind.purpose} Any one of these works:',
-          style: PNTypography.caption1.copyWith(color: c.textSecondary),
-        ),
+        Text('${kind.purpose} Any one of these works:', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
         const SizedBox(height: 10),
         for (final (d, hint) in kind.documents) ...[
           Divider(height: 1, thickness: 1, color: c.textPrimary.withValues(alpha: .1)),

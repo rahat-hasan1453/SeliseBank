@@ -41,9 +41,7 @@ Future<bool?> openFaceCheckFor(
   String? doneLine,
   String? title,
 }) => Navigator.of(context).push(
-  _fullScreen(
-    FaceCheck(initials: initials, prompts: prompts, doneTitle: doneTitle, doneLine: doneLine, title: title),
-  ),
+  _fullScreen(FaceCheck(initials: initials, prompts: prompts, doneTitle: doneTitle, doneLine: doneLine, title: title)),
 );
 
 class NidCamera extends StatefulWidget {
@@ -152,7 +150,10 @@ class _NidCameraState extends State<NidCamera> {
                         ),
                       ),
                     )
-                  : _SlideIn(key: ValueKey((_f.persona, _back)), child: _NidFace(record: r, back: _back)),
+                  : _SlideIn(
+                      key: ValueKey((_f.persona, _back)),
+                      child: _NidFace(record: r, back: _back),
+                    ),
             ),
             const SizedBox(height: 22),
             Padding(
@@ -232,7 +233,9 @@ class _CamButton extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: .12)),
-      child: Center(child: PNIcon(glyph, size: size * .4, color: Colors.white)),
+      child: Center(
+        child: PNIcon(glyph, size: size * .4, color: Colors.white),
+      ),
     );
     // The flash does nothing here, but it isn't disabled-looking.
     return onTap == null
@@ -516,35 +519,32 @@ class _FaceCheckState extends State<FaceCheck> {
             _CamTop(title: widget.title ?? 'Face check', onClose: () => Navigator.of(context).pop(false)),
             const SizedBox(height: 60),
             SizedBox(
-                width: 260,
-                height: 260,
-                child: CustomPaint(
-                  painter: _Ring(progress: math.min(_k, 4) / 4),
-                  child: Center(
-                    child: Container(
-                      width: 228,
-                      height: 228,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          center: Alignment(0, -.2),
-                          colors: [Color(0xFFC7A88E), Color(0xFF7A5C48)],
-                          stops: [0, .7],
-                        ),
+              width: 260,
+              height: 260,
+              child: CustomPaint(
+                painter: _Ring(progress: math.min(_k, 4) / 4),
+                child: Center(
+                  child: Container(
+                    width: 228,
+                    height: 228,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: Alignment(0, -.2),
+                        colors: [Color(0xFFC7A88E), Color(0xFF7A5C48)],
+                        stops: [0, .7],
                       ),
-                      child: Center(
-                        child: Text(
-                          initials,
-                          style: PNTypography.greeting.copyWith(
-                            color: Colors.white.withValues(alpha: .5),
-                            fontSize: 40,
-                          ),
-                        ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        initials,
+                        style: PNTypography.greeting.copyWith(color: Colors.white.withValues(alpha: .5), fontSize: 40),
                       ),
                     ),
                   ),
                 ),
               ),
+            ),
             const SizedBox(height: 30),
             AnimatedSwitcher(
               duration: PNMotion.fast,
@@ -552,7 +552,10 @@ class _FaceCheckState extends State<FaceCheck> {
                 key: ValueKey(_k),
                 children: [
                   if (done)
-                    Text(widget.doneTitle ?? 'Done. That’s you.', style: PNTypography.titleL.copyWith(color: Colors.white, fontSize: 20))
+                    Text(
+                      widget.doneTitle ?? 'Done. That’s you.',
+                      style: PNTypography.titleL.copyWith(color: Colors.white, fontSize: 20),
+                    )
                   else ...[
                     PNIcon(_list[_k].$1, size: 26, color: Colors.white),
                     const SizedBox(height: 6),

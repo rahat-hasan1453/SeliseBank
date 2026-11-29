@@ -413,12 +413,7 @@ class _SuccessPageState extends State<SuccessPage> with SingleTickerProviderStat
                 children: [
                   // Done (or Try again): the primary button, as everywhere.
                   if (widget.onDone != null)
-                    PNButton(
-                      label: widget.doneLabel,
-                      onPressed: widget.onDone,
-                      size: PNButtonSize.lg,
-                      expand: true,
-                    ),
+                    PNButton(label: widget.doneLabel, onPressed: widget.onDone, size: PNButtonSize.lg, expand: true),
                   if (widget.secondary case final b?)
                     PNTextButton(label: b.label, onTap: b.onTap, gap: widget.onDone == null ? 0 : 8),
                 ],

@@ -16,14 +16,7 @@ Future<T?> showFamSheet<T>(
   bool tall = false,
   bool dismissible = true,
   bool scrim = true,
-}) => showGlassSheet<T>(
-  context,
-  builder: builder,
-  tall: tall,
-  dismissible: dismissible,
-  scrim: scrim,
-  scrimAlpha: .5,
-);
+}) => showGlassSheet<T>(context, builder: builder, tall: tall, dismissible: dismissible, scrim: scrim, scrimAlpha: .5);
 
 /// What Family needs from Home: the parent's account, and the ways out.
 class FamilyHost {
@@ -128,7 +121,11 @@ class KidStack extends StatelessWidget {
     height: size,
     child: Stack(
       children: [
-        for (final (i, k) in kids.indexed) Positioned(left: i * size * .62, child: KidAvatar(k, size: size)),
+        for (final (i, k) in kids.indexed)
+          Positioned(
+            left: i * size * .62,
+            child: KidAvatar(k, size: size),
+          ),
       ],
     ),
   );

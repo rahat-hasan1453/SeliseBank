@@ -29,7 +29,10 @@ class BennyAvatar extends StatelessWidget {
       color: contact.color,
       border: Border.all(color: Colors.white.withValues(alpha: .55), width: size > 50 ? 2.5 : 2),
     ),
-    child: Text(contact.initials, style: PNTypography.bodySemi.copyWith(color: PNPalette.ink, fontSize: size * .32)),
+    child: Text(
+      contact.initials,
+      style: PNTypography.bodySemi.copyWith(color: PNPalette.ink, fontSize: size * .32),
+    ),
   );
 }
 
@@ -39,7 +42,10 @@ BankInfo? cardIssuer(ContactAccount a) =>
 
 /// An account's logo plate, wallet mark or operator logo.
 Widget accountLogo(ContactAccount a, double size) => switch (a.kind) {
-  AccountKind.wallet => PNGlassIcon(size: size, child: WalletMark(a.title, size: size * .57)),
+  AccountKind.wallet => PNGlassIcon(
+    size: size,
+    child: WalletMark(a.title, size: size * .57),
+  ),
   AccountKind.prime || AccountKind.bank => BankLogo(bank: bankNamed(a.title) ?? BankInfo(a.title), size: size),
   AccountKind.topup => switch (operatorOf(a)) {
     final op? => OperatorLogo(op, size: size),
@@ -113,7 +119,10 @@ class WayIcons extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 6,
         children: [
-          Text(role, style: PNTypography.caption2.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600)),
+          Text(
+            role,
+            style: PNTypography.caption2.copyWith(color: c.textSecondary, fontWeight: FontWeight.w600),
+          ),
           for (final a in ways.take(2)) accountLogo(a, size),
         ],
       );
@@ -247,8 +256,16 @@ String bennySummary(Contact p) {
 }
 
 /// "Move to another Benny": everyone but [from], favourites first.
-Future<Contact?> pickOtherBenny(BuildContext context, {required List<Contact> all, required Contact from, required String what}) {
-  final others = byFavourite([for (final c in all) if (!identical(c, from)) c]);
+Future<Contact?> pickOtherBenny(
+  BuildContext context, {
+  required List<Contact> all,
+  required Contact from,
+  required String what,
+}) {
+  final others = byFavourite([
+    for (final c in all)
+      if (!identical(c, from)) c,
+  ]);
   return showGlassSheet<Contact>(
     context,
     builder: (ctx) {
@@ -268,11 +285,7 @@ Future<Contact?> pickOtherBenny(BuildContext context, {required List<Contact> al
                   const SizedBox(height: 14),
                   TransferLabel(label),
                   for (final p in list)
-                    BennyPickRow(
-                      contact: p,
-                      line: bennySummary(p),
-                      onTap: () => Navigator.of(ctx).pop(p),
-                    ),
+                    BennyPickRow(contact: p, line: bennySummary(p), onTap: () => Navigator.of(ctx).pop(p)),
                 ],
             ],
           ),

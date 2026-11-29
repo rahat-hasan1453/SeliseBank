@@ -411,12 +411,7 @@ class _NomineeSheetState extends State<NomineeSheet> {
             key: const ValueKey('n-who-q'),
             items: [
               for (final (i, x) in widget.candidates.indexed)
-                (
-                  value: i,
-                  title: x.person.name,
-                  line: '${x.person.relation} · on your ${x.accounts}',
-                  tag: null,
-                ),
+                (value: i, title: x.person.name, line: '${x.person.relation} · on your ${x.accounts}', tag: null),
               (value: -1, title: 'Someone new', line: 'Name, relationship, date of birth, NID and a photo', tag: null),
             ],
             onPick: _pickWho,
@@ -500,10 +495,7 @@ class _NomineeSheetState extends State<NomineeSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              widget.title ?? 'Nominee ${widget.number}',
-              style: PNTypography.titleL.copyWith(color: c.textPrimary),
-            ),
+            Text(widget.title ?? 'Nominee ${widget.number}', style: PNTypography.titleL.copyWith(color: c.textPrimary)),
             const SizedBox(height: 10),
             for (final p in pins) Padding(padding: const EdgeInsets.only(bottom: 6), child: p),
             if (inGuardian) ...[

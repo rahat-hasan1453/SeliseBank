@@ -130,7 +130,8 @@ const businessRoles = ['Supplier', 'Customer', 'Salary', 'Shop rent', 'Other'];
 /// The business's money and people. A business that has just opened has
 /// none; "with activity" has suppliers, staff, rent and collections.
 class BusinessData extends ChangeNotifier {
-  BusinessData({bool active = true}) : _active = active { // ignore: prefer_initializing_formals
+  BusinessData({bool active = true}) : _active = active {
+    // ignore: prefer_initializing_formals
     _build();
   }
 
@@ -186,8 +187,29 @@ class BusinessData extends ChangeNotifier {
   }
 
   static const _todayAmounts = [
-    1250, 3400, 860, 450, 1200, 300, 980, 520, 1500, 240, 760, 1100,
-    380, 650, 900, 420, 700, 350, 1150, 280, 560, 410, 90,
+    1250,
+    3400,
+    860,
+    450,
+    1200,
+    300,
+    980,
+    520,
+    1500,
+    240,
+    760,
+    1100,
+    380,
+    650,
+    900,
+    420,
+    700,
+    350,
+    1150,
+    280,
+    560,
+    410,
+    90,
   ];
 
   /// Collections today (Merchant QR): the amount, the count and the minutes

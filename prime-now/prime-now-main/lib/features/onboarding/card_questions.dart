@@ -75,7 +75,9 @@ class CardQuestions {
         return [
           const FlowQuestion(key: ValueKey('design-q'), title: 'Pick your card'),
           const SizedBox(height: 18),
-          Center(child: PrimeCardArt(design: order.design, nameOnCard: order.nameOnCard, width: 200)),
+          Center(
+            child: PrimeCardArt(design: order.design, nameOnCard: order.nameOnCard, width: 200),
+          ),
           const SizedBox(height: 18),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -226,6 +228,9 @@ class CardNameFormatter extends TextInputFormatter {
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     var t = newValue.text.toUpperCase().replaceAll(RegExp('[^A-Z ]'), '').replaceAll(RegExp(' {2,}'), ' ');
     if (t.length > 20) t = t.substring(0, 20);
-    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+    return TextEditingValue(
+      text: t,
+      selection: TextSelection.collapsed(offset: t.length),
+    );
   }
 }

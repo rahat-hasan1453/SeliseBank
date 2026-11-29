@@ -717,7 +717,12 @@ List<ScheduledPayment> seedSchedules(DateTime Function(int y, int m, int d) d) =
     minute: 30,
     speed: 'Next working day · BEFTN',
     billerId: 'card',
-    billerValues: const {'card': 'new', 'cardNumber': '4111220033440251', 'holder': 'MARIAH KHATUN', 'bank': 'City Bank'},
+    billerValues: const {
+      'card': 'new',
+      'cardNumber': '4111220033440251',
+      'holder': 'MARIAH KHATUN',
+      'bank': 'City Bank',
+    },
     seed: true,
   ),
   ScheduledPayment(

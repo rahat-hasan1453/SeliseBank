@@ -1,0 +1,1089 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:hugeicons/hugeicons.dart';
+
+import '../../design_system/design_system.dart';
+import 'frost_decor.dart';
+
+/// The sections on the dark Home's sheet, top to bottom, as in Figma
+/// (Homepage 270:28718): quick actions, the card wallet, Grow Your Money,
+/// Offers & Vouchers and Income vs Expense.
+class FrostSections extends StatelessWidget {
+  const FrostSections({
+    super.key,
+    required this.balance,
+    required this.hidden,
+    required this.onToggleHidden,
+    required this.onTap,
+  });
+
+  final double balance;
+  final bool hidden;
+  final VoidCallback onToggleHidden;
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget side(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: child);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        side(_QuickActions(onTap: onTap)),
+        const SizedBox(height: 28),
+        side(const FrostStitch()),
+        const SizedBox(height: 28),
+        side(_SectionHeader(title: 'My Cards', onViewAll: () => onTap('My Cards'))),
+        const SizedBox(height: 24),
+        side(
+          _CardWallet(
+            balance: balance,
+            hidden: hidden,
+            onToggleHidden: onToggleHidden,
+            onOpen: () => onTap('Card details'),
+          ),
+        ),
+        const SizedBox(height: 28 + 22),
+        side(_SectionHeader(title: 'Grow Your Money', onViewAll: () => onTap('Grow Your Money'))),
+        const SizedBox(height: 12),
+        side(_GrowMoney(onTap: onTap)),
+        const SizedBox(height: 28 + 22),
+        side(_SectionHeader(title: 'Offers & Vouchers', onViewAll: () => onTap('Offers & Vouchers'))),
+        const SizedBox(height: 28),
+        _Offers(onTap: onTap),
+        const SizedBox(height: 28),
+        side(_IncomeExpense(income: 100000, expense: 50000, onOpen: () => onTap('Income vs Expense'))),
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, required this.onViewAll});
+
+  final String title;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: Text(title, style: PNFrost.style(18, FontWeight.w600))),
+      PNPressable(
+        onTap: onViewAll,
+        semanticLabel: 'View all $title',
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Text('View all', style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textMuted)),
+        ),
+      ),
+    ],
+  );
+}
+
+/// A round button on the sheet: white 3% → 1% (or [strong]: 12% → 2%).
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({required this.icon, required this.label, required this.onTap, this.size = 40, this.strong = false});
+
+  final List<List<dynamic>> icon;
+  final String label;
+  final VoidCallback onTap;
+  final double size;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) => PNPressable(
+    onTap: onTap,
+    semanticLabel: label,
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: strong ? const [Color(0x1FFFFFFF), Color(0x05FFFFFF)] : const [Color(0x08FFFFFF), Color(0x03FFFFFF)],
+        ),
+        border: Border.all(color: const Color(0x1FFFFFFF)),
+      ),
+      child: Center(child: HugeIcon(icon: icon, size: 20, color: PNFrost.text)),
+    ),
+  );
+}
+
+/// A glass button in the card pocket (Figma "Action / Hide balance",
+/// "Action / Adjust"): a 40pt circle, white 3.2% → 0.6% top to bottom, over
+/// a light glass blur, with a lit rim (Figma glass effect) and a solid
+/// white glyph.
+class _PocketButton extends StatelessWidget {
+  const _PocketButton({required this.icon, required this.label, required this.onTap});
+
+  final Widget icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => PNPressable(
+    onTap: onTap,
+    semanticLabel: label,
+    child: SizedBox.square(
+      dimension: 40,
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+          child: CustomPaint(
+            painter: const _GlassRim(),
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  // Figma's fill is white 3.2% → 0.6%; its glass effect
+                  // lightens the body further, so this is a little brighter.
+                  colors: [Color(0x1CFFFFFF), Color(0x0DFFFFFF)],
+                ),
+              ),
+              child: Center(child: SizedBox.square(dimension: 20, child: Center(child: icon))),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The glass rim: light catching the top-left and bottom-right edges.
+class _GlassRim extends CustomPainter {
+  const _GlassRim();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    canvas.drawOval(
+      r.deflate(.5),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0x2EFFFFFF), Color(0x08FFFFFF), Color(0x08FFFFFF), Color(0x38FFFFFF)],
+          stops: [0, .4, .6, 1],
+        ).createShader(r),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GlassRim old) => false;
+}
+
+// ── Quick actions ───────────────────────────────────────────────────────────
+
+/// A 3D glass icon exported from Figma at 3×. [bleed] is where its glow
+/// reaches past the 48pt frame (Figma render bounds).
+class _GlassIcon extends StatelessWidget {
+  const _GlassIcon(this.asset, {this.bleed = const Rect.fromLTWH(0, 0, 48, 48)});
+
+  final String asset;
+  final Rect bleed;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 48,
+    child: Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fromRect(
+          rect: bleed,
+          child: Image.asset('assets/home_frost/$asset', fit: BoxFit.fill, filterQuality: FilterQuality.medium),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Fund Transfer large on the left; Top up / Payments and Card payment / More
+/// in two rows on the right (Figma 126×168, rows of 78).
+class _QuickActions extends StatelessWidget {
+  const _QuickActions({required this.onTap});
+
+  final ValueChanged<String> onTap;
+
+  // The art of the two small card widths (Figma).
+  static final _narrowArt = [
+    FrostPiece.darkBolt(left: -20.31, top: -28.64, boxW: 154.45, boxH: 170.98, w: 107.36, h: 139.58),
+    FrostPiece.blueStreak(left: -43, top: -21),
+  ];
+  static final _wideArt = [
+    FrostPiece.blueStreak(left: -48.01, top: -23.37),
+    FrostPiece.darkBolt(left: 31, top: -100, boxW: 235.55, boxH: 250.9, w: 169.6, h: 199.53),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    Widget small(String label, _GlassIcon icon, {required bool wide}) => Expanded(
+      flex: wide ? 130 : 90,
+      child: PNPressable(
+        onTap: () => onTap(label),
+        semanticLabel: label,
+        child: FrostCard(
+          radius: PNFrost.radiusMd,
+          height: 78,
+          art: wide ? _wideArt : _narrowArt,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                icon,
+                Text(label, maxLines: 1, style: PNFrost.style(14, FontWeight.w600)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return SizedBox(
+      height: 168,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          SizedBox(
+            width: 126,
+            child: PNPressable(
+              onTap: () => onTap('Fund Transfer'),
+              semanticLabel: 'Fund Transfer',
+              child: FrostCard(
+                radius: PNFrost.radiusLg,
+                height: 168,
+                art: [
+                  FrostPiece.darkBolt(left: -10, top: -20, boxW: 225.38, boxH: 232.09, w: 167.03, h: 180.11),
+                  FrostPiece.redStreak,
+                  FrostPiece.blueStreak(left: -50, top: 16, sigma: 11.65),
+                ],
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const _GlassIcon('ic_transfer.png'),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Fund\nTransfer',
+                        textAlign: TextAlign.center,
+                        style: PNFrost.style(14, FontWeight.w600, height: 1.2),
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          'Any bank · NPSB, BEFTN, RTGS',
+                          textAlign: TextAlign.center,
+                          style: PNFrost.style(10, FontWeight.w500, color: PNFrost.textGrey),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    small(
+                      'Top up',
+                      const _GlassIcon('ic_topup.png', bleed: Rect.fromLTWH(-10.95, -6.5, 66.14, 62.61)),
+                      wide: false,
+                    ),
+                    const SizedBox(width: 12),
+                    small(
+                      'Payments',
+                      const _GlassIcon('ic_payments.png', bleed: Rect.fromLTWH(-5.15, -6.44, 54.45, 55.57)),
+                      wide: true,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    small('Card payment', const _GlassIcon('ic_card_payment.png'), wide: true),
+                    const SizedBox(width: 12),
+                    small(
+                      'More',
+                      const _GlassIcon('ic_more.png', bleed: Rect.fromLTWH(-2.17, -.69, 50.17, 48.69)),
+                      wide: false,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── My Cards ────────────────────────────────────────────────────────────────
+
+/// One bank card's look: its fill and the six tones of its bolts, light to
+/// dark (Figma).
+class _CardLook {
+  const _CardLook({required this.kind, required this.fill, required this.tones, required this.sheenFirst});
+
+  final String kind;
+  final Gradient fill;
+  final List<Color> tones;
+
+  /// Debit draws its sheen over the bolts; the others under them.
+  final bool sheenFirst;
+
+  static const _boltLefts = [0.0, 29.25, 57.08, 96.99, 134.66, 144.73];
+  static const _boltTops = [-35.0, -31.97, -30.67, -29.51, -28.25, -23.82];
+
+  /// The bolts start [shift] pt from the card's left.
+  List<FrostPiece> art(double shift) {
+    final bolts = [
+      for (var i = 0; i < 6; i++)
+        FrostPiece.inBox(
+          shape: FrostShape.bolt,
+          left: shift + _boltLefts[i],
+          top: _boltTops[i],
+          boxW: 271.52,
+          boxH: 289.22,
+          w: 195.5,
+          h: 230,
+          angle: 23.73,
+          color: tones[i],
+          sigma: 22,
+        ),
+    ];
+    return sheenFirst ? [FrostPiece.sheen, ...bolts] : [...bolts, FrostPiece.sheen];
+  }
+}
+
+const _debit = _CardLook(
+  kind: 'Debit',
+  fill: LinearGradient(colors: [Color(0xFF832E43), Color(0xFF651529)]),
+  tones: [Color(0xFFFFD8E2), Color(0xFFE49AAD), Color(0xFFC46E84), Color(0xFF880022), Color(0xFF561324), Color(0xFF27030C)],
+  sheenFirst: false,
+);
+const _credit = _CardLook(
+  kind: 'Credit',
+  fill: LinearGradient(colors: [Color(0xFFB68549), Color(0xFFB68549)]),
+  tones: [Color(0xFFFFEED8), Color(0xFFE4C39A), Color(0xFFC49D6E), Color(0xFF886133), Color(0xFF563813), Color(0xFF271703)],
+  sheenFirst: true,
+);
+const _corporate = _CardLook(
+  kind: 'Credit',
+  fill: LinearGradient(colors: [Color(0xFF5B54C2), Color(0xFF4B47A6)]),
+  tones: [Color(0xFFDAD8FF), Color(0xFF9E9AE4), Color(0xFF726EC4), Color(0xFF373388), Color(0xFF161356), Color(0xFF040327)],
+  sheenFirst: true,
+);
+
+class _BankCard extends StatelessWidget {
+  const _BankCard({required this.look, required this.width, required this.boltShift});
+
+  final _CardLook look;
+  final double width;
+  final double boltShift;
+
+  @override
+  Widget build(BuildContext context) {
+    final br = BorderRadius.circular(24);
+    return Container(
+      width: width,
+      height: 200,
+      foregroundDecoration: BoxDecoration(borderRadius: br, border: Border.all(color: const Color(0x2EFFFFFF))),
+      decoration: BoxDecoration(gradient: look.fill, borderRadius: br),
+      child: ClipRRect(
+        borderRadius: br,
+        child: Stack(
+          children: [
+            Positioned.fill(child: FrostArt(pieces: look.art(boltShift))),
+            Positioned(
+              left: 15,
+              right: 15,
+              top: 7,
+              child: Row(
+                children: [
+                  Expanded(child: Text(look.kind, style: PNFrost.style(11, FontWeight.w600))),
+                  SvgPicture.asset('assets/home_frost/visa.svg', width: 24.04, height: 7.77),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The wallet: three cards fanned behind a notched, frosted pocket that holds
+/// the front account's balance.
+class _CardWallet extends StatelessWidget {
+  const _CardWallet({
+    required this.balance,
+    required this.hidden,
+    required this.onToggleHidden,
+    required this.onOpen,
+  });
+
+  final double balance;
+  final bool hidden;
+  final VoidCallback onToggleHidden;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Figma lays the wallet out on 370pt; centre it on other widths.
+        final x = (box.maxWidth - 370) / 2;
+        return SizedBox(
+          height: 274,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 34,
+                height: 240,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(32),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x1AFFFFFF), Color(0x0AFFFFFF)],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(left: x + 48, top: 0, child: const _BankCard(look: _debit, width: 274, boltShift: 35)),
+              Positioned(left: x + 36, top: 28, child: const _BankCard(look: _credit, width: 298, boltShift: 39)),
+              Positioned(left: x + 24, top: 56, child: const _BankCard(look: _corporate, width: 322, boltShift: 79)),
+              Positioned(left: x + 10, top: 84, width: 350, height: 180, child: const _Pocket()),
+              Positioned(left: x + 24, top: 100, child: const FrostStitch(vertical: true, length: 146)),
+              Positioned(left: x + 346, top: 100, child: const FrostStitch(vertical: true, length: 146)),
+              Positioned(
+                left: x + 10,
+                width: 350,
+                top: 116,
+                child: Column(
+                  children: [
+                    Text(
+                      'Available Balance',
+                      style: PNFrost.style(10, FontWeight.w500, color: const Color(0x66FFFFFF)),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      hidden ? '৳ ••••••' : pnTaka(balance),
+                      style: PNFrost.style(28, FontWeight.w600, tracking: -.28),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      hidden ? '2002 **** **** ****' : '2002 **** **** 5678',
+                      style: PNFrost.style(12, FontWeight.w600, color: const Color(0xA3FFFFFF)),
+                    ),
+                    const SizedBox(height: 14), // Figma 22, raised 8pt
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _PocketButton(
+                          label: hidden ? 'Show balance' : 'Hide balance',
+                          onTap: onToggleHidden,
+                          // Figma "view-off-slash"; the open eye while hidden.
+                          icon: hidden
+                              ? const HugeIcon(icon: HugeIcons.strokeRoundedView, size: 20, color: PNFrost.text)
+                              : SvgPicture.asset('assets/home_frost/pocket_hide.svg', width: 17.92, height: 16.67),
+                        ),
+                        const SizedBox(width: 14),
+                        _PocketButton(
+                          label: 'Open card',
+                          onTap: onOpen,
+                          icon: SvgPicture.asset('assets/home_frost/pocket_open.svg', width: 11.67, height: 11.67),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The notched pocket (Figma "Pocket"), 350×180: #010616 at 60% over a real
+/// backdrop blur (sigma 20) of the cards behind it, a faint inner rim and a
+/// soft shadow.
+class _Pocket extends StatelessWidget {
+  const _Pocket();
+
+  static Path shape(Size s) {
+    final sx = s.width / 350, sy = s.height / 180;
+    return Path()
+      ..moveTo(0, 23.4 * sy)
+      ..cubicTo(0, 10.44 * sy, 11.6 * sx, 0, 26 * sx, 0)
+      ..lineTo(118 * sx, 0)
+      ..cubicTo(136 * sx, 0, 140 * sx, 16.2 * sy, 158 * sx, 16.2 * sy)
+      ..lineTo(192 * sx, 16.2 * sy)
+      ..cubicTo(210 * sx, 16.2 * sy, 214 * sx, 0, 232 * sx, 0)
+      ..lineTo(324 * sx, 0)
+      ..cubicTo(338.4 * sx, 0, 350 * sx, 10.44 * sy, 350 * sx, 23.4 * sy)
+      ..lineTo(350 * sx, 156.6 * sy)
+      ..cubicTo(350 * sx, 169.56 * sy, 338.4 * sx, 180 * sy, 324 * sx, 180 * sy)
+      ..lineTo(26 * sx, 180 * sy)
+      ..cubicTo(11.6 * sx, 180 * sy, 0, 169.56 * sy, 0, 156.6 * sy)
+      ..close();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: const _PocketShadow(),
+    child: ClipPath(
+      clipper: const _PocketClip(),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: const CustomPaint(painter: _PocketFace(), size: Size.infinite),
+      ),
+    ),
+  );
+}
+
+class _PocketClip extends CustomClipper<Path> {
+  const _PocketClip();
+
+  @override
+  Path getClip(Size size) => _Pocket.shape(size);
+
+  @override
+  bool shouldReclip(_PocketClip old) => false;
+}
+
+class _PocketShadow extends CustomPainter {
+  const _PocketShadow();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // dy 12, blur 14, spread −6: the shape shrunk 6pt on each side.
+    final shrink = Matrix4.identity()
+      ..translateByDouble(6, 6 + 12, 0, 1)
+      ..scaleByDouble((size.width - 12) / size.width, (size.height - 12) / size.height, 1, 1);
+    canvas.drawPath(
+      _Pocket.shape(size).transform(shrink.storage),
+      Paint()
+        ..color = const Color(0x4D050D0A)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PocketShadow old) => false;
+}
+
+class _PocketFace extends CustomPainter {
+  const _PocketFace();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = _Pocket.shape(size);
+    canvas.drawPath(path, Paint()..color = const Color(0x99010616));
+    // An inner rim: a 2pt stroke, half of it outside the clip.
+    canvas.drawPath(
+      path,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x1FFFFFFF), Color(0x07FFFFFF)],
+        ).createShader(Offset.zero & size),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PocketFace old) => false;
+}
+
+// ── Grow Your Money ─────────────────────────────────────────────────────────
+
+class _GrowMoney extends StatelessWidget {
+  const _GrowMoney({required this.onTap});
+
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    TextStyle tag(Color c) => PNFrost.style(10, FontWeight.w700, color: c, tracking: .8);
+    final grey12 = PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey);
+
+    Widget small({
+      required String label,
+      required Color tagColor,
+      required Color glow,
+      required String image,
+      required Rect imageAt,
+      required InlineSpan amount,
+      required String note,
+    }) => Expanded(
+      child: PNPressable(
+        onTap: () => onTap(label),
+        semanticLabel: label,
+        child: FrostCard(
+          radius: PNFrost.radiusGrow,
+          height: 124,
+          art: [FrostPiece.glow(rect: const Rect.fromLTWH(80, 20, 130, 150), color: glow)],
+          child: Stack(
+            children: [
+              Positioned(
+                right: imageAt.left,
+                top: imageAt.top,
+                width: imageAt.width,
+                height: imageAt.height,
+                child: Image.asset('assets/home_frost/$image', fit: BoxFit.contain),
+              ),
+              Positioned(
+                left: 16,
+                top: 16,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: tag(tagColor)),
+                    const SizedBox(height: 2),
+                    Text.rich(amount, style: PNFrost.style(18, FontWeight.w700, height: 22 / 18)),
+                    const SizedBox(height: 2),
+                    Text(note, style: PNFrost.style(11, FontWeight.w500, color: PNFrost.textGrey)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    return Column(
+      children: [
+        PNPressable(
+          onTap: () => onTap('Fixed Deposit'),
+          semanticLabel: 'Fixed deposit, 10.50% a year. Open FDR',
+          child: FrostCard(
+            radius: PNFrost.radiusGrow,
+            height: 112,
+            art: [FrostPiece.glow(rect: const Rect.fromLTWH(190, 10, 260, 150), color: const Color(0x383E7DFF))],
+            child: Stack(
+              children: [
+                Positioned(
+                  right: 15,
+                  top: -3,
+                  width: 118,
+                  height: 118,
+                  child: Image.asset('assets/home_frost/grow_fdr.png', fit: BoxFit.contain),
+                ),
+                Positioned(
+                  left: 18,
+                  top: 18,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('FIXED DEPOSIT', style: tag(const Color(0xFF8CB2FF))),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text('10.50%', style: PNFrost.style(26, FontWeight.w700, height: 30 / 26)),
+                          const SizedBox(width: 4),
+                          Text('p.a.', style: grey12),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text('Lock in for 3–36 months', style: grey12),
+                      const SizedBox(height: 4),
+                      Text('Open FDR  →', style: PNFrost.style(12, FontWeight.w600, color: const Color(0xFF8CB2FF))),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            small(
+              label: 'DPS',
+              tagColor: const Color(0xFF73E5CC),
+              glow: const Color(0x381FC7A8),
+              image: 'grow_dps.png',
+              imageAt: const Rect.fromLTWH(-12, 23, 101, 101),
+              amount: const TextSpan(text: 'From ৳500'),
+              note: 'Monthly\nsavings plan',
+            ),
+            const SizedBox(width: 12),
+            small(
+              label: 'LOAN',
+              tagColor: const Color(0xFFFFBF80),
+              glow: const Color(0x38FF9438),
+              image: 'grow_loan.png',
+              imageAt: const Rect.fromLTWH(-4, 33, 99, 99),
+              amount: const TextSpan(text: '৳5,00,000'),
+              note: 'Pre-approved\nfor you',
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// ── Offers & Vouchers ───────────────────────────────────────────────────────
+
+class _Offers extends StatelessWidget {
+  const _Offers({required this.onTap});
+
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 160,
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      children: [
+        _Offer(
+          image: 'offer_bite.jpg',
+          // Figma: full width, 130% tall, 19% above the top.
+          imageTop: -.1899,
+          imageHeight: 1.3023,
+          title: 'Meet Your New Favorite Bite!',
+          body: "Every bite brings craving you can't resist",
+          textWidth: 168,
+          dark: false,
+          points: 50,
+          glow: const Color(0x66FFFFFF),
+          onTap: () => onTap('Offer: Favorite Bite'),
+        ),
+        const SizedBox(width: 16),
+        _Offer(
+          image: 'offer_electricity.jpg',
+          title: 'On Electricity Bill Save 20%',
+          body: 'Pay your electricity bill right from your mobile app',
+          textWidth: 156,
+          dark: true,
+          points: 12,
+          glow: const Color(0xFF421F1F),
+          onTap: () => onTap('Offer: Electricity Bill'),
+        ),
+      ],
+    ),
+  );
+}
+
+class _Offer extends StatelessWidget {
+  const _Offer({
+    required this.image,
+    required this.title,
+    required this.body,
+    required this.textWidth,
+    required this.dark,
+    required this.points,
+    required this.glow,
+    required this.onTap,
+    this.imageTop,
+    this.imageHeight,
+  });
+
+  final String image;
+  final String title;
+  final String body;
+  final double textWidth;
+
+  /// Dark text and a dark button (on a light banner).
+  final bool dark;
+  final int points;
+
+  /// The inner glow around the edge (Figma inset shadow, 20pt).
+  final Color glow;
+  final VoidCallback onTap;
+
+  /// When set, the image is placed by fractions of the banner's height.
+  final double? imageTop;
+  final double? imageHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    const ink = Color(0xFF0C111D);
+    final br = BorderRadius.circular(16);
+    final textColor = dark ? ink : PNFrost.text;
+    return PNPressable(
+      onTap: onTap,
+      semanticLabel: '$title. $body. $points points',
+      child: SizedBox(
+        width: 339,
+        height: 160,
+        child: ClipRRect(
+          borderRadius: br,
+          child: Stack(
+            children: [
+              if (imageTop != null)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: imageTop! * 160,
+                  height: imageHeight! * 160,
+                  child: Image.asset('assets/home_frost/$image', fit: BoxFit.fill),
+                )
+              else
+                Positioned.fill(child: Image.asset('assets/home_frost/$image', fit: BoxFit.cover)),
+              Positioned.fill(child: IgnorePointer(child: CustomPaint(painter: _InnerGlow(glow, 16)))),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      width: textWidth,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: PNFrost.style(16, FontWeight.w700, color: textColor, height: 1.2)),
+                          const SizedBox(height: 6),
+                          Text(body, style: PNFrost.style(12, FontWeight.w400, color: textColor, height: 1.28)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      height: 32,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(
+                        color: dark ? ink : PNFrost.text,
+                        borderRadius: BorderRadius.circular(100),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          HugeIcon(
+                            icon: HugeIcons.strokeRoundedChampion,
+                            size: 14,
+                            color: dark ? PNFrost.text : const Color(0xFF034EA2),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            '$points Pts',
+                            style: PNFrost.style(
+                              12,
+                              FontWeight.w700,
+                              color: dark ? PNFrost.text : const Color(0xFF034EA2),
+                              height: 1.24,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// An inset glow of [color] around the edge of a rounded box.
+class _InnerGlow extends CustomPainter {
+  const _InnerGlow(this.color, this.radius);
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rrect = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
+    canvas.save();
+    canvas.clipRRect(rrect);
+    // A thick ring outside the box, blurred inwards (inset shadow, blur 20).
+    canvas.drawDRRect(
+      rrect.inflate(40),
+      rrect,
+      Paint()
+        ..color = color
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_InnerGlow old) => old.color != color;
+}
+
+// ── Income vs Expense ───────────────────────────────────────────────────────
+
+class _IncomeExpense extends StatelessWidget {
+  const _IncomeExpense({required this.income, required this.expense, required this.onOpen});
+
+  final double income;
+  final double expense;
+  final VoidCallback onOpen;
+
+  static const _incomeColor = Color(0xFF13C793);
+  static const _expenseColor = Color(0xFFBD2D7C);
+
+  @override
+  Widget build(BuildContext context) {
+    final share = income <= 0 ? 0 : (expense / income * 100).round();
+    Widget legend(String label, Color color, double value) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
+            ),
+            const SizedBox(width: 8),
+            Text(label, style: PNFrost.style(14, FontWeight.w500, color: PNFrost.textGrey)),
+          ],
+        ),
+        Text(pnTaka(value), style: PNFrost.style(16, FontWeight.w700, height: 1.4)),
+      ],
+    );
+
+    return FrostCard(
+      radius: PNFrost.radiusSm,
+      padding: const EdgeInsets.all(16),
+      art: [FrostPiece.darkBolt(left: 33, top: -53, boxW: 440.51, boxH: 453.63, w: 326.46, h: 352.03, sigma: 42)],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Income vs Expense', style: PNFrost.style(18, FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Personal Financial Management',
+                      style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey),
+                    ),
+                  ],
+                ),
+              ),
+              _RoundButton(
+                icon: HugeIcons.strokeRoundedArrowUpRight01,
+                label: 'Open Income vs Expense',
+                onTap: onOpen,
+                size: 36,
+                strong: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: 28),
+          Row(
+            children: [
+              Semantics(
+                label: 'Income ${pnTaka(income)}, expense ${pnTaka(expense)}',
+                child: SizedBox.square(
+                  dimension: 150,
+                  child: CustomPaint(
+                    painter: _Ring(
+                      parts: [(expense, const Color(0xCCDA2586)), (income, _incomeColor)],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 32),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    legend('Income', _incomeColor, income),
+                    const SizedBox(height: 24),
+                    legend('Expense', _expenseColor, expense),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+          Container(
+            height: 33,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(1000),
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x08FFFFFF), Color(0x03FFFFFF)],
+              ),
+              border: Border.all(color: const Color(0x29FFFFFF)),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                "Your Expense is $share% of your current month's Income",
+                style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A flat ring: the first part runs counter-clockwise from the top, the rest
+/// clockwise, with a small gap between parts.
+class _Ring extends CustomPainter {
+  const _Ring({required this.parts});
+
+  final List<(double, Color)> parts;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final total = parts.fold<double>(0, (s, p) => s + p.$1);
+    if (total <= 0) return;
+    final r = size.shortestSide / 2;
+    const thickness = .47; // of the radius (Figma: hole ≈ 40 of 75)
+    final stroke = r * thickness;
+    final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: r - stroke / 2);
+    const gap = .05;
+    var start = -math.pi / 2;
+    for (final (value, color) in parts) {
+      final sweep = value / total * 2 * math.pi;
+      if (sweep <= gap) continue;
+      canvas.drawArc(
+        rect,
+        start - sweep + gap / 2,
+        sweep - gap,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke
+          ..color = color,
+      );
+      start -= sweep;
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Ring old) => old.parts != parts;
+}

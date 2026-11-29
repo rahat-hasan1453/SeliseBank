@@ -37,10 +37,8 @@ enum BennyUse {
 typedef WayFilter = bool Function(ContactAccount);
 
 /// [c]'s accounts this flow can pay, the last used first.
-List<ContactAccount> usableWays(Contact c, BennyUse use, {BennyBook? book, WayFilter? only}) => (book ?? bennyBook)
-    .ways(c)
-    .where((a) => use.kinds.contains(a.kind) && (only?.call(a) ?? true))
-    .toList();
+List<ContactAccount> usableWays(Contact c, BennyUse use, {BennyBook? book, WayFilter? only}) =>
+    (book ?? bennyBook).ways(c).where((a) => use.kinds.contains(a.kind) && (only?.call(a) ?? true)).toList();
 
 /// Starred Bennys this flow can pay, in My Bennys' order.
 List<Contact> favouritesFor(BennyUse use, {BennyBook? book, WayFilter? only}) => [
@@ -50,11 +48,10 @@ List<Contact> favouritesFor(BennyUse use, {BennyBook? book, WayFilter? only}) =>
 ];
 
 /// Everyone this flow can pay, A–Z.
-List<Contact> allFor(BennyUse use, {BennyBook? book, WayFilter? only}) =>
-    [
-      for (final c in (book ?? bennyBook).shown)
-        if (usableWays(c, use, book: book, only: only).isNotEmpty) c,
-    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+List<Contact> allFor(BennyUse use, {BennyBook? book, WayFilter? only}) => [
+  for (final c in (book ?? bennyBook).shown)
+    if (usableWays(c, use, book: book, only: only).isNotEmpty) c,
+]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
 /// "Prime NOW · BRAC Bank · bKash": what a row can pay, in short.
 String usableLine(Contact c, BennyUse use, {WayFilter? only}) {
@@ -113,10 +110,7 @@ Future<ContactAccount?> pickBennyWay(BuildContext context, Contact c, BennyUse u
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(a.title, style: PNTypography.bodySemi.copyWith(color: col.textPrimary)),
-                          Text(
-                            a.line,
-                            style: PNTypography.caption2.copyWith(color: col.textSecondary, fontSize: 12),
-                          ),
+                          Text(a.line, style: PNTypography.caption2.copyWith(color: col.textSecondary, fontSize: 12)),
                         ],
                       ),
                     ),
@@ -172,34 +166,33 @@ class BennyStrip extends StatelessWidget {
       required VoidCallback onTap,
       String? semantic,
       GestureLongPressCallback? hold,
-    }) =>
-        Padding(
-          padding: const EdgeInsets.only(right: 14),
-          child: PNPressable(
-            onTap: () {
-              HapticFeedback.selectionClick();
-              onTap();
-            },
-            onLongPress: hold,
-            scale: .92,
-            semanticLabel: semantic ?? name,
-            child: SizedBox(
-              width: 60,
-              child: Column(
-                children: [
-                  SizedBox(height: 56, child: Center(child: avatar)),
-                  const SizedBox(height: 4),
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: PNTypography.label.copyWith(color: c.textPrimary, letterSpacing: 0),
-                  ),
-                ],
+    }) => Padding(
+      padding: const EdgeInsets.only(right: 14),
+      child: PNPressable(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        onLongPress: hold,
+        scale: .92,
+        semanticLabel: semantic ?? name,
+        child: SizedBox(
+          width: 60,
+          child: Column(
+            children: [
+              SizedBox(height: 56, child: Center(child: avatar)),
+              const SizedBox(height: 4),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: PNTypography.label.copyWith(color: c.textPrimary, letterSpacing: 0),
               ),
-            ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
     // Nothing to show (no You under a wallet filter, no starred Bennys): no
     // empty row; the empty line sits right under the label.
     if (you == null && people.isEmpty) return const SizedBox.shrink();
@@ -291,8 +284,14 @@ class _AllBennysState extends State<_AllBennys> {
   Widget build(BuildContext context) {
     final c = context.pn.colors;
     final all = matchContacts(allFor(widget.use, only: widget.only), _q.text);
-    final favs = [for (final p in all) if (p.favourite) p];
-    final rest = [for (final p in all) if (!p.favourite) p];
+    final favs = [
+      for (final p in all)
+        if (p.favourite) p,
+    ];
+    final rest = [
+      for (final p in all)
+        if (!p.favourite) p,
+    ];
     Widget row(Contact p) => BennyPickRow(
       contact: p,
       line: usableLine(p, widget.use, only: widget.only),
@@ -388,7 +387,9 @@ class SeeAllBennysRow extends StatelessWidget {
           children: [
             PNIcon(PNGlyph.users, size: 17, color: c.textPrimary),
             const SizedBox(width: 10),
-            Expanded(child: Text(label, style: PNTypography.caption1Semi.copyWith(color: c.textPrimary, fontSize: 14))),
+            Expanded(
+              child: Text(label, style: PNTypography.caption1Semi.copyWith(color: c.textPrimary, fontSize: 14)),
+            ),
             Text('$count', style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13)),
             const SizedBox(width: 4),
             PNIcon(PNGlyph.chevronRight, size: 14, color: c.textSecondary),

@@ -290,10 +290,7 @@ class _Bars extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      _months[m.month.month - 1],
-                      style: PNTypography.caption3.copyWith(color: c.textSecondary),
-                    ),
+                    Text(_months[m.month.month - 1], style: PNTypography.caption3.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
@@ -348,8 +345,12 @@ class BennyMoneyCard extends StatelessWidget {
             else ...[
               Row(
                 children: [
-                  Expanded(child: _Figure(label: 'You sent', amount: m.sent, color: _sent)),
-                  Expanded(child: _Figure(label: 'You received', amount: m.received, color: flowIn)),
+                  Expanded(
+                    child: _Figure(label: 'You sent', amount: m.sent, color: _sent),
+                  ),
+                  Expanded(
+                    child: _Figure(label: 'You received', amount: m.received, color: flowIn),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -436,7 +437,9 @@ class _BennyMoneyScreenState extends State<BennyMoneyScreen> {
                       const SizedBox(height: 16),
                       Row(
                         children: [
-                          Expanded(child: _Figure(label: 'You sent', amount: m.sent, color: _sent, large: true)),
+                          Expanded(
+                            child: _Figure(label: 'You sent', amount: m.sent, color: _sent, large: true),
+                          ),
                           Expanded(
                             child: _Figure(label: 'You received', amount: m.received, color: flowIn, large: true),
                           ),
@@ -460,12 +463,10 @@ class _BennyMoneyScreenState extends State<BennyMoneyScreen> {
                           if ('${t.at.year}-${t.at.month}' != month)
                             Padding(
                               padding: const EdgeInsets.only(top: 22),
-                              child: TransferLabel(
-                                () {
-                                  month = '${t.at.year}-${t.at.month}';
-                                  return _longMonths[t.at.month - 1];
-                                }(),
-                              ),
+                              child: TransferLabel(() {
+                                month = '${t.at.year}-${t.at.month}';
+                                return _longMonths[t.at.month - 1];
+                              }()),
                             ),
                           _TxnRow(txn: t),
                         ],
@@ -501,16 +502,15 @@ class _PeriodChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(99),
-          color: selected ? context.pn.colors.accent.withAlpha(0xD9) : Colors.white.withValues(alpha: c.isDark ? .08 : .5),
+          color: selected
+              ? context.pn.colors.accent.withAlpha(0xD9)
+              : Colors.white.withValues(alpha: c.isDark ? .08 : .5),
           border: Border.all(color: Colors.white.withValues(alpha: selected ? .35 : (c.isDark ? .16 : .7))),
         ),
         // As wide as its label: a row of chips, not a stack of bars.
         child: Center(
           widthFactor: 1,
-          child: Text(
-            label,
-            style: PNTypography.caption1Semi.copyWith(color: selected ? Colors.white : c.textPrimary),
-          ),
+          child: Text(label, style: PNTypography.caption1Semi.copyWith(color: selected ? Colors.white : c.textPrimary)),
         ),
       ),
     );
@@ -549,10 +549,7 @@ class _TxnRow extends StatelessWidget {
                 ],
               ),
             ),
-            Text(
-              amount,
-              style: PNTypography.bodySemi.copyWith(color: t.received ? flowIn : c.textPrimary),
-            ),
+            Text(amount, style: PNTypography.bodySemi.copyWith(color: t.received ? flowIn : c.textPrimary)),
           ],
         ),
       ),

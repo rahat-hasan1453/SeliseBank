@@ -33,11 +33,8 @@ class CardController extends ChangeNotifier {
   String get last4 => number.substring(number.length - 4);
 
   /// "Mariah Khatun": [holder] as a name, for the line under the card.
-  String get holderName => holder
-      .split(' ')
-      .where((w) => w.isNotEmpty)
-      .map((w) => w[0] + w.substring(1).toLowerCase())
-      .join(' ');
+  String get holderName =>
+      holder.split(' ').where((w) => w.isNotEmpty).map((w) => w[0] + w.substring(1).toLowerCase()).join(' ');
 
   /// Delivery date shown while [CardStatus.inactive].
   String arrives;

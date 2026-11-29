@@ -95,9 +95,7 @@ class ProfileAvatar extends StatelessWidget {
       ),
       child: ClipOval(
         child: SizedBox.expand(
-          child: photo == null
-              ? disc
-              : Image(image: photo!, fit: BoxFit.cover, errorBuilder: (_, _, _) => disc),
+          child: photo == null ? disc : Image(image: photo!, fit: BoxFit.cover, errorBuilder: (_, _, _) => disc),
         ),
       ),
     );
@@ -375,11 +373,7 @@ enum _PhotoAction { camera, library, remove }
 /// Photo, Choose from Library, Remove Photo when there is one), then the
 /// preview, then [SettingsState.setPhoto] and a toast. My Profile and Home's
 /// Profile sheet both use it.
-Future<void> changeProfilePhoto(
-  BuildContext context,
-  SettingsState s, {
-  PhotoPicker pick = pickProfilePhoto,
-}) async {
+Future<void> changeProfilePhoto(BuildContext context, SettingsState s, {PhotoPicker pick = pickProfilePhoto}) async {
   final has = s.photo != null;
   final action = await showCupertinoModalPopup<_PhotoAction>(
     context: context,
@@ -727,12 +721,7 @@ class _PhotoPreview extends StatelessWidget {
           child: ProfileAvatar(size: 128, photo: photo, initials: ''),
         ),
         const SizedBox(height: 18),
-        PNButton(
-          label: 'Use photo',
-          size: PNButtonSize.lg,
-          expand: true,
-          onPressed: () => popIfCurrent(context, true),
-        ),
+        PNButton(label: 'Use photo', size: PNButtonSize.lg, expand: true, onPressed: () => popIfCurrent(context, true)),
         PNTextButton(label: 'Choose another', onTap: () => popIfCurrent(context, false)),
       ],
     );

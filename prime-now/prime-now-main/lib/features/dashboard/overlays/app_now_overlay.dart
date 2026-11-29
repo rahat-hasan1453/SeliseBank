@@ -93,10 +93,7 @@ class AppNowPanel extends StatelessWidget {
                     if (apps.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          'Every app is on your Home.',
-                          style: PNTypography.body.copyWith(color: ink),
-                        ),
+                        child: Text('Every app is on your Home.', style: PNTypography.body.copyWith(color: ink)),
                       )
                     else ...[
                       PNGlass(

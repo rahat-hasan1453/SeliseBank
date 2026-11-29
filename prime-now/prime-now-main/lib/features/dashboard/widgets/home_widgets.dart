@@ -56,6 +56,7 @@ class WidgetHooks {
   /// The Settings widget: the App Settings page's state and the account.
   final SettingsState? appSettings;
   final AccountState? account;
+
   /// The customer's tickets (the Feedback widget); null: the app's.
   final FeedbackBook? feedback;
 
@@ -82,6 +83,7 @@ class WidgetHooks {
 
   /// Add Money widget: opens Add Money with a source (and amount) filled in.
   final AddMoneyFrom? addMoney;
+
   /// Getting started: a row was tapped, or Hide.
   final void Function(ChecklistTask task)? checklistTask;
   final VoidCallback? hideChecklist;
@@ -147,7 +149,12 @@ class TransferWidget extends StatelessWidget {
               GlassAppCell(label: 'New', glyph: PNGlyph.plus, onTap: () => _open(PNApp.transfer, 'New transfer')),
               for (final k in _Shortcut.values)
                 if (k != _Shortcut.favorites)
-                  GlassAppCell(label: k.label, asset: k.asset, liquid: k.liquid, onTap: () => _open(PNApp.transfer, k.label)),
+                  GlassAppCell(
+                    label: k.label,
+                    asset: k.asset,
+                    liquid: k.liquid,
+                    onTap: () => _open(PNApp.transfer, k.label),
+                  ),
             ],
           ),
         );
@@ -618,8 +625,14 @@ class GlassAppCell extends StatelessWidget {
                 ? SvgPicture.asset(asset!, width: g, height: g)
                 : app != null
                 // The Figma glyph sits inside a 60pt tile frame; scale it up to fill.
-                ? OverflowBox(maxWidth: g * 1.5, maxHeight: g * 1.5, child: PNAppGlyph(app!, size: g * 1.5))
-                : Center(child: PNGlyphMark(svgBody: glyph!.body, size: g * .8, stroke: 2)),
+                ? OverflowBox(
+                    maxWidth: g * 1.5,
+                    maxHeight: g * 1.5,
+                    child: PNAppGlyph(app!, size: g * 1.5),
+                  )
+                : Center(
+                    child: PNGlyphMark(svgBody: glyph!.body, size: g * .8, stroke: 2),
+                  ),
           );
           return Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -733,34 +746,34 @@ class UpcomingWidget extends StatelessWidget {
     final next = runs.firstOrNull;
     final totalStyle = PNTypography.amountL.copyWith(color: c.textPrimary, fontSize: 24, height: 1.1);
     final label = PNTypography.caption2.copyWith(color: c.textSecondary);
-        if (next == null) {
-          return PNCard(
+    if (next == null) {
+      return PNCard(
         padding: EdgeInsets.all(size == TileSize.l ? 18 : 14),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
             PNIcon(PNGlyph.calendar, size: size == TileSize.l ? 40 : 32, color: c.accentWord),
-                const SizedBox(height: 8),
-                Text('Nothing due', style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
-                const SizedBox(height: 2),
-                Text(
-                  emptyNote,
-                  textAlign: TextAlign.center,
-                  style: PNTypography.caption2.copyWith(color: c.textSecondary),
-                ),
-                if (canAdd) ...[
-                  const SizedBox(height: 12),
+            const SizedBox(height: 8),
+            Text('Nothing due', style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
+            const SizedBox(height: 2),
+            Text(
+              emptyNote,
+              textAlign: TextAlign.center,
+              style: PNTypography.caption2.copyWith(color: c.textSecondary),
+            ),
+            if (canAdd) ...[
+              const SizedBox(height: 12),
               // Small has room for one word.
               _GlassPill(
                 label: size == TileSize.s || size == TileSize.icon ? 'Schedule' : 'Schedule a payment',
                 icon: PNGlyph.plus,
                 onTap: _schedule,
               ),
-                ],
-              ],
-            ),
-          );
-        }
+            ],
+          ],
+        ),
+      );
+    }
     switch (size) {
       case TileSize.s || TileSize.icon:
         return PNCard(
@@ -774,13 +787,13 @@ class UpcomingWidget extends StatelessWidget {
               const Spacer(),
               PaymentMark(next.payment, size: 32),
               const SizedBox(height: 6),
-                        Text(
+              Text(
                 next.payment.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: PNTypography.caption1Semi.copyWith(color: c.textPrimary),
-                        ),
-                        Text(
+              ),
+              Text(
                 '${relativeDay(next.date, today)} · ${taka(next.payment.amount)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -807,7 +820,7 @@ class UpcomingWidget extends StatelessWidget {
           ),
         );
       case TileSize.l:
-          return PNCard(
+        return PNCard(
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
           onTap: _open,
           child: Column(
@@ -1073,7 +1086,9 @@ class _MoneyFlowHomeWidgetState extends State<MoneyFlowHomeWidget> {
                                   ),
                                   Text(
                                     '${s.change.abs()}%',
-                                    style: PNTypography.caption2Medium.copyWith(color: s.change < 0 ? _inText(context) : context.pn.colors.amberText),
+                                    style: PNTypography.caption2Medium.copyWith(
+                                      color: s.change < 0 ? _inText(context) : context.pn.colors.amberText,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -1106,9 +1121,7 @@ class _FlowBar extends StatelessWidget {
         height: thin ? 5 : 9,
         child: Stack(
           children: [
-            Positioned.fill(
-              child: ColoredBox(color: c.isDark ? Colors.white.withValues(alpha: .1) : c.track),
-            ),
+            Positioned.fill(child: ColoredBox(color: c.isDark ? Colors.white.withValues(alpha: .1) : c.track)),
             FractionallySizedBox(
               widthFactor: max <= 0 ? 0 : (value / max).clamp(0, 1),
               heightFactor: 1,
@@ -1389,7 +1402,11 @@ class _SavingsWidgetState extends State<SavingsWidget> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _Header(t1: 'My', t2: ' Savings', trailing: _SeeAll(onTap: _open)),
+              _Header(
+                t1: 'My',
+                t2: ' Savings',
+                trailing: _SeeAll(onTap: _open),
+              ),
               const SizedBox(height: 6),
               SavingsTotal(
                 total: b.totalSaved,
@@ -1475,11 +1492,7 @@ class CircleWidget extends StatelessWidget {
               children: [
                 Dot(tint),
                 Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: PNTypography.caption2Medium.copyWith(color: c.textSecondary),
-                  ),
+                  child: Text(label, maxLines: 1, style: PNTypography.caption2Medium.copyWith(color: c.textSecondary)),
                 ),
               ],
             ),

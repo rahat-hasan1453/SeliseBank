@@ -70,7 +70,11 @@ class WealthWidget extends StatelessWidget {
       children: [
         Row(
           children: [
-            Container(width: 8, height: 8, decoration: BoxDecoration(color: col, shape: BoxShape.circle)),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: col, shape: BoxShape.circle),
+            ),
             const SizedBox(width: 6),
             Text(k, style: _st(PNTypography.caption1, c.textSecondary)),
           ],
@@ -119,13 +123,7 @@ class WealthWidget extends StatelessWidget {
     final top = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            _title(false),
-            const Spacer(),
-            _monthLabel(context, m),
-          ],
-        ),
+        Row(children: [_title(false), const Spacer(), _monthLabel(context, m)]),
         const Spacer(),
         Row(
           children: [
@@ -137,7 +135,11 @@ class WealthWidget extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            Container(width: 8, height: 8, decoration: BoxDecoration(color: c.textPrimary, shape: BoxShape.circle)),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: c.textPrimary, shape: BoxShape.circle),
+            ),
             const SizedBox(width: 6),
             Text('Saved ', style: _st(PNTypography.caption1, c.textSecondary)),
             Text(wTaka(l.saved, hidden: hidden), style: _st(PNTypography.caption1Semi, c.textPrimary)),
@@ -260,12 +262,7 @@ class WealthWidget extends StatelessWidget {
         const SizedBox(width: 8),
         Flexible(
           child: FittedBox(
-            child: PNDonut(
-              diameter: 112,
-              inner: .6,
-              slices: donutSlices(m.slices),
-              semanticLabel: 'Spending by kind',
-            ),
+            child: PNDonut(diameter: 112, inner: .6, slices: donutSlices(m.slices), semanticLabel: 'Spending by kind'),
           ),
         ),
       ],

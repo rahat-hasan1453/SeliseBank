@@ -209,7 +209,6 @@ class TransferFlow extends ChangeNotifier {
     _recipientChanged();
   });
 
-
   /// A scanned QR: Prime NOW QRs are verified and may carry an amount.
   void scanned(QrPayee q) => _set(() {
     payee = Payee(

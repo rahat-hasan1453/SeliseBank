@@ -23,7 +23,6 @@ const _veil = Color(0x33000000);
 const _glassTop = Color(0x1FFFFFFF);
 const _glassBottom = Color(0x0DFFFFFF);
 
-
 /// "2 accounts, 2 cards".
 String sourcesCount(AddMoneyBook book) {
   String n(int count, String one) => '$count $one${count == 1 ? '' : 's'}';
@@ -54,7 +53,10 @@ class YouAvatar extends StatelessWidget {
             color: const Color(0xFFB9E894),
             border: Border.all(color: Colors.white.withValues(alpha: .55), width: size > 50 ? 2.5 : 2),
           ),
-          child: Text(initials, style: PNTypography.bodySemi.copyWith(color: PNPalette.ink, fontSize: size * .32)),
+          child: Text(
+            initials,
+            style: PNTypography.bodySemi.copyWith(color: PNPalette.ink, fontSize: size * .32),
+          ),
         ),
         Positioned(
           right: 0,
@@ -94,9 +96,7 @@ class YouCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.pn.colors;
     // Business: the business account is "you" here.
-    final line = inBusiness
-        ? 'Business account •• $businessLast4'
-        : '${Brand.app} •• 9621 · ${sourcesCount(book)}';
+    final line = inBusiness ? 'Business account •• $businessLast4' : '${Brand.app} •• 9621 · ${sourcesCount(book)}';
     return PNPressable(
       onTap: onTap,
       scale: .98,
@@ -314,7 +314,10 @@ enum YourSourceAction { addMoney, remove }
 /// One of your accounts or cards: its details, "Add money from this
 /// account", and "Remove from my accounts" (asked again in an alert).
 Future<YourSourceAction?> showYourSource(BuildContext context, MoneySource s, {required String holder}) =>
-    showGlassSheet<YourSourceAction>(context, builder: (_) => _YourSourceSheet(source: s, holder: holder));
+    showGlassSheet<YourSourceAction>(
+      context,
+      builder: (_) => _YourSourceSheet(source: s, holder: holder),
+    );
 
 class _YourSourceSheet extends StatelessWidget {
   const _YourSourceSheet({required this.source, required this.holder});
@@ -354,7 +357,9 @@ class _YourSourceSheet extends StatelessWidget {
                 children: [
                   Text(s.shortLine, style: PNTypography.titleL.copyWith(color: c.textPrimary)),
                   Text(
-                    s.isCard ? 'Your ${Brand.bank} ${s.brand ?? ''} $kind'.replaceAll('  ', ' ') : 'Your ${Brand.bank} $kind',
+                    s.isCard
+                        ? 'Your ${Brand.bank} ${s.brand ?? ''} $kind'.replaceAll('  ', ' ')
+                        : 'Your ${Brand.bank} $kind',
                     style: PNTypography.caption1.copyWith(color: c.textSecondary),
                   ),
                 ],
@@ -434,6 +439,5 @@ class FlowAction extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) =>
-      PNButton(label: label, expand: true, size: PNButtonSize.lg, onPressed: onTap);
+  Widget build(BuildContext context) => PNButton(label: label, expand: true, size: PNButtonSize.lg, onPressed: onTap);
 }

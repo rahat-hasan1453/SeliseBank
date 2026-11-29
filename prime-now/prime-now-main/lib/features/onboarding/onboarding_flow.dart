@@ -263,8 +263,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         };
       },
       onUsername: (u) => _f.newUsername = u,
-      onProfile: (s) => (_profileEdits?.run == _f.run ? _profileEdits! : _profileEdits = _ProfileEdits(_f.run))
-          .take(s),
+      onProfile: (s) => (_profileEdits?.run == _f.run ? _profileEdits! : _profileEdits = _ProfileEdits(_f.run)).take(s),
       onLogoHold: _demo,
       onLogout: _logout,
       onOpenAccount: _f.openAccount,
@@ -302,8 +301,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         ObScreen.cardDone => CardOnItsWay(flow: _f),
         ObScreen.login => LoginUsernameView(
           flow: _f,
-          onClose: () =>
-              _f.owner == PhoneOwner.migrate ? leaveUpdate(context, _f) : _f.pickOwner(PhoneOwner.fresh),
+          onClose: () => _f.owner == PhoneOwner.migrate ? leaveUpdate(context, _f) : _f.pickOwner(PhoneOwner.fresh),
           onHelp: () {
             _f.tourFromHelp = true;
             _f.go(ObScreen.tour);
@@ -312,11 +310,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         ObScreen.checking => CheckingView(flow: _f),
         ObScreen.loginPin => LoginPinView(flow: _f),
         ObScreen.loginFaceId => LoginFaceIdView(flow: _f),
-        ObScreen.tour => HowItWorksView(
-          name: _f.ownerName,
-          onBack: _tourBack,
-          onStart: () => _f.go(ObScreen.login),
-        ),
+        ObScreen.tour => HowItWorksView(name: _f.ownerName, onBack: _tourBack, onStart: () => _f.go(ObScreen.login)),
         ObScreen.update => UpdateLoginView(flow: _f),
         ObScreen.allSet => AllSetView(flow: _f),
         ObScreen.returning => ReturningView(

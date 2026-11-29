@@ -62,7 +62,8 @@ Widget goalsEmpty(FamilyState f, [Kid? k]) {
   return EmptyCard(
     glyph: PNGlyph.target,
     title: 'No goals right now',
-    line: 'When ${k == null ? 'your children save' : '${k.name} saves'} for something, it shows here.'
+    line:
+        'When ${k == null ? 'your children save' : '${k.name} saves'} for something, it shows here.'
         '${past ? ' Past goals are in History.' : ''}',
   );
 }
@@ -153,8 +154,11 @@ class GoalCard2 extends StatelessWidget {
               Flexible(
                 child: Text(
                   'To review · wants to start',
-                  style: PNTypography.caption2.copyWith(color: c.textPrimary,
-                    fontWeight: FontWeight.w700, fontSize: 11.5),
+                  style: PNTypography.caption2.copyWith(
+                    color: c.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 11.5,
+                  ),
                 ),
               ),
             ],
@@ -169,10 +173,7 @@ class GoalCard2 extends StatelessWidget {
               ),
               const SizedBox(width: 5),
               Flexible(
-                child: Text(
-                  missedText,
-                  style: PNTypography.caption2.copyWith(color: c.textPrimary, fontSize: 11.5),
-                ),
+                child: Text(missedText, style: PNTypography.caption2.copyWith(color: c.textPrimary, fontSize: 11.5)),
               ),
             ],
           )
@@ -199,8 +200,14 @@ class GoalCard2 extends StatelessWidget {
         : Text.rich(
             TextSpan(
               children: [
-                TextSpan(text: tk(goal.saved), style: const TextStyle(fontWeight: FontWeight.w700)),
-                TextSpan(text: '  of ${tk(goal.target)}', style: TextStyle(color: c.textSecondary)),
+                TextSpan(
+                  text: tk(goal.saved),
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(
+                  text: '  of ${tk(goal.target)}',
+                  style: TextStyle(color: c.textSecondary),
+                ),
               ],
             ),
             maxLines: 1,
@@ -227,7 +234,8 @@ class GoalCard2 extends StatelessWidget {
     return PNPressable(
       onTap: onTap,
       scale: .98,
-      semanticLabel: '${goal.name}, '
+      semanticLabel:
+          '${goal.name}, '
           '${goal.state == GoalState.asking ? 'to review, wants to start' : '${tk(goal.saved)} of ${tk(goal.target)}'}'
           '${missed ? ', $missedText' : ''}',
       child: SizedBox(
@@ -327,7 +335,10 @@ class ShareEditor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.pn.colors;
-    final others = [for (final k in family.kids) if (!shares.any((s) => s.who == k.id)) k];
+    final others = [
+      for (final k in family.kids)
+        if (!shares.any((s) => s.who == k.id)) k,
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -473,8 +484,10 @@ class AutoPayRow extends StatelessWidget {
               width: 34,
               height: 34,
               alignment: Alignment.center,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),
-                color: c.textPrimary.withValues(alpha: .1)),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: c.textPrimary.withValues(alpha: .1),
+              ),
               child: PNIcon(PNGlyph.repeat, size: 17, color: c.textPrimary),
             ),
             const SizedBox(width: 12),
@@ -640,10 +653,7 @@ class _AutoPaySheetState extends State<_AutoPaySheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Pay my share automatically',
-            style: PNTypography.titleL.copyWith(color: c.textPrimary, fontSize: 19),
-          ),
+          Text('Pay my share automatically', style: PNTypography.titleL.copyWith(color: c.textPrimary, fontSize: 19)),
           Text(widget.goal.name, style: PNTypography.caption1.copyWith(color: c.textSecondary)),
           const SizedBox(height: 10),
           NoteLine(
@@ -873,8 +883,10 @@ class _GoalSheetState extends State<GoalSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(whoName(_f, s.who),
-                          style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
+                        Text(
+                          whoName(_f, s.who),
+                          style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15),
+                        ),
                         Text(
                           '${tk(s.paid)} paid of ${tk(s.share)}',
                           style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 12.5),
@@ -929,12 +941,7 @@ class _GoalSheetState extends State<GoalSheet> {
                 ],
               ),
             ),
-            AmountStepper(
-              label: 'Target',
-              value: _target,
-              min: 100,
-              onChanged: (v) => setState(() => _target = v),
-            ),
+            AmountStepper(label: 'Target', value: _target, min: 100, onChanged: (v) => setState(() => _target = v)),
           ],
         ),
         const SizedBox(height: 18),
@@ -992,10 +999,7 @@ class _GoalSheetState extends State<GoalSheet> {
         _hero(),
         if (reached) ...[
           const SizedBox(height: 12),
-          NoteLine(
-            '${kidNames(_f, _g.kids)} reached the goal. The money is free to spend.',
-            glyph: PNGlyph.trophy,
-          ),
+          NoteLine('${kidNames(_f, _g.kids)} reached the goal. The money is free to spend.', glyph: PNGlyph.trophy),
         ] else ...[
           if (goalMissed(_g)) ...[
             const SizedBox(height: 12),
@@ -1007,7 +1011,10 @@ class _GoalSheetState extends State<GoalSheet> {
           // Only while some of your share is still to pay.
           if ((_g.mine?.left ?? 0) > 0) ...[
             const SizedBox(height: 12),
-            AutoPayRow(auto: _g.auto, onTap: () => openAutoPaySheet(context, _h, _g, onChanged: _refresh)),
+            AutoPayRow(
+              auto: _g.auto,
+              onTap: () => openAutoPaySheet(context, _h, _g, onChanged: _refresh),
+            ),
           ],
         ],
         const ObLabel('Who pays in'),
@@ -1218,13 +1225,11 @@ Future<void> openGoalRecord(BuildContext context, FamilyHost host, FamGoal g) =>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SheetTop(
-              switch (g.state) {
-                GoalState.spent => 'Reached',
-                GoalState.stopped => 'Stopped',
-                _ => 'Declined',
-              },
-            ),
+            SheetTop(switch (g.state) {
+              GoalState.spent => 'Reached',
+              GoalState.stopped => 'Stopped',
+              _ => 'Declined',
+            }),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -1342,9 +1347,27 @@ class _GoalsPageState extends State<GoalsPage> {
     builder: (context, _) {
       final all = _f.goalsFor(kid: _kid);
       final groups = [
-        ('To review', [for (final g in all) if (_f.waitingGoal(g)) g]),
-        ('Saving', [for (final g in all) if (g.state == GoalState.active) g]),
-        ('Reached', [for (final g in all) if (g.state == GoalState.reached && !_f.waitingGoal(g)) g]),
+        (
+          'To review',
+          [
+            for (final g in all)
+              if (_f.waitingGoal(g)) g,
+          ],
+        ),
+        (
+          'Saving',
+          [
+            for (final g in all)
+              if (g.state == GoalState.active) g,
+          ],
+        ),
+        (
+          'Reached',
+          [
+            for (final g in all)
+              if (g.state == GoalState.reached && !_f.waitingGoal(g)) g,
+          ],
+        ),
       ];
       return Column(
         children: [
@@ -1366,10 +1389,7 @@ class _GoalsPageState extends State<GoalsPage> {
               padding: EdgeInsets.fromLTRB(PNSpace.edge, 0, PNSpace.edge, MediaQuery.paddingOf(context).bottom + 24),
               children: [
                 KidFilter(kids: _f.kids, value: _kid, onChanged: (id) => setState(() => _kid = id)),
-                if (all.isEmpty) ...[
-                  const SizedBox(height: 16),
-                  goalsEmpty(_f, _kid == null ? null : _f.kid(_kid!)),
-                ],
+                if (all.isEmpty) ...[const SizedBox(height: 16), goalsEmpty(_f, _kid == null ? null : _f.kid(_kid!))],
                 for (final (label, gs) in groups)
                   if (gs.isNotEmpty) ...[
                     ObLabel(label),
@@ -1389,7 +1409,9 @@ class _GoalsPageState extends State<GoalsPage> {
 Future<void> openNewGoal(BuildContext context, FamilyHost host, {String? forKid}) => Navigator.of(context).push(
   CupertinoPageRoute<void>(
     fullscreenDialog: true,
-    builder: (_) => ObPage(child: NewGoalFlow(host: host, forKid: forKid)),
+    builder: (_) => ObPage(
+      child: NewGoalFlow(host: host, forKid: forKid),
+    ),
   ),
 );
 
@@ -1441,7 +1463,10 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
       if (!_splitDone && _target != null) {
         _shares
           ..clear()
-          ..addAll([for (final k in _f.kids) if (_kids.contains(k.id)) GoalShare(k.id, 0)])
+          ..addAll([
+            for (final k in _f.kids)
+              if (_kids.contains(k.id)) GoalShare(k.id, 0),
+          ])
           ..add(GoalShare('you', 0));
         splitEvenly(_shares, _target!);
       }
@@ -1455,7 +1480,10 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
     id: 'goal-${DateTime.now().microsecondsSinceEpoch}',
     name: _name!,
     kind: _kind ?? GoalKind.custom,
-    kids: [for (final k in _f.kids) if (_kids.contains(k.id)) k.id],
+    kids: [
+      for (final k in _f.kids)
+        if (_kids.contains(k.id)) k.id,
+    ],
     target: _target!,
     by: _by,
     shares: _shares,
@@ -1528,8 +1556,16 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
           'who',
           PinnedCard(
             label: 'Whose goal',
-            leading: Center(child: KidStack([for (final k in _f.kids) if (_kids.contains(k.id)) k], size: 22)),
-            value: kidNames(_f, [for (final k in _f.kids) if (_kids.contains(k.id)) k.id]),
+            leading: Center(
+              child: KidStack([
+                for (final k in _f.kids)
+                  if (_kids.contains(k.id)) k,
+              ], size: 22),
+            ),
+            value: kidNames(_f, [
+              for (final k in _f.kids)
+                if (_kids.contains(k.id)) k.id,
+            ]),
             onEdit: () => setState(() {
               _whoDone = false;
               _splitDone = false;
@@ -1681,8 +1717,10 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
                         KidAvatar(k, size: 38),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: Text(k.name,
-                            style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15.5)),
+                          child: Text(
+                            k.name,
+                            style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15.5),
+                          ),
                         ),
                         _Tick(on: _kids.contains(k.id)),
                       ],
@@ -1705,8 +1743,10 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
                     PNIcon(PNGlyph.calendar, size: 18, color: c.textPrimary),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text('Pick a date',
-                        style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
+                      child: Text(
+                        'Pick a date',
+                        style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15),
+                      ),
                     ),
                     PNIcon(PNGlyph.chevronRight, size: 16, color: c.textSecondary),
                   ],
@@ -1769,7 +1809,10 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
                       child: Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: whoName(_f, s.who), style: const TextStyle(fontWeight: FontWeight.w700)),
+                            TextSpan(
+                              text: whoName(_f, s.who),
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
                             TextSpan(text: ' pay${s.you ? '' : 's'} in ${tk(s.share)}'),
                           ],
                         ),
@@ -1784,9 +1827,7 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
               (
                 PNGlyph.info,
                 'The money is set aside in ${kidsPossessive(_f, [for (final k in _kids) k])} account until the goal is '
-                    'reached.${_autoYes == true && _myShare > 0
-                        ? ' Your monthly payment starts on ${dayMonth(nextOn(_f.today, _auto.day))}.'
-                        : ''}',
+                    'reached.${_autoYes == true && _myShare > 0 ? ' Your monthly payment starts on ${dayMonth(nextOn(_f.today, _auto.day))}.' : ''}',
               ),
             ]),
           ],
@@ -1824,9 +1865,7 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
       primary: 'Continue',
       onPrimary: _shares.fold(0, (t, s) => t + s.share) == _target ? () => _go(() => _splitDone = true) : null,
     ),
-    _NStep.auto => _autoYes == true
-        ? ObDock(primary: 'Continue', onPrimary: () => _go(() => _autoDone = true))
-        : null,
+    _NStep.auto => _autoYes == true ? ObDock(primary: 'Continue', onPrimary: () => _go(() => _autoDone = true)) : null,
     _NStep.review => ObDock(primary: 'Start goal', onPrimary: _start),
   };
 
@@ -1834,7 +1873,9 @@ class _NewGoalFlowState extends State<NewGoalFlow> {
   Widget build(BuildContext context) => Column(
     children: [
       FlowHeader(title: 'New', accent: ' Goal', onClose: _close),
-      Expanded(child: ObConversation(stepKey: _step, dock: _dock(), children: [..._pins(), ..._body()])),
+      Expanded(
+        child: ObConversation(stepKey: _step, dock: _dock(), children: [..._pins(), ..._body()]),
+      ),
     ],
   );
 }

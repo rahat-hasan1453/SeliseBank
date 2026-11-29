@@ -47,7 +47,9 @@ Future<void> openMyCircle(
           begin: const Offset(0, 1),
           end: Offset.zero,
         ).animate(CurvedAnimation(parent: a, curve: PNMotion.sheet)),
-        child: ObPage(child: MyCirclePage(book: b, hasAccount: hasAccount, action: action)),
+        child: ObPage(
+          child: MyCirclePage(book: b, hasAccount: hasAccount, action: action),
+        ),
       ),
     ),
   );
@@ -56,8 +58,7 @@ Future<void> openMyCircle(
 void _push(BuildContext context, Widget page) =>
     Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => ObPage(child: page)));
 
-void openProfile(BuildContext context, CircleBook book, String id) =>
-    _push(context, ProfilePage(book: book, id: id));
+void openProfile(BuildContext context, CircleBook book, String id) => _push(context, ProfilePage(book: book, id: id));
 
 /// Split NOW: the totals, your people as a solar system, My Activity, and
 /// Connect / New Request. Nobody connected yet: New to Split NOW.
@@ -132,7 +133,10 @@ class _MyCirclePageState extends State<MyCirclePage> {
               builder: (context, box) => Column(
                 children: [
                   const Spacer(),
-                  SizedBox(height: (box.maxHeight * .34).clamp(120.0, 230.0), child: _SampleSolar(me: _initial)),
+                  SizedBox(
+                    height: (box.maxHeight * .34).clamp(120.0, 230.0),
+                    child: _SampleSolar(me: _initial),
+                  ),
                   const SizedBox(height: 20),
                   const ObBigTitleLine('Money with your people, ', 'sorted'),
                   // The three ways below say what it does; no paragraph repeating them.
@@ -192,9 +196,7 @@ class _MyCirclePageState extends State<MyCirclePage> {
                     child: _Tile(
                       incoming: true,
                       amount: sumOf(ins),
-                      line: ins.isEmpty
-                          ? 'Nothing yet'
-                          : 'from ${_people(CircleBook.peopleIn(ins))}',
+                      line: ins.isEmpty ? 'Nothing yet' : 'from ${_people(CircleBook.peopleIn(ins))}',
                       onTap: () => _push(context, FlowsPage(book: _book, incoming: true)),
                     ),
                   ),
@@ -223,12 +225,7 @@ class _MyCirclePageState extends State<MyCirclePage> {
                   Expanded(
                     child: Text('My Activity', style: PNTypography.title.copyWith(color: c.textPrimary, fontSize: 18)),
                   ),
-                  FlowChip(
-                    label: 'All',
-                    height: 34,
-                    primary: !_pending,
-                    onTap: () => setState(() => _pending = false),
-                  ),
+                  FlowChip(label: 'All', height: 34, primary: !_pending, onTap: () => setState(() => _pending = false)),
                   const SizedBox(width: 6),
                   FlowChip(
                     label: 'Pending',
@@ -550,7 +547,9 @@ class _Tile extends StatelessWidget {
           children: [
             Row(
               children: [
-                Expanded(child: Text(label, style: PNTypography.caption1.copyWith(color: c.textPrimary))),
+                Expanded(
+                  child: Text(label, style: PNTypography.caption1.copyWith(color: c.textPrimary)),
+                ),
                 _Arrow(incoming: incoming),
               ],
             ),
@@ -840,12 +839,7 @@ class _EveryonePageState extends State<EveryonePage> {
       final all = book.everyone(_query);
       return Column(
         children: [
-          FlowHeader(
-            title: 'Your',
-            accent: ' People',
-            onClose: null,
-            onBack: () => Navigator.of(context).maybePop(),
-          ),
+          FlowHeader(title: 'Your', accent: ' People', onClose: null, onBack: () => Navigator.of(context).maybePop()),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(PNSpace.edge, 4, PNSpace.edge, 24),
@@ -1013,7 +1007,8 @@ class ProfilePage extends StatelessWidget {
       final ok = await showPNAlert(
         context,
         title: 'Disconnect from $f?',
-        message: 'You and $f won’t see each other in Split NOW any more. Your history stays. '
+        message:
+            'You and $f won’t see each other in Split NOW any more. Your history stays. '
             'You can connect again by QR.',
         cancelLabel: 'Keep',
         confirmLabel: 'Disconnect',
@@ -1162,7 +1157,8 @@ class _MoneyCard extends StatelessWidget {
     return PNPressable(
       onTap: () => _push(context, HistoryPage(book: book, id: person.id)),
       scale: .98,
-      semanticLabel: 'Money with ${person.firstName}, came in ${circleTaka(tin)}, '
+      semanticLabel:
+          'Money with ${person.firstName}, came in ${circleTaka(tin)}, '
           'went out ${circleTaka(tout)}. See all',
       child: CircleGlass(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -1283,10 +1279,7 @@ class _HistoryPageState extends State<HistoryPage> {
                           total('Went out to $f', tout, c.kvExpense),
                         ],
                       ),
-                      if (_months > 1) ...[
-                        const SizedBox(height: 14),
-                        MonthBars(moves: h, months: months, from: from),
-                      ],
+                      if (_months > 1) ...[const SizedBox(height: 14), MonthBars(moves: h, months: months, from: from)],
                     ],
                   ),
                 ),

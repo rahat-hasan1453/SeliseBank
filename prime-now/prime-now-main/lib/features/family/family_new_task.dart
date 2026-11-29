@@ -18,7 +18,9 @@ Future<void> openNewTask(BuildContext context, FamilyHost host, {String? forKid,
     Navigator.of(context).push(
       CupertinoPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => ObPage(child: NewTaskFlow(host: host, forKid: forKid, edit: edit)),
+        builder: (_) => ObPage(
+          child: NewTaskFlow(host: host, forKid: forKid, edit: edit),
+        ),
       ),
     );
 
@@ -49,10 +51,8 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
   String? _name;
   TaskKind _kind = TaskKind.custom;
   bool _naming = false;
-  late final Set<String> _kids = {
-    if (widget.forKid != null) widget.forKid!,
-    if (_f.kids.length == 1) _f.kids.first.id,
-  };
+  late final Set<String> _kids = {if (widget.forKid != null) widget.forKid!, if (_f.kids.length == 1) _f.kids.first.id};
+
   /// "Who's doing it?" is skipped only with one child; from a child's
   /// profile it's asked, with that child already chosen.
   late bool _whoDone = _f.kids.length == 1;
@@ -119,12 +119,18 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
       ..addAll(p.list);
   });
 
-  List<String> get _list => [for (final i in _suggested) if (_ticked.contains(i)) i];
+  List<String> get _list => [
+    for (final i in _suggested)
+      if (_ticked.contains(i)) i,
+  ];
 
   // ── Review ──
 
   String _names(Iterable<String> ids) {
-    final n = [for (final k in _f.kids) if (ids.contains(k.id)) k.name];
+    final n = [
+      for (final k in _f.kids)
+        if (ids.contains(k.id)) k.name,
+    ];
     return n.length <= 1 ? n.join() : '${n.sublist(0, n.length - 1).join(', ')} and ${n.last}';
   }
 
@@ -146,10 +152,8 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
   String get _whenPin {
     final r = _when.repeat;
     if (r == null) return 'Once · ${shortDay(_when.date)}';
-    final today = DateUtils.isSameDay(_when.date, _today) || DateUtils.isSameDay(
-      _when.date,
-      _today.add(const Duration(days: 1)),
-    );
+    final today =
+        DateUtils.isSameDay(_when.date, _today) || DateUtils.isSameDay(_when.date, _today.add(const Duration(days: 1)));
     final from = !today
         ? shortDay(_when.date)
         : DateUtils.isSameDay(_when.date, _today)
@@ -246,8 +250,16 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
           'who',
           PinnedCard(
             label: 'For',
-            leading: Center(child: KidStack([for (final k in _f.kids) if (_kids.contains(k.id)) k], size: 22)),
-            value: [for (final k in _f.kids) if (_kids.contains(k.id)) k.name].join(', '),
+            leading: Center(
+              child: KidStack([
+                for (final k in _f.kids)
+                  if (_kids.contains(k.id)) k,
+              ], size: 22),
+            ),
+            value: [
+              for (final k in _f.kids)
+                if (_kids.contains(k.id)) k.name,
+            ].join(', '),
             onEdit: () => setState(() => _whoDone = false),
           ),
         ),
@@ -368,11 +380,9 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
                         color: _kids.contains(k.id) ? c.accentWord : Colors.transparent,
                         border: Border.all(color: _kids.contains(k.id) ? c.accentWord : c.textSecondary, width: 1.6),
                       ),
-                      child: _kids.contains(k.id) ? const PNIcon(
-                        PNGlyph.check,
-                        size: 14,
-                        color: Color(0xFF1E1530),
-                      ) : null,
+                      child: _kids.contains(k.id)
+                          ? const PNIcon(PNGlyph.check, size: 14, color: Color(0xFF1E1530))
+                          : null,
                     ),
                   ],
                 ),
@@ -412,10 +422,9 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
                             color: _ticked.contains(item) ? famGreen : c.textSecondary,
                           ),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(
-                            item,
-                            style: PNTypography.body.copyWith(color: c.textPrimary, fontSize: 14.5),
-                          )),
+                          Expanded(
+                            child: Text(item, style: PNTypography.body.copyWith(color: c.textPrimary, fontSize: 14.5)),
+                          ),
                         ],
                       ),
                     ),
@@ -494,7 +503,10 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
                     child: Text.rich(
                       TextSpan(
                         children: [
-                          TextSpan(text: k.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          TextSpan(
+                            text: k.name,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
                           TextSpan(
                             text:
                                 ' gets $r · '
@@ -515,18 +527,14 @@ class _NewTaskFlowState extends State<NewTaskFlow> {
   }
 
   /// "৳50 + 10★ every time", "10★ once".
-  String get _rewardWords =>
-      '${rewardText(_amount ?? 0, _stars ?? 0)} ${_when.repeat == null ? 'once' : 'every time'}';
+  String get _rewardWords => '${rewardText(_amount ?? 0, _stars ?? 0)} ${_when.repeat == null ? 'once' : 'every time'}';
 
   (String, String?) get _question => switch (_step) {
     _Step.what => ('What should they do?', null),
     _Step.name => ('What’s the task called?', 'Short and clear, like “Practise the piano”.'),
     _Step.who => ('Who’s doing it?', 'Pick one or more.'),
     _Step.money => ('How much will they earn?', 'Taka from your account, each time it’s done.'),
-    _Step.stars => (
-      _amount == 0 ? 'How many stars?' : 'Add stars too?',
-      'Stars add up on their performance score.',
-    ),
+    _Step.stars => (_amount == 0 ? 'How many stars?' : 'Add stars too?', 'Stars add up on their performance score.'),
     _Step.when => ('When?', 'A repeating task is one task, done again each round.'),
     _Step.list => ('What should they tick off?', 'They tick each one before they tap done.'),
     _Step.review => ('Ready to assign', 'Tap any answer to change it.'),

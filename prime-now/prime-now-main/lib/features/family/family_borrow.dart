@@ -167,8 +167,10 @@ class LoanCard extends StatelessWidget {
 }
 
 /// A loan's sheet. Opened from History it stacks on top and darkens again.
-Future<void> openLoanSheet(BuildContext context, FamilyHost host, FamLoan loan) =>
-    showFamSheet<void>(context, builder: (_) => LoanSheet(host: host, loan: loan));
+Future<void> openLoanSheet(BuildContext context, FamilyHost host, FamLoan loan) => showFamSheet<void>(
+  context,
+  builder: (_) => LoanSheet(host: host, loan: loan),
+);
 
 enum _LView { detail, decline, forgive }
 
@@ -291,7 +293,11 @@ class _LoanSheetState extends State<LoanSheet> {
     Widget key(Color col, String t) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(width: 9, height: 9, decoration: BoxDecoration(color: col, borderRadius: BorderRadius.circular(2))),
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: col, borderRadius: BorderRadius.circular(2)),
+        ),
         const SizedBox(width: 5),
         Text(t, style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11)),
       ],
@@ -317,7 +323,10 @@ class _LoanSheetState extends State<LoanSheet> {
                       // Stretch: an empty ColoredBox is zero high otherwise.
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(flex: (owes / total * 1000).round(), child: ColoredBox(color: famRing)),
+                        Expanded(
+                          flex: (owes / total * 1000).round(),
+                          child: ColoredBox(color: famRing),
+                        ),
                         Expanded(
                           flex: ((over ? _free : _amount) / total * 1000).round().clamp(0, 1000),
                           child: const ColoredBox(color: Colors.white),
@@ -491,13 +500,11 @@ class _LoanSheetState extends State<LoanSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (past) ...[
-          SheetTop(
-            switch (_l.state) {
-              LoanState.paidOff => 'Paid off',
-              LoanState.forgiven => 'Forgiven',
-              _ => 'Declined',
-            },
-          ),
+          SheetTop(switch (_l.state) {
+            LoanState.paidOff => 'Paid off',
+            LoanState.forgiven => 'Forgiven',
+            _ => 'Declined',
+          }),
           const SizedBox(height: 14),
         ],
         _head(
@@ -554,14 +561,11 @@ class _LoanSheetState extends State<LoanSheet> {
               if (_l.state == LoanState.active) KvRow('Next payment', _l.next),
               if (_l.state == LoanState.active) KvRow('Done by', doneBy(_f.today, (_l.left / _l.monthly).ceil())),
               if (_l.past && _l.ended != null)
-                KvRow(
-                  switch (_l.state) {
-                    LoanState.paidOff => 'Paid off',
-                    LoanState.forgiven => 'Forgiven',
-                    _ => 'Declined',
-                  },
-                  dayMonth(_l.ended!),
-                ),
+                KvRow(switch (_l.state) {
+                  LoanState.paidOff => 'Paid off',
+                  LoanState.forgiven => 'Forgiven',
+                  _ => 'Declined',
+                }, dayMonth(_l.ended!)),
               const KvRow('Interest', 'None'),
             ],
           ),
@@ -588,7 +592,9 @@ class _LoanSheetState extends State<LoanSheet> {
           onTap: () => _go(_LView.detail, back: true),
         ),
         const SizedBox(width: 12),
-        Expanded(child: Text(title, style: PNTypography.titleL.copyWith(color: c.textPrimary, fontSize: 18))),
+        Expanded(
+          child: Text(title, style: PNTypography.titleL.copyWith(color: c.textPrimary, fontSize: 18)),
+        ),
       ],
     );
   }
@@ -660,7 +666,10 @@ class _LoanSheetState extends State<LoanSheet> {
         onPrimary: _forgive,
       ),
     };
-    return FamSheet(footer: footer, child: ViewSwap(view: _view, back: _back, child: body));
+    return FamSheet(
+      footer: footer,
+      child: ViewSwap(view: _view, back: _back, child: body),
+    );
   }
 }
 
@@ -707,7 +716,8 @@ Widget _borrowEmpty(FamilyState f, Kid? k) {
   return EmptyCard(
     glyph: PNGlyph.coins,
     title: 'Nothing borrowed right now',
-    line: '${k == null ? 'If your children ask' : 'If ${k.name} asks'} to borrow, it shows here.'
+    line:
+        '${k == null ? 'If your children ask' : 'If ${k.name} asks'} to borrow, it shows here.'
         '${hasPast ? ' Past loans are in History.' : ''}',
   );
 }
@@ -720,7 +730,9 @@ Widget borrowEmpty(FamilyState f, [Kid? k]) => _borrowEmpty(f, k);
 
 /// The landing's Borrow Cash "See all".
 void openBorrowPage(BuildContext context, FamilyHost host) => Navigator.of(context).push(
-  CupertinoPageRoute<void>(builder: (_) => ObPage(child: BorrowPage(host: host))),
+  CupertinoPageRoute<void>(
+    builder: (_) => ObPage(child: BorrowPage(host: host)),
+  ),
 );
 
 /// ‹ · Borrow Cash · 🕒, child filter chips, then To review and Paying back.
@@ -744,8 +756,20 @@ class _BorrowPageState extends State<BorrowPage> {
       if (_kid != null && _f.kid(_kid!) == null) _kid = null;
       final all = _f.loansFor(kid: _kid);
       final groups = [
-        ('To review', [for (final l in all) if (l.state == LoanState.asking) l]),
-        ('Paying back', [for (final l in all) if (l.state == LoanState.active) l]),
+        (
+          'To review',
+          [
+            for (final l in all)
+              if (l.state == LoanState.asking) l,
+          ],
+        ),
+        (
+          'Paying back',
+          [
+            for (final l in all)
+              if (l.state == LoanState.active) l,
+          ],
+        ),
       ];
       return Column(
         children: [
@@ -766,10 +790,7 @@ class _BorrowPageState extends State<BorrowPage> {
               padding: EdgeInsets.fromLTRB(PNSpace.edge, 0, PNSpace.edge, MediaQuery.paddingOf(context).bottom + 24),
               children: [
                 KidFilter(kids: _f.kids, value: _kid, onChanged: (k) => setState(() => _kid = k)),
-                if (all.isEmpty) ...[
-                  const SizedBox(height: 14),
-                  _borrowEmpty(_f, _kid == null ? null : _f.kid(_kid!)),
-                ],
+                if (all.isEmpty) ...[const SizedBox(height: 14), _borrowEmpty(_f, _kid == null ? null : _f.kid(_kid!))],
                 for (final (label, ls) in groups)
                   if (ls.isNotEmpty) ...[
                     ObLabel(label),

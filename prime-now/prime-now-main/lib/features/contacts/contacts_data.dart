@@ -134,8 +134,7 @@ class Contact {
   }
 
   /// Whether [number] is already saved as one of [kinds].
-  bool has(String number, Set<AccountKind> kinds) =>
-      accounts.any((a) => kinds.contains(a.kind) && a.number == number);
+  bool has(String number, Set<AccountKind> kinds) => accounts.any((a) => kinds.contains(a.kind) && a.number == number);
 
   /// The wallets already saved for [number], in the order they were added.
   List<String> walletsFor(String number) => [
@@ -158,7 +157,13 @@ class Contact {
     }
     return [
       for (final e in byNumber.entries)
-        (number: e.key, ways: [...e.value.where((a) => a.kind == AccountKind.wallet), ...e.value.where((a) => a.kind == AccountKind.topup)]),
+        (
+          number: e.key,
+          ways: [
+            ...e.value.where((a) => a.kind == AccountKind.wallet),
+            ...e.value.where((a) => a.kind == AccountKind.topup),
+          ],
+        ),
     ];
   }
 
@@ -171,11 +176,7 @@ class Contact {
   List<ContactAccount> get cards => accounts.where((a) => a.kind == AccountKind.card).toList();
 
   /// Every way to pay them, in the page's order: number by number, banks, cards.
-  List<ContactAccount> get ways => [
-    for (final p in phones) ...p.ways,
-    ...banks,
-    ...cards,
-  ];
+  List<ContactAccount> get ways => [for (final p in phones) ...p.ways, ...banks, ...cards];
 
   /// Their mobile number and every saved number, for spotting the same person twice.
   Set<String> get numbers => {if (phone.isNotEmpty) phone, for (final a in accounts) a.number};
@@ -244,8 +245,14 @@ int nextContactId(List<Contact> all) => all.fold(0, (m, x) => x.id > m ? x.id : 
 
 /// Favourites, then everyone else: the order of My Bennys and the pickers.
 ({List<Contact> favourites, List<Contact> rest}) byFavourite(List<Contact> all) => (
-  favourites: [for (final c in all) if (c.favourite) c],
-  rest: [for (final c in all) if (!c.favourite) c],
+  favourites: [
+    for (final c in all)
+      if (c.favourite) c,
+  ],
+  rest: [
+    for (final c in all)
+      if (!c.favourite) c,
+  ],
 );
 
 /// A mobile number as typed ("01…", "8801…", "+8801…"), or null when it

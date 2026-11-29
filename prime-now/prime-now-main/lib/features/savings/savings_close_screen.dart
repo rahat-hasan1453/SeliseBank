@@ -120,7 +120,11 @@ class _SavingsCloseScreenState extends State<SavingsCloseScreen> {
     final q = _quote;
     final pct = '${(q.taxRate * 100).round()}%';
     return [
-      Text(h.title, textAlign: TextAlign.center, style: PNTypography.caption1Semi.copyWith(color: c.textSecondary)),
+      Text(
+        h.title,
+        textAlign: TextAlign.center,
+        style: PNTypography.caption1Semi.copyWith(color: c.textSecondary),
+      ),
       const SizedBox(height: 14),
       if (h.isFd) ...[
         Text('How much do you want to withdraw?', style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
@@ -129,11 +133,7 @@ class _SavingsCloseScreenState extends State<SavingsCloseScreen> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            FlowChip(
-              label: 'All ${savingsTaka(h.saved)}',
-              primary: _all,
-              onTap: () => setState(() => _all = true),
-            ),
+            FlowChip(label: 'All ${savingsTaka(h.saved)}', primary: _all, onTap: () => setState(() => _all = true)),
             FlowChip(label: 'Other', primary: !_all, onTap: () => setState(() => _all = false)),
           ],
         ),
@@ -364,7 +364,11 @@ class _Row extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           if (dot != null) ...[
-            Container(width: 6, height: 6, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+            Container(
+              width: 6,
+              height: 6,
+              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+            ),
             const SizedBox(width: 6),
           ],
           Text(

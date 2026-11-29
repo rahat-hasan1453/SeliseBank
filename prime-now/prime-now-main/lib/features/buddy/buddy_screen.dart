@@ -317,13 +317,9 @@ class _NowBuddyScreenState extends State<NowBuddyScreen> {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.symmetric(horizontal: PNSpace.edge),
       children: [
-        for (final s in widget.topic?.questions ??
-            const [
-              'How do I add a payee?',
-              'Trouble paying a bill',
-              'Raise a complaint',
-              'What’s my balance?',
-            ])
+        for (final s
+            in widget.topic?.questions ??
+                const ['How do I add a payee?', 'Trouble paying a bill', 'Raise a complaint', 'What’s my balance?'])
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: FlowChip(label: s, onTap: () => _c.send(s)),

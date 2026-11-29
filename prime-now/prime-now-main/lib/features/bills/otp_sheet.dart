@@ -37,14 +37,8 @@ Future<bool?> showOtpSheet(
 }) async {
   final ok = await showGlassSheet<bool>(
     context,
-    builder: (_) => OtpSheet(
-      to: to,
-      line: line,
-      change: change,
-      onChange: onChange,
-      footnote: footnote,
-      resendAfter: resendAfter,
-    ),
+    builder: (_) =>
+        OtpSheet(to: to, line: line, change: change, onChange: onChange, footnote: footnote, resendAfter: resendAfter),
   );
   if (ok == false && context.mounted) {
     final support = await showPNAlert(

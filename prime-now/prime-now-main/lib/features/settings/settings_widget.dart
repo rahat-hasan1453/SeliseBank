@@ -48,7 +48,13 @@ String shortLastLogin(String s) => s.replaceFirst(RegExp(r' \d{4}$'), '');
 /// then Account details, Nominees, Security and Preferences. Log out,
 /// Account services and switches stay on the page.
 class SettingsWidget extends StatelessWidget {
-  const SettingsWidget({super.key, required this.size, required this.settings, required this.account, required this.open});
+  const SettingsWidget({
+    super.key,
+    required this.size,
+    required this.settings,
+    required this.account,
+    required this.open,
+  });
 
   final TileSize size;
   final SettingsState settings;
@@ -167,7 +173,9 @@ class SettingsWidget extends StatelessWidget {
                   style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15),
                 ),
                 Text(
-                  has ? '${account.simplified ? 'Simplified' : 'Regular'} account · ••${account.last4}' : _p.maskedPhone,
+                  has
+                      ? '${account.simplified ? 'Simplified' : 'Regular'} account · ••${account.last4}'
+                      : _p.maskedPhone,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11.5),
@@ -216,11 +224,8 @@ class SettingsWidget extends StatelessWidget {
         else
           _Pill(
             glyph: PNGlyph.arrowRight,
-            label: _p.stage == SettingsStage.opening
-                ? 'Finish opening · ${_p.openingDone} of 6'
-                : 'Open your account',
-            onTap: () =>
-                open(_p.stage == SettingsStage.opening ? SettingsAction.resume : SettingsAction.openAccount),
+            label: _p.stage == SettingsStage.opening ? 'Finish opening · ${_p.openingDone} of 6' : 'Open your account',
+            onTap: () => open(_p.stage == SettingsStage.opening ? SettingsAction.resume : SettingsAction.openAccount),
           ),
       ],
     );

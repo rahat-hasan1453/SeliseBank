@@ -865,9 +865,8 @@ class _BillPayScreenState extends State<BillPayScreen> {
     }
     final name = await showGlassSheet<String>(
       context,
-      builder: (_) => _NicknameSheet(
-        initial: f.biller!.isCard ? (f.card?.label ?? 'Card •• ${f.cardLast4}') : f.biller!.brand,
-      ),
+      builder: (_) =>
+          _NicknameSheet(initial: f.biller!.isCard ? (f.card?.label ?? 'Card •• ${f.cardLast4}') : f.biller!.brand),
     );
     if (name == null || !mounted) return;
     HapticFeedback.selectionClick();
@@ -1541,7 +1540,9 @@ class _YearGrid extends StatelessWidget {
               margin: const EdgeInsets.all(4),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(18),
-                color: selected ? context.pn.colors.accent.withAlpha(0xD9) : Colors.white.withValues(alpha: c.isDark ? .08 : .55),
+                color: selected
+                    ? context.pn.colors.accent.withAlpha(0xD9)
+                    : Colors.white.withValues(alpha: c.isDark ? .08 : .55),
                 border: Border.all(
                   color: selected
                       ? Colors.white.withValues(alpha: .35)

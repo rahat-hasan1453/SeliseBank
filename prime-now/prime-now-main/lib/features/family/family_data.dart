@@ -49,8 +49,6 @@ class Kid {
 
   /// "Shakir’s".
   String get possessive => '$name’s';
-
-
 }
 
 const sampleKids = [
@@ -428,10 +426,7 @@ enum BorrowAsk { always, over }
 const bankMaxLimit = 5000;
 
 class KidSettings {
-  KidSettings(Kid k)
-    : card = k.card,
-      approveTasks = k.approveTasks,
-      spendUsed = k.card == KidCard.none ? 240 : 1240;
+  KidSettings(Kid k) : card = k.card, approveTasks = k.approveTasks, spendUsed = k.card == KidCard.none ? 240 : 1240;
 
   KidCard card;
   bool get hasCard => card != KidCard.none;
@@ -546,17 +541,26 @@ class FamilyState extends ChangeNotifier {
   KidSettings settingsOf(Kid k) => _settings.putIfAbsent(k.id, () => KidSettings(k));
 
   /// The children on [t] who are shown (the demo can show fewer).
-  List<String> kidsOn(FamilyTask t) => [for (final k in kids) if (t.who.containsKey(k.id)) k.id];
+  List<String> kidsOn(FamilyTask t) => [
+    for (final k in kids)
+      if (t.who.containsKey(k.id)) k.id,
+  ];
 
   /// Tasks that involve anyone shown, most urgent first.
   List<FamilyTask> get visibleTasks {
-    final list = [for (final t in tasks) if (kidsOn(t).isNotEmpty) t];
+    final list = [
+      for (final t in tasks)
+        if (kidsOn(t).isNotEmpty) t,
+    ];
     list.sort((a, b) => urgency(a.topStatus(kidsOn(a))).compareTo(urgency(b.topStatus(kidsOn(b)))));
     return list;
   }
 
   List<FamilyTask> tasksOf(String kid) {
-    final list = [for (final t in tasks) if (t.who.containsKey(kid)) t];
+    final list = [
+      for (final t in tasks)
+        if (t.who.containsKey(kid)) t,
+    ];
     list.sort((a, b) => urgency(a.topStatus([kid])).compareTo(urgency(b.topStatus([kid]))));
     return list;
   }

@@ -292,11 +292,7 @@ Certificate makeCertificate(
       return Certificate(
         cert: cert,
         number: number,
-        facts: [
-          ('Interest earned', tk(earned)),
-          ('Tax deducted', '${tk(tax)} · $pct'),
-          ('TIN', tin ?? 'Not on file'),
-        ],
+        facts: [('Interest earned', tk(earned)), ('Tax deducted', '${tk(tax)} · $pct'), ('TIN', tin ?? 'Not on file')],
         rows: [
           ...head,
           ('Account no', a.number),

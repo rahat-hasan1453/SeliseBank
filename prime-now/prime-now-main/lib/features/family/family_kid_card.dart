@@ -46,7 +46,11 @@ class KidCardArt extends StatelessWidget {
             children: [
               art,
               if (overlays) ...[
-                Positioned(left: 14 * k, top: 13 * k, child: _StatusPill(blocked: blocked)),
+                Positioned(
+                  left: 14 * k,
+                  top: 13 * k,
+                  child: _StatusPill(blocked: blocked),
+                ),
                 Positioned(
                   left: 18 * k,
                   bottom: 18 * k,

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart' show CupertinoSwitch;
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -143,10 +144,7 @@ class _SaveToBennysScreenState extends State<SaveToBennysScreen> {
   static String _titleName(String s) {
     final t = s.trim();
     if (t != t.toUpperCase()) return t;
-    return t
-        .split(RegExp(r'\s+'))
-        .map((w) => w.isEmpty ? w : '${w[0]}${w.substring(1).toLowerCase()}')
-        .join(' ');
+    return t.split(RegExp(r'\s+')).map((w) => w.isEmpty ? w : '${w[0]}${w.substring(1).toLowerCase()}').join(' ');
   }
 
   /// Has this number already (for a wallet or top-up).
@@ -327,11 +325,7 @@ class _SaveToBennysScreenState extends State<SaveToBennysScreen> {
         ),
       ),
       for (final (label, list) in [('Favourites', groups.favourites), ('Bennys', groups.rest)])
-        if (list.isNotEmpty) ...[
-          const SizedBox(height: 14),
-          TransferLabel(label),
-          for (final p in first(list)) row(p),
-        ],
+        if (list.isNotEmpty) ...[const SizedBox(height: 14), TransferLabel(label), for (final p in first(list)) row(p)],
     ];
   }
 
@@ -362,29 +356,32 @@ class _SaveToBennysScreenState extends State<SaveToBennysScreen> {
       const FlowQuestion(title: 'What’s their name?', subtitle: 'As you know them.'),
       // From the heart they're a favourite anyway.
       if (!saveStarsBenny) ...[
-      const SizedBox(height: 16),
-      Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: Colors.white.withValues(alpha: c.isDark ? .11 : .55),
-          border: Border.all(color: Colors.white.withValues(alpha: c.isDark ? .22 : .7)),
+        const SizedBox(height: 16),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: Colors.white.withValues(alpha: c.isDark ? .11 : .55),
+            border: Border.all(color: Colors.white.withValues(alpha: c.isDark ? .22 : .7)),
+          ),
+          child: Row(
+            children: [
+              StarMark(on: _favourite, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Add to favourites',
+                  style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15),
+                ),
+              ),
+              CupertinoSwitch(
+                value: _favourite,
+                activeTrackColor: c.accentWord,
+                onChanged: (v) => setState(() => _favourite = v),
+              ),
+            ],
+          ),
         ),
-        child: Row(
-          children: [
-            StarMark(on: _favourite, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text('Add to favourites', style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
-            ),
-            CupertinoSwitch(
-              value: _favourite,
-              activeTrackColor: c.accentWord,
-              onChanged: (v) => setState(() => _favourite = v),
-            ),
-          ],
-        ),
-      ),
       ],
     ];
   }
@@ -429,9 +426,7 @@ class _SaveToBennysScreenState extends State<SaveToBennysScreen> {
                           width: 64,
                           height: 64,
                           decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFB9E894)),
-                          child: const Center(
-                            child: PNIcon(PNGlyph.check, size: 32, color: PNPalette.ink, stroke: 3),
-                          ),
+                          child: const Center(child: PNIcon(PNGlyph.check, size: 32, color: PNPalette.ink, stroke: 3)),
                         ),
                       ),
                       const SizedBox(height: 14),

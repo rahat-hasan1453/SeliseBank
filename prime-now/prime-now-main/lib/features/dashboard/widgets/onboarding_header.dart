@@ -48,10 +48,7 @@ class OnboardingHeader extends StatelessWidget {
             const SizedBox(height: 14),
             OpeningSteps(done: resumeDone, total: 6),
             const SizedBox(height: 10),
-            Text(
-              'Next: ${resumeNext ?? onboardingSteps[resumeStep]} · ~${6 - resumeDone} min left',
-              style: muted,
-            ),
+            Text('Next: ${resumeNext ?? onboardingSteps[resumeStep]} · ~${6 - resumeDone} min left', style: muted),
             const SizedBox(height: 16),
             SizedBox(
               width: 200,

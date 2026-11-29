@@ -80,9 +80,7 @@ class CollectionsWidget extends StatelessWidget {
                         style: PNTypography.amountL.copyWith(color: c.textPrimary),
                       ),
                       Text(
-                        empty
-                            ? 'Share your QR to get paid'
-                            : '${d.count} payments · last ${d.minutesAgo} min ago',
+                        empty ? 'Share your QR to get paid' : '${d.count} payments · last ${d.minutesAgo} min ago',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: PNTypography.caption1.copyWith(color: c.textSecondary),
@@ -102,9 +100,7 @@ class CollectionsWidget extends StatelessWidget {
                           width: 6,
                           height: 40 * h + 2,
                           decoration: BoxDecoration(
-                            color: empty
-                                ? Colors.white.withValues(alpha: .25)
-                                : PNPalette.neonB.withValues(alpha: .9),
+                            color: empty ? Colors.white.withValues(alpha: .25) : PNPalette.neonB.withValues(alpha: .9),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
@@ -230,7 +226,11 @@ class BusinessFlowWidget extends StatelessWidget {
   /// Amounts stay white over the glow; the dot says in or out.
   Widget _line(BuildContext context, String label, double v, Color dot) => Row(
     children: [
-      Container(width: 7, height: 7, decoration: BoxDecoration(shape: BoxShape.circle, color: dot)),
+      Container(
+        width: 7,
+        height: 7,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: dot),
+      ),
       const SizedBox(width: 6),
       Text(label, style: PNTypography.caption1.copyWith(color: context.pn.colors.textSecondary)),
       const Spacer(),

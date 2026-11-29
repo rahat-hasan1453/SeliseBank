@@ -31,8 +31,7 @@ Future<String?> _mockPay(int amount) async {
 }
 
 /// The debug build's sample: a Bangla QR (EMVCo) for a shop, no amount.
-const sampleShopQr =
-    '0002010102112620011610239000090902305204581253030505802BD5912THAI EMERALD6005DHAKA63048C4A';
+const sampleShopQr = '0002010102112620011610239000090902305204581253030505802BD5912THAI EMERALD6005DHAKA63048C4A';
 
 /// From the greeting's Scan & pay. [onLoggedIn]: Go to Home after paying.
 Future<void> startScanPay(
@@ -280,10 +279,7 @@ class _ScanPayViewState extends State<ScanPayView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (over)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: FlowWarning('More than your available balance.'),
-          ),
+          Padding(padding: const EdgeInsets.only(bottom: 10), child: FlowWarning('More than your available balance.')),
         Row(
           children: [
             Expanded(

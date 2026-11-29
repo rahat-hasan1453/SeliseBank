@@ -34,7 +34,7 @@ class _KidSettingsPageState extends State<KidSettingsPage> {
 
   /// The parent's mPIN, for anything that loosens control.
   Future<bool> _mpin(String line) async =>
-      await showMpinCheck(context,scrimAlpha: .5, line: line, glyph: PNGlyph.shield, color: PNPalette.lilac) == true;
+      await showMpinCheck(context, scrimAlpha: .5, line: line, glyph: PNGlyph.shield, color: PNPalette.lilac) == true;
 
   /// Applies [change]: loosening asks for the mPIN first; tightening is instant.
   Future<void> _apply({required bool loosens, required String why, required VoidCallback change}) async {
@@ -54,8 +54,7 @@ class _KidSettingsPageState extends State<KidSettingsPage> {
   );
 
   /// The card controller follows the settings: blocked here is blocked there.
-  void _syncCard() =>
-      _card.status = _s.card == KidCard.blocked ? CardStatus.blocked : CardStatus.active;
+  void _syncCard() => _card.status = _s.card == KidCard.blocked ? CardStatus.blocked : CardStatus.active;
 
   CardHost get _cardHost {
     _syncCard();
@@ -101,7 +100,9 @@ class _KidSettingsPageState extends State<KidSettingsPage> {
         children: [
           SheetTop('${_k.possessive} card'),
           const SizedBox(height: 16),
-          LayoutBuilder(builder: (_, box) => KidCardArt(width: box.maxWidth, blocked: blocked)),
+          LayoutBuilder(
+            builder: (_, box) => KidCardArt(width: box.maxWidth, blocked: blocked),
+          ),
           const SizedBox(height: 12),
           KidCardDetails(card: _card, revealed: !blocked),
           const SizedBox(height: 12),
@@ -285,11 +286,8 @@ class _KidSettingsPageState extends State<KidSettingsPage> {
           title: 'Online payments',
           line: 'Websites and apps',
           switchValue: _s.online,
-          onSwitch: (v) => _apply(
-            loosens: v,
-            why: 'To turn on ${_k.possessive} online payments',
-            change: () => _s.online = v,
-          ),
+          onSwitch: (v) =>
+              _apply(loosens: v, why: 'To turn on ${_k.possessive} online payments', change: () => _s.online = v),
         ),
       ],
     );
@@ -306,9 +304,17 @@ class _KidSettingsPageState extends State<KidSettingsPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, textAlign: TextAlign.center, style: PNTypography.titleL.copyWith(color: c.textPrimary)),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: PNTypography.titleL.copyWith(color: c.textPrimary),
+              ),
               const SizedBox(height: 2),
-              Text(used, textAlign: TextAlign.center, style: PNTypography.caption1.copyWith(color: c.textSecondary)),
+              Text(
+                used,
+                textAlign: TextAlign.center,
+                style: PNTypography.caption1.copyWith(color: c.textSecondary),
+              ),
               const SizedBox(height: 10),
               AmountEntry(
                 key: const ValueKey('limit-amount'),
@@ -460,8 +466,12 @@ class _KidSettingsPageState extends State<KidSettingsPage> {
   Future<void> _lessonRewards() async {
     final v = await _choose<BorrowAsk>('Lesson rewards they ask for', [
       (value: BorrowAsk.always, title: 'Ask me every time', line: null, tag: null),
-      (value: BorrowAsk.over, title: 'Ask me over an amount',
-        line: 'Smaller ones are approved straight away', tag: null),
+      (
+        value: BorrowAsk.over,
+        title: 'Ask me over an amount',
+        line: 'Smaller ones are approved straight away',
+        tag: null,
+      ),
     ], _s.lessonAsk);
     if (v == null || !mounted) return;
     var over = _s.lessonOver;

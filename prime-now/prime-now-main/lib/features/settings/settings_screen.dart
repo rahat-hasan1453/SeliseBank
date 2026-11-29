@@ -175,10 +175,8 @@ class SettingsView extends StatelessWidget {
           glyph: PNGlyph.fileText,
           title: 'Account services',
           line: 'Certificates, monthly interest, tax return',
-          onTap: () => _inner(
-            context,
-            AccountServicesPage(settings: settings, account: account, onOpenSavings: onOpenSavings),
-          ),
+          onTap: () =>
+              _inner(context, AccountServicesPage(settings: settings, account: account, onOpenSavings: onOpenSavings)),
         ),
         SettingsRow(
           glyph: PNGlyph.store,
@@ -231,18 +229,18 @@ class SettingsView extends StatelessWidget {
                     onProfile: () => inBusiness
                         ? _inner(context, BusinessProfilePage(settings: settings))
                         : openMyProfile(
-                      context,
-                      settings: settings,
-                      // Into account opening: My Profile and Settings both close.
-                      onOpenAccount: () {
-                        Navigator.of(context).pop();
-                        _closeThen(context, onOpenAccount);
-                      },
-                      onResume: () {
-                        Navigator.of(context).pop();
-                        _closeThen(context, onResume);
-                      },
-                    ),
+                            context,
+                            settings: settings,
+                            // Into account opening: My Profile and Settings both close.
+                            onOpenAccount: () {
+                              Navigator.of(context).pop();
+                              _closeThen(context, onOpenAccount);
+                            },
+                            onResume: () {
+                              Navigator.of(context).pop();
+                              _closeThen(context, onResume);
+                            },
+                          ),
                     onQr: () => inBusiness
                         ? showMyQr(context, name: businessName, last4: businessLast4, merchant: true)
                         : showMyQr(context, name: settings.name, last4: account.last4, data: account.payLink()),
@@ -816,8 +814,7 @@ Future<void> showMyQr(
   required String last4,
   bool merchant = false,
   String? data,
-}) =>
-    showGlassSheet<void>(
+}) => showGlassSheet<void>(
   context,
   builder: (ctx) {
     final c = ctx.pn.colors;
@@ -863,13 +860,10 @@ List<(String, int)> transactionNominees(AccountState account) {
   return [for (final s in txn) (book.people[s.person]!.name, s.share)];
 }
 
-
 // ── Marketing (the developed build): skin circles, Glass style, Animations ──
 
 void _inner(BuildContext context, Widget page) =>
     Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => ObPage(child: page)));
-
-
 
 /// Bank: the sample brands as circles of their own mark, the name under each.
 /// Picking one re-brands the whole app (names, logo and colours): the pitch's
@@ -977,7 +971,9 @@ class SkinDiscs extends StatelessWidget {
                       ),
                       child: DecoratedBox(
                         decoration: BoxDecoration(shape: BoxShape.circle, gradient: s.colors.swatch),
-                        child: s == current ? const Center(child: PNIcon(PNGlyph.check, size: 20, color: Colors.white)) : null,
+                        child: s == current
+                            ? const Center(child: PNIcon(PNGlyph.check, size: 20, color: Colors.white))
+                            : null,
                       ),
                     ),
                     const SizedBox(height: 7),
@@ -1208,7 +1204,10 @@ class _RisingCardState extends State<_RisingCard> with SingleTickerProviderState
     Widget bar(double w, double a) => Container(
       width: w,
       height: 5,
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: a), borderRadius: BorderRadius.circular(3)),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: a),
+        borderRadius: BorderRadius.circular(3),
+      ),
     );
     final card = Container(
       decoration: BoxDecoration(

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+
 import '../../brand/brand_config.dart';
 
 /// Feedback & Support: the customer submits feedback or a complaint, then

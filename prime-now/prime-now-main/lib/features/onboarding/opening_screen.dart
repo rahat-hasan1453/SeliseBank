@@ -454,7 +454,8 @@ class _OpeningViewState extends State<OpeningView> {
         FlowQuestion(
           key: const ValueKey('link'),
           title: 'Welcome back, ${_f.greetName}. You already bank with us.',
-          subtitle: 'We’ll link your ${Brand.bank} account to ${Brand.app}. The code goes to the number on your bank record.',
+          subtitle:
+              'We’ll link your ${Brand.bank} account to ${Brand.app}. The code goes to the number on your bank record.',
         ),
         const SizedBox(height: 14),
         ReadOut([('Number on record', _f.nid?.recordPhone ?? '')]),
@@ -840,11 +841,7 @@ class _FixNidState extends State<_FixNid> {
           label: 'Save',
           expand: true,
           onPressed: () => Navigator.of(context).pop(
-            widget.record.copyWith(
-              name: _name.text.trim().toUpperCase(),
-              nid: _nid.text.trim(),
-              dob: _dob.text.trim(),
-            ),
+            widget.record.copyWith(name: _name.text.trim().toUpperCase(), nid: _nid.text.trim(), dob: _dob.text.trim()),
           ),
         ),
       ],

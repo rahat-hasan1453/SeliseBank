@@ -271,7 +271,7 @@ void closeSheets(BuildContext context) =>
 
 /// The app's mPIN sheet.
 Future<bool> confirmMpin(BuildContext context, {required String line}) async =>
-    await showMpinCheck(context,scrimAlpha: .5, line: line, glyph: PNGlyph.send, color: PNPalette.neon) == true;
+    await showMpinCheck(context, scrimAlpha: .5, line: line, glyph: PNGlyph.send, color: PNPalette.neon) == true;
 
 String famRef() => 'FR${26286000 + math.Random().nextInt(999)}';
 
@@ -331,7 +331,9 @@ Widget whoAvatar(FamilyState f, String who, {double size = 40}) => who == 'you'
           color: Colors.white.withValues(alpha: .12),
           border: Border.all(color: Colors.white.withValues(alpha: .3)),
         ),
-        child: Center(child: PNIcon(PNGlyph.user, size: size * .42, color: Colors.white)),
+        child: Center(
+          child: PNIcon(PNGlyph.user, size: size * .42, color: Colors.white),
+        ),
       )
     : KidAvatar(f.kid(who) ?? sampleKids.firstWhere((k) => k.id == who), size: size);
 
@@ -388,67 +390,66 @@ Future<void> openHistorySheet(
   required String title,
   required List<HistoryEntry> rows,
   required ({PNGlyph glyph, String title, String line}) empty,
-}) =>
-    showFamSheet<void>(
-      context,
-      tall: true,
-      builder: (ctx) {
-        final c = ctx.pn.colors;
-        return SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SheetTop(title),
-              const SizedBox(height: 12),
-              if (rows.isEmpty)
-                EmptyCard(glyph: empty.glyph, title: empty.title, line: empty.line)
-              else
-                FamGlass(
-                  padding: EdgeInsets.zero,
-                  child: Column(
-                    children: [
-                      for (final (i, r) in rows.indexed) ...[
-                        if (i > 0) Divider(height: 1, thickness: 1, color: Colors.white.withValues(alpha: .1)),
-                        PNPressable(
-                          onTap: r.onTap,
-                          scale: .99,
-                          semanticLabel: '${r.title}, ${r.line}',
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                            child: Row(
-                              children: [
-                                r.leading,
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        r.title,
-                                        style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 14.5),
-                                      ),
-                                      Text(r.line, style: PNTypography.caption1.copyWith(color: c.textSecondary)),
-                                    ],
+}) => showFamSheet<void>(
+  context,
+  tall: true,
+  builder: (ctx) {
+    final c = ctx.pn.colors;
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetTop(title),
+          const SizedBox(height: 12),
+          if (rows.isEmpty)
+            EmptyCard(glyph: empty.glyph, title: empty.title, line: empty.line)
+          else
+            FamGlass(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  for (final (i, r) in rows.indexed) ...[
+                    if (i > 0) Divider(height: 1, thickness: 1, color: Colors.white.withValues(alpha: .1)),
+                    PNPressable(
+                      onTap: r.onTap,
+                      scale: .99,
+                      semanticLabel: '${r.title}, ${r.line}',
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                        child: Row(
+                          children: [
+                            r.leading,
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    r.title,
+                                    style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 14.5),
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(r.amount, style: PNTypography.caption1Semi.copyWith(color: c.textPrimary)),
-                                const SizedBox(width: 4),
-                                PNIcon(PNGlyph.chevronRight, size: 14, color: c.textSecondary),
-                              ],
+                                  Text(r.line, style: PNTypography.caption1.copyWith(color: c.textSecondary)),
+                                ],
+                              ),
                             ),
-                          ),
+                            const SizedBox(width: 8),
+                            Text(r.amount, style: PNTypography.caption1Semi.copyWith(color: c.textPrimary)),
+                            const SizedBox(width: 4),
+                            PNIcon(PNGlyph.chevronRight, size: 14, color: c.textSecondary),
+                          ],
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-              const SizedBox(height: 12),
-            ],
-          ),
-        );
-      },
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
     );
+  },
+);
 
 /// "Active N ……… 🕒 History": the header of every Part 2 tab.
 class ActiveHeader extends StatelessWidget {
@@ -495,7 +496,10 @@ class NoteLine extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(padding: const EdgeInsets.only(top: 2), child: PNIcon(glyph, size: 15, color: c.textSecondary)),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: PNIcon(glyph, size: 15, color: c.textSecondary),
+        ),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -525,7 +529,9 @@ class KvRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13))),
+          Expanded(
+            child: Text(label, style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13)),
+          ),
           Text(value, style: PNTypography.caption1Semi.copyWith(color: c.textPrimary, fontSize: 13)),
         ],
       ),
@@ -542,5 +548,10 @@ class SheetLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => trailing == null
       ? ObLabel(text)
-      : Row(children: [Expanded(child: ObLabel(text)), trailing!]);
+      : Row(
+          children: [
+            Expanded(child: ObLabel(text)),
+            trailing!,
+          ],
+        );
 }

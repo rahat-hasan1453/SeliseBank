@@ -231,7 +231,9 @@ class FeedbackWidget extends StatelessWidget {
           const _Header(),
           const SizedBox(height: 4),
           Text(
-            AppRelease.isAlpha ? '${Brand.app} is in alpha. Your feedback shapes it.' : 'Your feedback shapes ${Brand.app}.',
+            AppRelease.isAlpha
+                ? '${Brand.app} is in alpha. Your feedback shapes it.'
+                : 'Your feedback shapes ${Brand.app}.',
             style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 12),
           ),
           const SizedBox(height: 12),
@@ -284,8 +286,7 @@ class FeedbackWidget extends StatelessWidget {
               ),
             )
           else
-            for (final s in recent)
-              _SubmissionRow(submission: s, onTap: () => open(FeedbackAction.submission(s.id))),
+            for (final s in recent) _SubmissionRow(submission: s, onTap: () => open(FeedbackAction.submission(s.id))),
         ],
       ),
     );

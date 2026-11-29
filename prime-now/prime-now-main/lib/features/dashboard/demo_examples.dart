@@ -61,11 +61,10 @@ class _DemoExamplesState extends State<DemoExamples> {
                     padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
                     child: Row(
                       children: [
-                        Expanded(child: Text(t.title, style: PNTypography.bodySemi.copyWith(color: c.textPrimary))),
-                        Text(
-                          t.options[t.picked()].$1,
-                          style: PNTypography.caption1.copyWith(color: c.textSecondary),
+                        Expanded(
+                          child: Text(t.title, style: PNTypography.bodySemi.copyWith(color: c.textPrimary)),
                         ),
+                        Text(t.options[t.picked()].$1, style: PNTypography.caption1.copyWith(color: c.textSecondary)),
                         const SizedBox(width: 6),
                         PNIcon(PNGlyph.chevronRight, size: 16, color: c.textSecondary),
                       ],

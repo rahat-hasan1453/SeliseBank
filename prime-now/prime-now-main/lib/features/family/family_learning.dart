@@ -16,6 +16,7 @@ import 'family_ui.dart';
 
 const _wd = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 /// "Fri 31 Oct".
 String dueLabel(DateTime d) => '${_wd[d.weekday - 1]} ${d.day} ${_mo[d.month - 1]}';
 
@@ -69,7 +70,9 @@ class LessonArt extends StatelessWidget {
                   borderRadius: BorderRadius.circular(height * .14),
                   boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4))],
                 ),
-                child: Center(child: PNIcon(lesson.glyph, size: height * .22, color: const Color(0xFF2A1D3A))),
+                child: Center(
+                  child: PNIcon(lesson.glyph, size: height * .22, color: const Color(0xFF2A1D3A)),
+                ),
               ),
             ),
             if (chip)
@@ -78,14 +81,14 @@ class LessonArt extends StatelessWidget {
                 top: 8,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: const Color(0xCC1E1530),
-                    borderRadius: BorderRadius.circular(9),
-                  ),
+                  decoration: BoxDecoration(color: const Color(0xCC1E1530), borderRadius: BorderRadius.circular(9)),
                   child: Text(
                     big ? '${levelLabel(lesson.level)} · ${lesson.minutes} min' : levelLabel(lesson.level),
-                    style: PNTypography.caption2.copyWith(color: Colors.white,
-                      fontWeight: FontWeight.w600, fontSize: 11),
+                    style: PNTypography.caption2.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ),
@@ -201,8 +204,11 @@ Future<void> openLessonSheet(BuildContext context, FamilyHost host, LibLesson le
                 style: PNTypography.titleL.copyWith(color: c.textPrimary, fontSize: 20),
               ),
               const SizedBox(height: 4),
-              Text(lesson.sub, textAlign: TextAlign.center,
-                style: PNTypography.caption1.copyWith(color: c.textSecondary)),
+              Text(
+                lesson.sub,
+                textAlign: TextAlign.center,
+                style: PNTypography.caption1.copyWith(color: c.textSecondary),
+              ),
               const ObLabel('What they’ll learn'),
               for (final l in lesson.learn)
                 Padding(
@@ -211,7 +217,9 @@ Future<void> openLessonSheet(BuildContext context, FamilyHost host, LibLesson le
                     children: [
                       PNIcon(PNGlyph.check, size: 16, color: c.textPrimary),
                       const SizedBox(width: 10),
-                      Expanded(child: Text(l, style: PNTypography.body.copyWith(color: c.textPrimary, fontSize: 14))),
+                      Expanded(
+                        child: Text(l, style: PNTypography.body.copyWith(color: c.textPrimary, fontSize: 14)),
+                      ),
                     ],
                   ),
                 ),
@@ -231,7 +239,9 @@ Future<void> openAssignLesson(BuildContext context, FamilyHost host, LibLesson l
     Navigator.of(context).push(
       CupertinoPageRoute<void>(
         fullscreenDialog: true,
-        builder: (_) => ObPage(child: AssignLessonFlow(host: host, lesson: lesson, forKid: forKid)),
+        builder: (_) => ObPage(
+          child: AssignLessonFlow(host: host, lesson: lesson, forKid: forKid),
+        ),
       ),
     );
 
@@ -250,7 +260,10 @@ class AssignLessonFlow extends StatefulWidget {
 class _AssignLessonFlowState extends State<AssignLessonFlow> {
   FamilyState get _f => widget.host.family;
   LibLesson get _l => widget.lesson;
-  late final List<Kid> _free = [for (final k in _f.kids) if (!hasLesson(_f, k.id, _l.id)) k];
+  late final List<Kid> _free = [
+    for (final k in _f.kids)
+      if (!hasLesson(_f, k.id, _l.id)) k,
+  ];
   late final Set<String> _kids = {
     if (widget.forKid != null && _free.any((k) => k.id == widget.forKid)) widget.forKid!,
     if (_free.length == 1) _free.first.id,
@@ -276,7 +289,10 @@ class _AssignLessonFlowState extends State<AssignLessonFlow> {
     });
   }
 
-  List<Kid> get _chosen => [for (final k in _f.kids) if (_kids.contains(k.id)) k];
+  List<Kid> get _chosen => [
+    for (final k in _f.kids)
+      if (_kids.contains(k.id)) k,
+  ];
 
   Future<void> _assign() async {
     final r = _reward ?? 0;
@@ -455,8 +471,10 @@ class _AssignLessonFlowState extends State<AssignLessonFlow> {
                     PNIcon(PNGlyph.calendar, size: 18, color: c.textPrimary),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text('Pick a date',
-                        style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
+                      child: Text(
+                        'Pick a date',
+                        style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15),
+                      ),
                     ),
                     PNIcon(PNGlyph.chevronRight, size: 16, color: c.textSecondary),
                   ],
@@ -489,7 +507,10 @@ class _AssignLessonFlowState extends State<AssignLessonFlow> {
                       child: Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: k.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                            TextSpan(
+                              text: k.name,
+                              style: const TextStyle(fontWeight: FontWeight.w700),
+                            ),
                             TextSpan(
                               text: (_reward ?? 0) == 0
                                   ? ' takes it, no reward'
@@ -533,7 +554,12 @@ class _AssignLessonFlowState extends State<AssignLessonFlow> {
               if (!_kids.remove(k.id)) _kids.add(k.id);
             }),
       scale: .99,
-      semanticLabel: '${k.name}${locked ? ', ${lockLine.toLowerCase()}' : on ? ', chosen' : ''}',
+      semanticLabel:
+          '${k.name}${locked
+              ? ', ${lockLine.toLowerCase()}'
+              : on
+              ? ', chosen'
+              : ''}',
       child: Opacity(
         opacity: locked ? .6 : 1,
         child: Padding(
@@ -548,8 +574,7 @@ class _AssignLessonFlowState extends State<AssignLessonFlow> {
                   children: [
                     Text(k.name, style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15.5)),
                     if (locked)
-                      Text(lockLine,
-                        style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 12.5))
+                      Text(lockLine, style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 12.5))
                     else if (young)
                       Row(
                         children: [
@@ -610,7 +635,9 @@ class _AssignLessonFlowState extends State<AssignLessonFlow> {
   Widget build(BuildContext context) => Column(
     children: [
       FlowHeader(title: 'Assign', accent: ' Lesson', onClose: _close),
-      Expanded(child: ObConversation(stepKey: _step, dock: _dock(), children: [..._pins(), ..._body()])),
+      Expanded(
+        child: ObConversation(stepKey: _step, dock: _dock(), children: [..._pins(), ..._body()]),
+      ),
     ],
   );
 }
@@ -673,10 +700,7 @@ class KidLessonCard extends StatelessWidget {
                 ),
                 // A lapsed reward isn't coming: its amount is in the status line only.
                 if (lesson.amount > 0 && lesson.state != LessonState.lapsed)
-                  Text(
-                    tk(lesson.amount),
-                    style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15),
-                  ),
+                  Text(tk(lesson.amount), style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
               ],
             ),
             Padding(
@@ -724,6 +748,7 @@ class _KidLessonSheetState extends State<_KidLessonSheet> {
   FamilyState get _f => widget.host.family;
   KidLesson get _l => widget.l;
   Kid get _k => _f.kid(_l.kid) ?? sampleKids.firstWhere((k) => k.id == _l.kid);
+
   /// The reward to approve: never below ৳50 (no "Approve ৳0").
   late int _amount = _l.amount < 50 ? 50 : _l.amount;
 
@@ -833,8 +858,10 @@ class _KidLessonSheetState extends State<_KidLessonSheet> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('Progress',
-                        style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13)),
+                      child: Text(
+                        'Progress',
+                        style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13),
+                      ),
                     ),
                     Text(
                       '${_l.done} of ${_l.of} parts',
@@ -939,7 +966,11 @@ Future<void> openLessonHistory(BuildContext context, FamilyHost host, String kid
   return openHistorySheet(
     context,
     title: '${k.possessive} lesson history',
-    empty: (glyph: PNGlyph.bookOpen, title: 'No finished lessons yet', line: 'Lessons ${k.name} finishes show up here.'),
+    empty: (
+      glyph: PNGlyph.bookOpen,
+      title: 'No finished lessons yet',
+      line: 'Lessons ${k.name} finishes show up here.',
+    ),
     rows: [
       for (final l in past)
         (
@@ -957,7 +988,8 @@ Future<void> openLessonHistory(BuildContext context, FamilyHost host, String kid
 Widget learningEmpty(FamilyState f, Kid k) => EmptyCard(
   glyph: PNGlyph.bookOpen,
   title: 'No lessons right now',
-  line: 'When ${k.name} starts a lesson, it shows here.'
+  line:
+      'When ${k.name} starts a lesson, it shows here.'
       '${f.lessonsOf(k.id, past: true).isNotEmpty ? ' Finished ones are in History.' : ''}',
 );
 
@@ -978,7 +1010,10 @@ class _LessonsPageState extends State<LessonsPage> {
   @override
   Widget build(BuildContext context) {
     final c = context.pn.colors;
-    final list = [for (final l in lessonLibrary) if (_level == null || l.level == _level) l];
+    final list = [
+      for (final l in lessonLibrary)
+        if (_level == null || l.level == _level) l,
+    ];
     Widget chip(String label, LessonLevel? lv) {
       final on = _level == lv;
       return PNPressable(
@@ -1049,5 +1084,9 @@ class _LessonsPageState extends State<LessonsPage> {
 /// The landing's Lessons "See all", or Add new → A lesson from a child's
 /// profile ([forKid]).
 void openLessonsPage(BuildContext context, FamilyHost host, {String? forKid}) => Navigator.of(context).push(
-  CupertinoPageRoute<void>(builder: (_) => ObPage(child: LessonsPage(host: host, forKid: forKid))),
+  CupertinoPageRoute<void>(
+    builder: (_) => ObPage(
+      child: LessonsPage(host: host, forKid: forKid),
+    ),
+  ),
 );

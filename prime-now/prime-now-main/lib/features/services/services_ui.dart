@@ -79,8 +79,7 @@ class _PickQuestionState<T> extends State<PickQuestion<T>> {
             child: Column(
               children: [
                 for (final (i, it) in widget.items.indexed) ...[
-                  if (i > 0)
-                    fading(Divider(height: 1, thickness: 1, color: c.textPrimary.withValues(alpha: .1))),
+                  if (i > 0) fading(Divider(height: 1, thickness: 1, color: c.textPrimary.withValues(alpha: .1))),
                   _maybeFade(it.value == _tapped, fading, _OptionRow(item: it, lit: it.value == _tapped, onTap: _tap)),
                 ],
               ],
@@ -255,7 +254,10 @@ class CertificatePaper extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Image.asset(DashAssets.logo, height: 22 * k),
-                  Text('${Brand.app}', style: PNTypography.bodySemi.copyWith(color: _brand, fontSize: 13 * k)),
+                  Text(
+                    '${Brand.app}',
+                    style: PNTypography.bodySemi.copyWith(color: _brand, fontSize: 13 * k),
+                  ),
                 ],
               ),
               SizedBox(height: 4 * k),
@@ -276,7 +278,10 @@ class CertificatePaper extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(width: 120 * k, child: Text(l.toUpperCase(), style: label)),
+                      SizedBox(
+                        width: 120 * k,
+                        child: Text(l.toUpperCase(), style: label),
+                      ),
                       Expanded(child: Text(v, style: value)),
                     ],
                   ),

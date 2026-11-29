@@ -34,7 +34,11 @@ class _MyExpenditureState extends State<MyExpenditure> {
       children: [
         Row(
           children: [
-            Container(width: 7, height: 7, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+            Container(
+              width: 7,
+              height: 7,
+              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+            ),
             const SizedBox(width: 6),
             Text(label, style: PNTypography.caption1.copyWith(color: c.textPrimary)),
           ],
@@ -53,7 +57,10 @@ class _MyExpenditureState extends State<MyExpenditure> {
           Row(
             children: [
               Expanded(
-                child: Text('My Expenditure', style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 18)),
+                child: Text(
+                  'My Expenditure',
+                  style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 18),
+                ),
               ),
               PNIconButton(
                 icon: PNGlyph.close,
@@ -69,7 +76,9 @@ class _MyExpenditureState extends State<MyExpenditure> {
             children: [
               for (final (i, (label, _)) in MyExpenditure.periods.indexed) ...[
                 if (i > 0) const SizedBox(width: 8),
-                Expanded(child: _Period(label: label, on: i == _picked, onTap: () => setState(() => _picked = i))),
+                Expanded(
+                  child: _Period(label: label, on: i == _picked, onTap: () => setState(() => _picked = i)),
+                ),
               ],
             ],
           ),

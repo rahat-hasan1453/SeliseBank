@@ -91,7 +91,10 @@ class LoanWidget extends StatelessWidget {
           chip: const LoanChip('Overdue', tone: LoanTone.red),
           body: [
             Text('${shortInvoice(l.invoice.no)} · ${l.late(_today)}', maxLines: 1, style: muted),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(takaExact(l.repay), style: _big(context))),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(takaExact(l.repay), style: _big(context)),
+            ),
             const SizedBox(height: 6),
             LoanPill(label: 'Add money', light: true, height: 30, onTap: _addMoney),
           ],
@@ -103,7 +106,10 @@ class LoanWidget extends StatelessWidget {
           chip: LoanChip(d == 0 ? 'Today' : '$d day${d == 1 ? '' : 's'}', tone: LoanTone.amber),
           body: [
             Text('Auto-repays ${loanDate(l.due)}', maxLines: 1, style: muted),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(takaExact(l.repay), style: _big(context))),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(takaExact(l.repay), style: _big(context)),
+            ),
             const SizedBox(height: 2),
             Text(
               'Add ${taka(book.shortfall(l))} to $repayAccount',
@@ -118,7 +124,10 @@ class LoanWidget extends StatelessWidget {
         return card(
           body: [
             Text('Available', style: muted),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(taka(_available), style: _big(context))),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(taka(_available), style: _big(context)),
+            ),
             const SizedBox(height: 6),
             LimitBar(used: book.used(hishabee), limit: hishabee.limit, height: 6),
             const SizedBox(height: 6),
@@ -164,8 +173,7 @@ class LoanWidget extends StatelessWidget {
         ?chip,
       ],
     );
-    Text strong(String s) =>
-        Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: _big(context, 17));
+    Text strong(String s) => Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: _big(context, 17));
     switch (book.card) {
       case LoanCard.overdue:
         final l = book.overdue.first;
@@ -229,10 +237,7 @@ class LoanWidget extends StatelessWidget {
           Row(
             children: [
               Expanded(child: Text('Used ${taka(book.used(hishabee))}', style: muted)),
-              Text(
-                '${taka(_available)} available',
-                style: PNTypography.caption2Medium.copyWith(color: c.accentWord),
-              ),
+              Text('${taka(_available)} available', style: PNTypography.caption2Medium.copyWith(color: c.accentWord)),
             ],
           ),
           const SizedBox(height: 5),
@@ -269,7 +274,12 @@ class LoanWidget extends StatelessWidget {
           const Spacer(),
           Align(
             alignment: Alignment.centerRight,
-            child: LoanPill(label: LoanAction.seeLimit, light: true, height: 36, onTap: () => open(LoanAction.seeLimit)),
+            child: LoanPill(
+              label: LoanAction.seeLimit,
+              light: true,
+              height: 36,
+              onTap: () => open(LoanAction.seeLimit),
+            ),
           ),
         ]);
     }
@@ -305,7 +315,9 @@ class LoanWidget extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          if (!setUp) ..._pitch(context) else ...[
+          if (!setUp)
+            ..._pitch(context)
+          else ...[
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -334,11 +346,14 @@ class LoanWidget extends StatelessWidget {
             const SizedBox(height: 12),
             if (active.isNotEmpty) ...[
               Text('Coming up', style: PNTypography.caption1Semi.copyWith(color: c.textPrimary)),
-              for (final l in active.take(3)) _UpcomingRow(loan: l, today: _today, onTap: () => open(LoanAction.loan(l.id))),
+              for (final l in active.take(3))
+                _UpcomingRow(loan: l, today: _today, onTap: () => open(LoanAction.loan(l.id))),
               const Spacer(),
               Row(
                 children: [
-                  Expanded(child: LoanPill(label: 'Add money', height: 38, onTap: _addMoney)),
+                  Expanded(
+                    child: LoanPill(label: 'Add money', height: 38, onTap: _addMoney),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: LoanPill(
@@ -391,7 +406,9 @@ class LoanWidget extends StatelessWidget {
               child: Text('$n', style: PNTypography.caption2Medium.copyWith(color: c.textPrimary)),
             ),
             const SizedBox(width: 10),
-            Expanded(child: Text(s, style: PNTypography.caption1.copyWith(color: c.textPrimary, fontSize: 14))),
+            Expanded(
+              child: Text(s, style: PNTypography.caption1.copyWith(color: c.textPrimary, fontSize: 14)),
+            ),
           ],
         ),
         const SizedBox(height: 10),
@@ -447,17 +464,14 @@ class _UpcomingRow extends StatelessWidget {
                 ],
               ),
             ),
-            LoanChip(
-              switch (l.status(today)) {
-                LoanStatus.dueSoon => () {
-                  final d = l.daysLeft(today);
-                  return d == 0 ? 'Today' : '$d day${d == 1 ? '' : 's'}';
-                }(),
-                LoanStatus.overdue => 'Overdue',
-                _ => 'Active',
-              },
-              tone: toneOf(l.status(today)),
-            ),
+            LoanChip(switch (l.status(today)) {
+              LoanStatus.dueSoon => () {
+                final d = l.daysLeft(today);
+                return d == 0 ? 'Today' : '$d day${d == 1 ? '' : 's'}';
+              }(),
+              LoanStatus.overdue => 'Overdue',
+              _ => 'Active',
+            }, tone: toneOf(l.status(today))),
           ],
         ),
       ),

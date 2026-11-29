@@ -82,8 +82,7 @@ class HomeDataState extends ChangeNotifier {
 
   /// A brand-new account (Day 1), for a preview outside Home: it leaves the
   /// app's Bennys as they are (only Home's own data switches them).
-  factory HomeDataState.day1(CardController card) =>
-      HomeDataState(card: card)..apply(HomeStage.day1, bennys: false);
+  factory HomeDataState.day1(CardController card) => HomeDataState(card: card)..apply(HomeStage.day1, bennys: false);
 
   final CardController card;
   HomeStage stage;

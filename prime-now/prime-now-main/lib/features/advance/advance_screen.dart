@@ -445,9 +445,7 @@ class _AdvanceScreenState extends State<AdvanceScreen> {
                     _Pill(
                       title: p.name,
                       line: _planLine(p),
-                      trailing: p.months == 1
-                          ? advanceTaka(p.total)
-                          : '${advanceTaka(p.instalment)} × ${p.months}',
+                      trailing: p.months == 1 ? advanceTaka(p.total) : '${advanceTaka(p.instalment)} × ${p.months}',
                       selected: p.months == _months,
                       unavailable: p.blocked,
                       reasonBelow: true,
@@ -747,9 +745,17 @@ class _Empty extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(22, top, 22, 0),
       child: Column(
         children: [
-          Text(title, textAlign: TextAlign.center, style: PNTypography.titleL.copyWith(color: c.textPrimary)),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: PNTypography.titleL.copyWith(color: c.textPrimary),
+          ),
           const SizedBox(height: 6),
-          Text(text, textAlign: TextAlign.center, style: PNTypography.caption1.copyWith(color: c.textSecondary)),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: PNTypography.caption1.copyWith(color: c.textSecondary),
+          ),
         ],
       ),
     );
@@ -1186,10 +1192,7 @@ class _PaymentRow extends StatelessWidget {
                         ? const PNIcon(PNGlyph.check, size: 12, color: PNPalette.ink, stroke: 3)
                         : Text('${p.n}', style: PNTypography.caption2Medium.copyWith(color: ink, height: 1)),
                   ),
-                  if (!last)
-                    Expanded(
-                      child: Container(width: 1.5, color: c.textPrimary.withValues(alpha: .2)),
-                    ),
+                  if (!last) Expanded(child: Container(width: 1.5, color: c.textPrimary.withValues(alpha: .2))),
                 ],
               ),
             ),
@@ -1305,7 +1308,10 @@ class _FdPlate extends StatelessWidget {
     height: size,
     alignment: Alignment.center,
     decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-    child: Text('FD', style: PNTypography.caption3Semi.copyWith(color: PNPalette.ink, fontSize: size * .27)),
+    child: Text(
+      'FD',
+      style: PNTypography.caption3Semi.copyWith(color: PNPalette.ink, fontSize: size * .27),
+    ),
   );
 }
 
@@ -1428,7 +1434,9 @@ class _OptionCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          color: selected ? context.pn.colors.accent.withAlpha(0xD9) : Colors.white.withValues(alpha: c.isDark ? .13 : .55),
+          color: selected
+              ? context.pn.colors.accent.withAlpha(0xD9)
+              : Colors.white.withValues(alpha: c.isDark ? .13 : .55),
           border: Border.all(color: Colors.white.withValues(alpha: selected ? .35 : (c.isDark ? .24 : .7))),
         ),
         child: Column(

@@ -31,7 +31,9 @@ class BusinessSeal extends StatelessWidget {
           child: SizedBox(
             width: size,
             height: size,
-            child: CustomPaint(painter: _SealPainter(name: n, alpha: alpha, scale: size / 136)),
+            child: CustomPaint(
+              painter: _SealPainter(name: n, alpha: alpha, scale: size / 136),
+            ),
           ),
         ),
       ),
@@ -138,13 +140,7 @@ class BusinessMotif extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     return IgnorePointer(
       child: Stack(
-        children: [
-          Positioned(
-            right: -38,
-            top: top + 6,
-            child: const BusinessSeal(size: 120, alpha: .22, angle: -.2),
-          ),
-        ],
+        children: [Positioned(right: -38, top: top + 6, child: const BusinessSeal(size: 120, alpha: .22, angle: -.2))],
       ),
     );
   }

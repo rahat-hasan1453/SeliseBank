@@ -517,7 +517,11 @@ Future<(Repeat?,)?> pickRepeat(
   required DateTime today,
   bool scrim = true,
   bool daily = false,
-}) => showStackedSheet<(Repeat?,)>(context, (ctx) => _RepeatSheet(draft: draft, daily: daily), scrim: scrim);
+}) => showStackedSheet<(Repeat?,)>(
+  context,
+  (ctx) => _RepeatSheet(draft: draft, daily: daily),
+  scrim: scrim,
+);
 
 class _RepeatSheet extends StatelessWidget {
   const _RepeatSheet({required this.draft, this.daily = false});
@@ -761,7 +765,9 @@ class _EndSheet extends StatelessWidget {
             initial: draft.end ?? DateTime(s.year + 1, s.month, s.day),
             today: today,
             title: 'Ends on',
-            subtitle: task ? 'The last day is on or before this date.' : 'The last payment goes on or before this date.',
+            subtitle: task
+                ? 'The last day is on or before this date.'
+                : 'The last payment goes on or before this date.',
             after: s,
             task: task,
           );

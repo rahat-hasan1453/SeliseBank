@@ -11,8 +11,10 @@ import 'transfer_keypad.dart';
 /// cancelling it) the 4-digit PIN. Returns true when confirmed. [verb] is what
 /// the money does: "to send ৳500" (the default), "to pay ৳500" for a bill.
 /// Mock: any 4 digits are accepted.
-Future<bool?> showPinSheet(BuildContext context, {required int amount, String verb = 'send'}) =>
-    showGlassSheet<bool>(context, builder: (_) => _PinSheet(amount: amount, verb: verb));
+Future<bool?> showPinSheet(BuildContext context, {required int amount, String verb = 'send'}) => showGlassSheet<bool>(
+  context,
+  builder: (_) => _PinSheet(amount: amount, verb: verb),
+);
 
 class _PinSheet extends StatefulWidget {
   const _PinSheet({required this.amount, required this.verb});

@@ -45,7 +45,11 @@ class LimitBar extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (f > 0) Expanded(flex: (f * 1000).round(), child: ColoredBox(color: c.textPrimary)),
+            if (f > 0)
+              Expanded(
+                flex: (f * 1000).round(),
+                child: ColoredBox(color: c.textPrimary),
+              ),
             if (f < 1)
               Expanded(
                 flex: ((1 - f) * 1000).round(),
@@ -139,7 +143,14 @@ class LoanGlass extends StatelessWidget {
 /// A pill button; [light] is the primary one (light fill, dark text). Null
 /// [onTap]: dimmed.
 class LoanPill extends StatelessWidget {
-  const LoanPill({super.key, required this.label, required this.onTap, this.light = false, this.height = 40, this.glyph});
+  const LoanPill({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.light = false,
+    this.height = 40,
+    this.glyph,
+  });
   final String label;
   final VoidCallback? onTap;
   final bool light;

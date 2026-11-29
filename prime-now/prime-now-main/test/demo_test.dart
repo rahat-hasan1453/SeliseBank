@@ -56,6 +56,8 @@ void main() {
 
   testWidgets('the picker sets Home\'s background, for the tab bar versions too', (t) async {
     await _pump(t);
+    // The background chips sit under the version list: scroll them into view.
+    await t.scrollUntilVisible(find.text('Silk'), 200);
     await t.tap(find.text('Silk'));
     await t.pump(const Duration(milliseconds: 200));
     expect(FeatureFlags.homeBackground, HomeBackground.silk);
@@ -64,6 +66,7 @@ void main() {
     expect(t.widget<PNAmbient>(find.byType(PNAmbient)).style, PNAmbientStyle.silk);
     await t.tap(find.text('Versions'));
     await t.pump(const Duration(milliseconds: 200));
+    await t.scrollUntilVisible(find.text('Mesh'), 200);
     await t.tap(find.text('Mesh'));
     await t.pump(const Duration(milliseconds: 200));
     await t.tap(find.text(DemoVersion.grid.title));

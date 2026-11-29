@@ -12,6 +12,14 @@ import 'design_system/design_system.dart';
 void main() => runApp(const DemoApp());
 
 enum DemoVersion {
+  frost(
+    title: 'Frost (dark Home)',
+    note: 'The navy hero over moving light, then a dark sheet of frosted cards.',
+  ),
+  hybrid(
+    title: 'Hybrid (new Home)',
+    note: 'Glass account cards with spending, quick actions, the card wallet and recent transactions.',
+  ),
   grid(title: 'Tab bar + grid menu', note: 'The tab bar; More opens a panel of apps that grows out of it.'),
   wheel(title: 'Tab bar + wheel menu', note: 'The tab bar; More opens a wheel on the right edge. Drag to turn it.'),
   rail(
@@ -37,6 +45,10 @@ enum DemoVersion {
         FeatureFlags.moreMenu = MoreMenuStyle.wheel;
       case DemoVersion.rail:
         FeatureFlags.layout = AppLayout.skeleton;
+      case DemoVersion.hybrid:
+        FeatureFlags.layout = AppLayout.hybrid;
+      case DemoVersion.frost:
+        FeatureFlags.layout = AppLayout.frost;
     }
   }
 }

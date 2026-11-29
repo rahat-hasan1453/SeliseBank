@@ -5,6 +5,8 @@ import 'design_system/design_system.dart';
 import 'brand/feature_flags.dart';
 import 'features/dashboard/dashboard_screen.dart';
 import 'features/home/home_skeleton.dart';
+import 'features/home/home_frost.dart';
+import 'features/home/home_hybrid.dart';
 import 'features/onboarding/onboarding_flow.dart';
 import 'gallery/gallery_app.dart';
 import 'gallery/widget_lab.dart';
@@ -46,16 +48,17 @@ class _PrimeNowAppState extends State<PrimeNowApp> {
           // Animations: below Full the decorative loops stand still (they
           // follow disableAnimations); Off also zeroes every PNMotion time.
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              disableAnimations: MediaQuery.of(context).disableAnimations || !PNMotion.decorative,
-            ),
+            data: MediaQuery.of(context)
+                .copyWith(disableAnimations: MediaQuery.of(context).disableAnimations || !PNMotion.decorative),
             child: child!,
           ),
           debugShowCheckedModeBanner: false,
           // Colorful (the light slot) is Transparent with coloured app glyphs.
           theme: PNTheme.colorful(skin: _settings.skin),
           darkTheme: PNTheme.dark(skin: _settings.skin),
-          themeMode: _settings.themeMode,
+          // The app is dark only (the frost Home); the light themes stay in
+          // the code for the gallery and the older Homes.
+          themeMode: ThemeMode.dark,
           // Switching Transparent ⇄ Colorful cross-fades the colours.
           themeAnimationDuration: const Duration(milliseconds: 450),
           themeAnimationCurve: Curves.easeInOut,
@@ -69,8 +72,12 @@ class _PrimeNowAppState extends State<PrimeNowApp> {
             '/widget-lab' => MaterialPageRoute<void>(settings: s, builder: (_) => const WidgetLab()),
             _ => RootRoute<void>(
               settings: s,
-              builder: (_) => FeatureFlags.layout == AppLayout.skeleton
+              builder: (_) => FeatureFlags.layout == AppLayout.frost
+                  ? const HomeFrost()
+                  : FeatureFlags.layout == AppLayout.skeleton
                   ? const HomeSkeleton()
+                  : FeatureFlags.layout == AppLayout.hybrid
+                  ? const HomeHybrid()
                   : widget.onboarding
                   ? const OnboardingFlow()
                   : const DashboardScreen(),

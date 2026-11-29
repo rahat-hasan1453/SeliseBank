@@ -8,6 +8,15 @@ enum AppLayout {
 
   /// The Home built so far: onboarding, the card pocket, widgets and the Dock.
   legacy,
+
+  /// The Hybrid Home: glass Account / Loan / Deposit tabs, swipeable account
+  /// cards with a spending line, quick actions, the card wallet and recent
+  /// transactions, on the moving background with the floating tab bar.
+  hybrid,
+
+  /// The dark Home (Figma Homepage 270:28718): a navy hero over moving light,
+  /// then a dark sheet of frosted cards.
+  frost,
 }
 
 /// How Home is navigated.
@@ -73,7 +82,7 @@ abstract final class FeatureFlags {
   static bool on(PNApp app) => enabled.contains(app);
 
   /// The Home the app opens.
-  static AppLayout layout = AppLayout.skeleton;
+  static AppLayout layout = AppLayout.frost;
 
   /// The Home navigation in effect (legacy Home only).
   static HomeNavStyle homeNav = HomeNavStyle.tabBar;

@@ -614,12 +614,7 @@ class _KindChip extends StatelessWidget {
 /// A bill paid before: logo, its name (or the saved bill's nickname), the
 /// number, the last amount and when. No star: bills are saved from the receipt.
 class _RecentRow extends StatelessWidget {
-  const _RecentRow({
-    required this.recent,
-    required this.favorite,
-    required this.now,
-    required this.onTap,
-  });
+  const _RecentRow({required this.recent, required this.favorite, required this.now, required this.onTap});
   final RecentBill recent;
   final SavedBiller? favorite;
   final DateTime now;

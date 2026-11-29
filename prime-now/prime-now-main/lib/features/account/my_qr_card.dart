@@ -56,7 +56,11 @@ class MyQrCard extends StatelessWidget {
           ),
           // Whose it is, under the code: it balances the logos above.
           const SizedBox(height: 18),
-          Text(who, textAlign: TextAlign.center, style: PNTypography.title.copyWith(color: _ink)),
+          Text(
+            who,
+            textAlign: TextAlign.center,
+            style: PNTypography.title.copyWith(color: _ink),
+          ),
           const SizedBox(height: 1),
           Text('${Brand.app} •• $last4', style: PNTypography.caption1.copyWith(color: _grey)),
         ],

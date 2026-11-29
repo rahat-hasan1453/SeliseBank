@@ -17,7 +17,11 @@ enum PNAmbientStyle {
 
   /// One ribbon of colour folding slowly across the top of a near-white,
   /// grainy screen (`shaders/ambient_silk.frag`).
-  silk('shaders/ambient_silk.frag');
+  silk('shaders/ambient_silk.frag'),
+
+  /// Dark: broad beams of blue light drifting across deep navy, behind the
+  /// dark Home's hero (`shaders/ambient_hero.frag`).
+  hero('shaders/ambient_hero.frag');
 
   const PNAmbientStyle(this.asset);
 
@@ -70,12 +74,21 @@ class PNAmbientPalette {
     strength: 1,
   );
 
-  /// [style]'s palette for [brand], made [readable].
+  /// Beam light, beam deep, top glow and bottom shade on navy (the dark
+  /// Home's hero). Dark on purpose: white text sits on it.
+  static const hero = PNAmbientPalette(
+    base: Color(0xFF0B1330),
+    colors: [Color(0xFF6A9CFF), Color(0xFF2450B8), Color(0x9922356B), Color(0xCC040716)],
+  );
+
+  /// [style]'s palette for [brand], made [readable] for dark text (the hero
+  /// is dark and keeps its colours).
   static PNAmbientPalette of(PNAmbientStyle style, BrandConfig brand) => switch (style) {
-    PNAmbientStyle.liquid => liquid,
-    PNAmbientStyle.mesh => mesh(brand),
-    PNAmbientStyle.silk => silk(brand),
-  }.readable();
+    PNAmbientStyle.liquid => liquid.readable(),
+    PNAmbientStyle.mesh => mesh(brand).readable(),
+    PNAmbientStyle.silk => silk(brand).readable(),
+    PNAmbientStyle.hero => hero,
+  };
 
   /// The darkest a colour may look on screen (relative luminance): dark text
   /// (#474747 and darker) stays at 4.5:1 or more anywhere on the background,

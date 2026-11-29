@@ -1,0 +1,585 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:hugeicons/hugeicons.dart';
+
+import '../../design_system/design_system.dart';
+import 'frost_nav.dart';
+import 'frost_sections.dart';
+
+/// The dark Home (Figma "Selise Banking App" › Homepage, 270:28718).
+///
+/// The layers, bottom to top (see [PNFrost] for the values):
+///
+/// - L0 hero: moving beams of blue light on navy ([PNAmbientStyle.hero]). In
+///   Figma it is a video; the shader draws it already soft, so it needs no
+///   blur pass.
+/// - L1: a 50% grey plate frosting the hero.
+/// - L2: the hero fades to [PNFrost.canvas] by y = 545.
+/// - Header, the balance pager and its dots.
+/// - L4: the sheet (48pt top radius, white rim) holding the sections, which
+///   scrolls up over the hero. The background stays put.
+///
+/// The sections on the sheet are in [FrostSections].
+class HomeFrost extends StatefulWidget {
+  const HomeFrost({super.key});
+
+  @override
+  State<HomeFrost> createState() => _HomeFrostState();
+}
+
+/// Demo accounts until Home reads the real ones.
+const _accounts = [
+  (mask: '••••••• 4135', name: 'Smart Savers', balance: 970800.0),
+  (mask: '••••••• 2290', name: 'Current', balance: 125430.5),
+  (mask: '••••••• 7781', name: 'Salary', balance: 48210.0),
+];
+
+class _HomeFrostState extends State<HomeFrost> {
+  final _pages = PageController();
+  final _scroll = ScrollController();
+
+  /// How far the sheet's frame has been held down to stay pinned (0 until it
+  /// reaches its pin, then it grows with the scroll).
+  final _shift = ValueNotifier<double>(0);
+
+  /// 0 at rest, 1 once the sheet is pinned: darkens the hero, fades the top.
+  final _progress = ValueNotifier<double>(0);
+  int _page = 0;
+  bool _hidden = false;
+
+  /// From the top of the screen to the sheet: status bar + 8, the 44pt
+  /// header, 83, the 190pt balance pager and 43 (Figma).
+  static double _sheetTop(double statusBar) => statusBar + 8 + 44 + 83 + 190 + 43;
+
+  /// The sheet pins right under the status bar.
+  static double _pinTop(double statusBar) => statusBar;
+
+  /// How far the page scrolls before the sheet pins.
+  static final double _travel = _sheetTop(0) - _pinTop(0);
+
+  @override
+  void initState() {
+    super.initState();
+    _scroll.addListener(() {
+      final o = _scroll.offset;
+      _shift.value = math.max(0, o - _travel);
+      _progress.value = (o / _travel).clamp(0.0, 1.0);
+    });
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    _scroll.dispose();
+    _shift.dispose();
+    _progress.dispose();
+    super.dispose();
+  }
+
+  void _toast(String message) => showPNToast(context, message);
+
+  static String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'Good Morning,';
+    if (h < 17) return 'Good Afternoon,';
+    return 'Good Evening,';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: PNFrost.canvas,
+        body: Stack(
+          children: [
+            const Positioned.fill(child: _HeroBackground()),
+            // The hero fades to the canvas as the sheet rises to its pin.
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _progress,
+                  builder: (context, p, _) => ColoredBox(color: PNFrost.canvas.withValues(alpha: p)),
+                ),
+              ),
+            ),
+            // One scroll for the whole page: the sheet rises with it until its
+            // rim pins under the status bar; after that only the sections
+            // inside it move, clipped by the rim.
+            SingleChildScrollView(
+              controller: _scroll,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(height: mq.padding.top + 8),
+                  // The header and balance scroll away, fading as they go.
+                  ValueListenableBuilder<double>(
+                    valueListenable: _progress,
+                    builder: (context, p, child) => Opacity(opacity: (1 - p * 1.3).clamp(0.0, 1.0), child: child),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SizedBox(
+                          height: 44,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: _Header(
+                              greeting: _greeting(),
+                              name: 'Mac Alister',
+                              onProfile: () => _toast('Profile'),
+                              onNotifications: () => _toast('Notifications'),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 83),
+                        _BalancePager(
+                          controller: _pages,
+                          page: _page,
+                          hidden: _hidden,
+                          onPage: (i) => setState(() => _page = i),
+                          onToggleHidden: () => setState(() => _hidden = !_hidden),
+                          onSwitchAccount: () => _toast('Switch account'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 43),
+                  _FrostSheet(
+                    shift: _shift,
+                    bottomInset: mq.padding.bottom,
+                    child: FrostSections(
+                      balance: _accounts[_page].balance,
+                      hidden: _hidden,
+                      onToggleHidden: () => setState(() => _hidden = !_hidden),
+                      onTap: _toast,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // The floating nav; More opens the services panel over the page.
+            Positioned.fill(child: FrostNav(onTap: _toast)),
+            // The status bar's own shade keeps the clock readable over the hero.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: mq.padding.top,
+              child: const IgnorePointer(
+                child: DecoratedBox(decoration: BoxDecoration(gradient: PNFrost.statusShade)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Background (L0–L2) ──────────────────────────────────────────────────────
+
+class _HeroBackground extends StatelessWidget {
+  const _HeroBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    // The hero is Home's main motion: it moves at Medium too and stands still
+    // only for the system's Reduce Motion or the app's Off.
+    final still =
+        View.of(context).platformDispatcher.accessibilityFeatures.disableAnimations ||
+        PNMotion.level == MotionLevel.off;
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: PNFrost.heroHeight,
+          child: MediaQuery(
+            data: mq.copyWith(disableAnimations: still),
+            child: PNAmbient(style: PNAmbientStyle.hero, palette: PNAmbientPalette.hero),
+          ),
+        ),
+        const Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: PNFrost.heroHeight,
+          child: ColoredBox(color: PNFrost.heroFrost),
+        ),
+        const Positioned(
+          top: PNFrost.fadeFrom,
+          left: 0,
+          right: 0,
+          height: PNFrost.fadeTo - PNFrost.fadeFrom,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00040716), PNFrost.canvas],
+              ),
+            ),
+          ),
+        ),
+        const Positioned(
+          top: PNFrost.fadeTo,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: ColoredBox(color: PNFrost.canvas),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Glass control on the hero ───────────────────────────────────────────────
+
+/// Black 20% under a faint white sheen, with a white rim. No backdrop blur:
+/// the hero under it is already soft, so a blur wouldn't show.
+class _ControlSurface extends StatelessWidget {
+  const _ControlSurface({required this.radius, required this.child});
+
+  final BorderRadius radius;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: PNFrost.controlBase,
+      borderRadius: radius,
+      border: Border.all(color: PNFrost.controlRim),
+    ),
+    child: DecoratedBox(
+      decoration: BoxDecoration(gradient: PNFrost.controlSheen, borderRadius: radius),
+      child: child,
+    ),
+  );
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.greeting,
+    required this.name,
+    required this.onProfile,
+    required this.onNotifications,
+  });
+
+  final String greeting;
+  final String name;
+  final VoidCallback onProfile;
+  final VoidCallback onNotifications;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget circle(List<List<dynamic>> icon, String label, VoidCallback onTap) => PNPressable(
+      onTap: onTap,
+      semanticLabel: label,
+      child: SizedBox.square(
+        dimension: PNFrost.controlSize,
+        child: _ControlSurface(
+          radius: BorderRadius.circular(PNFrost.controlSize / 2),
+          child: Center(child: HugeIcon(icon: icon, size: 20, color: PNFrost.text)),
+        ),
+      ),
+    );
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(greeting, style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textSoft, height: 1.2)),
+              const SizedBox(height: 4),
+              Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: PNFrost.style(20, FontWeight.w500, height: 1.2, tracking: -.5),
+              ),
+            ],
+          ),
+        ),
+        circle(HugeIcons.strokeRoundedUser, 'Profile', onProfile),
+        const SizedBox(width: 8),
+        circle(HugeIcons.strokeRoundedNotification03, 'Notifications', onNotifications),
+      ],
+    );
+  }
+}
+
+// ── Balance pager ───────────────────────────────────────────────────────────
+
+class _BalancePager extends StatelessWidget {
+  const _BalancePager({
+    required this.controller,
+    required this.page,
+    required this.hidden,
+    required this.onPage,
+    required this.onToggleHidden,
+    required this.onSwitchAccount,
+  });
+
+  final PageController controller;
+  final int page;
+  final bool hidden;
+  final ValueChanged<int> onPage;
+  final VoidCallback onToggleHidden;
+  final VoidCallback onSwitchAccount;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 190,
+      child: Column(
+        children: [
+          Expanded(
+            child: PageView.builder(
+              controller: controller,
+              itemCount: _accounts.length,
+              onPageChanged: onPage,
+              itemBuilder: (context, i) {
+                final a = _accounts[i];
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    _AccountChip(
+                      mask: a.mask,
+                      name: a.name,
+                      hidden: hidden,
+                      onTap: onSwitchAccount,
+                      onToggleHidden: onToggleHidden,
+                    ),
+                    const SizedBox(height: 16),
+                    Text('Available Balance', style: PNFrost.style(16, FontWeight.w500, color: PNFrost.textGrey)),
+                    const SizedBox(height: 4),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          hidden ? '৳ ••••••' : pnTaka(a.balance),
+                          style: PNFrost.style(44, FontWeight.w700, height: 1.2),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          Semantics(
+            label: 'Account ${page + 1} of ${_accounts.length}',
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < _accounts.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 4),
+                  AnimatedContainer(
+                    duration: PNMotion.base,
+                    curve: PNMotion.press,
+                    width: i == page ? 29 : 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i == page ? PNFrost.text : const Color(0x66FFFFFF),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccountChip extends StatelessWidget {
+  const _AccountChip({
+    required this.mask,
+    required this.name,
+    required this.hidden,
+    required this.onTap,
+    required this.onToggleHidden,
+  });
+
+  final String mask;
+  final String name;
+  final bool hidden;
+  final VoidCallback onTap;
+  final VoidCallback onToggleHidden;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ControlSurface(
+      radius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: 36,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            PNPressable(
+              onTap: onTap,
+              semanticLabel: '$name account, switch account',
+              child: Padding(
+                padding: const EdgeInsets.only(left: 8, right: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(mask, style: PNFrost.style(12, FontWeight.w500)),
+                    const SizedBox(width: 6),
+                    Text(name, style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textGrey)),
+                  ],
+                ),
+              ),
+            ),
+            PNPressable(
+              onTap: onToggleHidden,
+              semanticLabel: hidden ? 'Show balance' : 'Hide balance',
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
+                child: HugeIcon(
+                  icon: hidden ? HugeIcons.strokeRoundedViewOff : HugeIcons.strokeRoundedView,
+                  size: 20,
+                  color: PNFrost.text,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Sheet (L4) ──────────────────────────────────────────────────────────────
+
+/// The sheet. Its frame (fill, glow and rim) is held [shift] pt down from
+/// where the scroll puts it, so it stays pinned while the page keeps
+/// scrolling; the sections inside scroll normally and are clipped to the
+/// frame, so they slide under the rim.
+class _FrostSheet extends StatelessWidget {
+  const _FrostSheet({required this.shift, required this.child, required this.bottomInset});
+
+  final ValueListenable<double> shift;
+  final Widget child;
+  final double bottomInset;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(child: CustomPaint(painter: _SheetPainter(shift))),
+      ClipPath(
+        clipper: _SheetClip(shift),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(0, 32, 0, 40 + bottomInset + 72), // + the floating nav
+          child: child,
+        ),
+      ),
+    ],
+  );
+}
+
+/// The sheet's shape, [top] pt down: rounded top corners, open at the bottom.
+Path _sheetShape(double w, double top, double bottom) {
+  const r = PNFrost.sheetRadius;
+  return Path()
+    ..moveTo(0, bottom)
+    ..lineTo(0, top + r)
+    ..arcToPoint(Offset(r, top), radius: const Radius.circular(r))
+    ..lineTo(w - r, top)
+    ..arcToPoint(Offset(w, top + r), radius: const Radius.circular(r))
+    ..lineTo(w, bottom)
+    ..close();
+}
+
+class _SheetClip extends CustomClipper<Path> {
+  _SheetClip(this.shift) : super(reclip: shift);
+
+  final ValueListenable<double> shift;
+
+  /// The sections stop this far under the rim, so they never touch it.
+  static const double gap = 16;
+
+  @override
+  Path getClip(Size size) => _sheetShape(size.width, shift.value + gap, size.height);
+
+  @override
+  bool shouldReclip(_SheetClip old) => old.shift != shift;
+}
+
+class _SheetPainter extends CustomPainter {
+  _SheetPainter(this.shift) : super(repaint: shift);
+
+  final ValueListenable<double> shift;
+
+  /// Painted past the bottom so an overscroll bounce shows sheet, not canvas.
+  static const double _overhang = 1200;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.translate(0, shift.value);
+    const r = PNFrost.sheetRadius;
+    final w = size.width;
+    final h = size.height - shift.value + _overhang;
+    final shape = Path()
+      ..moveTo(0, h)
+      ..lineTo(0, r)
+      ..arcToPoint(const Offset(r, 0), radius: const Radius.circular(r))
+      ..lineTo(w - r, 0)
+      ..arcToPoint(Offset(w, r), radius: const Radius.circular(r))
+      ..lineTo(w, h)
+      ..close();
+    final bounds = Rect.fromLTWH(0, 0, w, h);
+
+    canvas.drawPath(shape, Paint()..color = PNFrost.sheetFill);
+    canvas.drawPath(shape, Paint()..shader = PNFrost.sheetShade.createShader(bounds));
+    canvas.drawPath(shape, Paint()..color = PNFrost.sheetPlate);
+
+    // Tint glow, 519pt down the sheet (Figma).
+    canvas.save();
+    canvas.clipPath(shape);
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(w / 2 - 15.5, 519 + 75), width: 445, height: 150),
+      Paint()
+        ..color = PNFrost.sheetGlow
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, PNFrost.sheetGlowBlur),
+    );
+    canvas.restore();
+
+    // The rim: the top edge and corners, fading out down the sides.
+    const fade = r + 24;
+    final rim = Path()
+      ..moveTo(.5, fade)
+      ..lineTo(.5, r)
+      ..arcToPoint(const Offset(r, .5), radius: const Radius.circular(r - .5))
+      ..lineTo(w - r, .5)
+      ..arcToPoint(Offset(w - .5, r), radius: const Radius.circular(r - .5))
+      ..lineTo(w - .5, fade);
+    canvas.drawPath(
+      rim,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [PNFrost.sheetRim, PNFrost.sheetRim.withValues(alpha: 0)],
+          stops: const [r / fade * .5, 1],
+        ).createShader(Rect.fromLTWH(0, 0, w, fade)),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_SheetPainter old) => old.shift != shift;
+}

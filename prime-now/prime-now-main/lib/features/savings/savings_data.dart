@@ -185,11 +185,7 @@ class SavingsHolding {
   double closeValueOn(DateTime today) {
     if (isFd) return fdCloseValue(saved, _day(today).difference(opened).inDays);
     if (isFlexi) return saved + interestSoFar;
-    return dpsCloseValue(
-      each: monthly!,
-      paidOn: [for (var i = 0; i < paid; i++) instalmentOn(i)],
-      today: _day(today),
-    );
+    return dpsCloseValue(each: monthly!, paidOn: [for (var i = 0; i < paid; i++) instalmentOn(i)], today: _day(today));
   }
 
   /// Payments in (DPS), newest first. An FD pays its interest at maturity.

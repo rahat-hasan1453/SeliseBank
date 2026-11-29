@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
+
 import '../dashboard/data/latest_release.dart' show setLatestRelease;
+
 import 'package:flutter/painting.dart' show Color;
 
 import '../dashboard/data/home_data_state.dart' as dash;
@@ -728,7 +730,9 @@ class Onboarding extends ChangeNotifier {
       case DemoHome.stage1:
         stage = HomeStage.one;
         done.addAll({0, 1, 2, 3, 4, 5});
-        addNominee(Nominee(name: 'Sumaiya Akter', relation: 'Sister', dob: DateTime(1994, 3, 2), idNumber: '1234567890'));
+        addNominee(
+          Nominee(name: 'Sumaiya Akter', relation: 'Sister', dob: DateTime(1994, 3, 2), idNumber: '1234567890'),
+        );
       case DemoHome.cardOrdered:
         stage = HomeStage.two;
       case DemoHome.funded:

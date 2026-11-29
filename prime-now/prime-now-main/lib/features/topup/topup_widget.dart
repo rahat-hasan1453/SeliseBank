@@ -436,7 +436,10 @@ class _TopUpWidgetState extends State<TopUpWidget> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('Bought ${pack.at.day} ${_months[pack.at.month - 1]} in ${Brand.app}', style: muted),
+                        child: Text(
+                          'Bought ${pack.at.day} ${_months[pack.at.month - 1]} in ${Brand.app}',
+                          style: muted,
+                        ),
                       ),
                       _SmallPill(
                         label: 'Renew ${_taka(pack.price)}',

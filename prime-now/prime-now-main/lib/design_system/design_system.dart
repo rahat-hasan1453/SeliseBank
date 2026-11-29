@@ -28,6 +28,7 @@ export 'components/pn_widget_card.dart';
 export 'theme/pn_colors.dart';
 export 'theme/pn_skins.dart';
 export 'theme/pn_theme.dart';
+export 'tokens/pn_frost.dart';
 export 'tokens/pn_palette.dart';
 export 'tokens/pn_tokens.dart';
 export 'tokens/pn_typography.dart';

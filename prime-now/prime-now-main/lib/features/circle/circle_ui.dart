@@ -33,9 +33,7 @@ class CircleGlass extends StatelessWidget {
             : c.isDark
             ? Color.alphaBlend(tint!.withValues(alpha: .2), const Color(0x8C1A1033))
             : tint!.withValues(alpha: .12),
-        border: Border.all(
-          color: tint?.withValues(alpha: .6) ?? Colors.white.withValues(alpha: c.isDark ? .22 : .7),
-        ),
+        border: Border.all(color: tint?.withValues(alpha: .6) ?? Colors.white.withValues(alpha: c.isDark ? .22 : .7)),
       ),
       child: child,
     );
@@ -95,10 +93,8 @@ class PnMark extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(size),
-    painter: _WavePainter(color ?? context.pn.colors.textSecondary),
-  );
+  Widget build(BuildContext context) =>
+      CustomPaint(size: Size.square(size), painter: _WavePainter(color ?? context.pn.colors.textSecondary));
 }
 
 class _WavePainter extends CustomPainter {
@@ -252,19 +248,22 @@ class CircleSolar extends StatelessWidget {
         Widget at(int k, Widget child) {
           final o = CircleBook.slot(k, slots);
           final w = avatar + 28;
-          return Positioned(
-            left: cx + rx * o.dx - w / 2,
-            top: cy + ry * o.dy - avatar / 2,
-            width: w,
-            child: child,
-          );
+          return Positioned(left: cx + rx * o.dx - w / 2, top: cy + ry * o.dy - avatar / 2, width: w, child: child);
         }
 
         return Stack(
           clipBehavior: Clip.none,
           children: [
-            Positioned.fill(child: CustomPaint(painter: _RingsPainter(rx: rx, ry: ry, color: ring))),
-            Positioned(left: cx - you / 2, top: cy - you / 2, child: MeFace(me, size: you)),
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _RingsPainter(rx: rx, ry: ry, color: ring),
+              ),
+            ),
+            Positioned(
+              left: cx - you / 2,
+              top: cy - you / 2,
+              child: MeFace(me, size: you),
+            ),
             for (final (k, s) in shown.indexed)
               at(
                 k + 1,
@@ -519,7 +518,11 @@ class FaceStack extends StatelessWidget {
       width: size + (shown.length - 1) * size * .65,
       child: Stack(
         children: [
-          for (final (i, p) in shown.indexed) Positioned(left: i * size * .65, child: CircleFace(p, size: size)),
+          for (final (i, p) in shown.indexed)
+            Positioned(
+              left: i * size * .65,
+              child: CircleFace(p, size: size),
+            ),
         ],
       ),
     );

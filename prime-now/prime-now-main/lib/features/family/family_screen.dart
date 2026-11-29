@@ -135,15 +135,10 @@ class _FamilyPageState extends State<FamilyPage> {
     _h.onLocked?.call();
   }
 
-  void _openTask(FamilyTask t) =>
-      openTaskSheet(context, _h, t, onEdit: (t) => openNewTask(context, _h, edit: t));
+  void _openTask(FamilyTask t) => openTaskSheet(context, _h, t, onEdit: (t) => openNewTask(context, _h, edit: t));
 
-  Widget _addChild() => GlassCircleButton(
-    icon: PNGlyph.userPlus,
-    label: 'Add a child',
-    size: 44,
-    onTap: () => openAddChild(context, _h),
-  );
+  Widget _addChild() =>
+      GlassCircleButton(icon: PNGlyph.userPlus, label: 'Add a child', size: 44, onTap: () => openAddChild(context, _h));
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -246,7 +241,10 @@ class _FamilyPageState extends State<FamilyPage> {
           TextSpan(
             children: [
               const TextSpan(text: 'Their own app.\n'),
-              TextSpan(text: 'Your', style: TextStyle(color: c.accentWord)),
+              TextSpan(
+                text: 'Your',
+                style: TextStyle(color: c.accentWord),
+              ),
               const TextSpan(text: ' rules.'),
             ],
           ),
@@ -295,12 +293,7 @@ class _FamilyPageState extends State<FamilyPage> {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           child: Column(
             children: [
-              ScoreRing(
-                value: k.score / 10,
-                color: Colors.white,
-                size: 62,
-                child: KidAvatar(k, size: 46),
-              ),
+              ScoreRing(value: k.score / 10, color: Colors.white, size: 62, child: KidAvatar(k, size: 46)),
               const SizedBox(height: 8),
               Text(k.name, style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 15)),
               Text('${k.age} years', style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11.5)),
@@ -309,18 +302,18 @@ class _FamilyPageState extends State<FamilyPage> {
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 104),
                 child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: switch (invite?.stage) {
-                  // Their side of onboarding, as you see it.
-                  InviteStage.sent => const FamPill('Not signed in', glyph: PNGlyph.send),
-                  InviteStage.asking => const FamPill('Wants to sign in', review: true),
-                  InviteStage.settingUp => const FamPill('Setting up', glyph: PNGlyph.clock),
-                  null =>
-                    waiting > 0
-                        ? FamPill('$waiting to review', review: true)
-                        : const FamPill('All caught up', glyph: PNGlyph.check),
-                },
-              ),
+                  fit: BoxFit.scaleDown,
+                  child: switch (invite?.stage) {
+                    // Their side of onboarding, as you see it.
+                    InviteStage.sent => const FamPill('Not signed in', glyph: PNGlyph.send),
+                    InviteStage.asking => const FamPill('Wants to sign in', review: true),
+                    InviteStage.settingUp => const FamPill('Setting up', glyph: PNGlyph.clock),
+                    null =>
+                      waiting > 0
+                          ? FamPill('$waiting to review', review: true)
+                          : const FamPill('All caught up', glyph: PNGlyph.check),
+                  },
+                ),
               ),
             ],
           ),
@@ -349,7 +342,8 @@ class _FamilyPageState extends State<FamilyPage> {
           EmptyCard(
             glyph: PNGlyph.checkCircle,
             title: 'No tasks right now',
-            line: 'Tasks you give your children show up here.'
+            line:
+                'Tasks you give your children show up here.'
                 '${_f.hasTaskHistory(null) ? ' Done ones are in History.' : ''}',
           ),
         for (final t in tasks.take(3))
@@ -357,7 +351,11 @@ class _FamilyPageState extends State<FamilyPage> {
             padding: const EdgeInsets.only(bottom: 10),
             child: TaskCard(task: t, family: _f, onTap: () => _openTask(t)),
           ),
-        FamSection(title: 'Goals', count: '${goals.length}', onSeeAll: () => _push(context, GoalsPage(host: _h))),
+        FamSection(
+          title: 'Goals',
+          count: '${goals.length}',
+          onSeeAll: () => _push(context, GoalsPage(host: _h)),
+        ),
         if (goals.isEmpty)
           goalsEmpty(_f)
         else
@@ -374,11 +372,7 @@ class _FamilyPageState extends State<FamilyPage> {
             padding: const EdgeInsets.only(bottom: 10),
             child: LoanCard(loan: l, family: _f, onTap: () => openLoanSheet(context, _h, l)),
           ),
-        FamSection(
-          title: 'Learning',
-          count: '${lessonLibrary.length}',
-          onSeeAll: () => openLessonsPage(context, _h),
-        ),
+        FamSection(title: 'Learning', count: '${lessonLibrary.length}', onSeeAll: () => openLessonsPage(context, _h)),
         SideRow(
           children: [
             for (final l in lessonLibrary) LibraryCard(lesson: l, onTap: () => openLessonSheet(context, _h, l)),
@@ -471,7 +465,12 @@ class KidsAppPeek extends StatelessWidget {
         children: [
           PNIcon(g, size: 12, color: ink),
           const SizedBox(width: 6),
-          Expanded(child: Text(name, style: PNTypography.caption2.copyWith(color: ink, fontWeight: FontWeight.w600))),
+          Expanded(
+            child: Text(
+              name,
+              style: PNTypography.caption2.copyWith(color: ink, fontWeight: FontWeight.w600),
+            ),
+          ),
           Text(
             reward,
             style: PNTypography.caption2.copyWith(color: const Color(0xFF2E9E5B), fontWeight: FontWeight.w700),
@@ -511,7 +510,10 @@ class KidsAppPeek extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('New bicycle', style: PNTypography.caption2.copyWith(color: ink, fontWeight: FontWeight.w600)),
+                  Text(
+                    'New bicycle',
+                    style: PNTypography.caption2.copyWith(color: ink, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 5),
                   const FamBar(value: .7, color: Color(0xFF6FD39A)),
                 ],
@@ -620,10 +622,8 @@ class _KidProfileState extends State<KidProfile> {
                   child: AnimatedSwitcher(
                     duration: PNMotion.fast,
                     switchInCurve: Curves.easeOut,
-                    layoutBuilder: (current, previous) => Stack(
-                      alignment: Alignment.topCenter,
-                      children: [...previous, ?current],
-                    ),
+                    layoutBuilder: (current, previous) =>
+                        Stack(alignment: Alignment.topCenter, children: [...previous, ?current]),
                     child: Column(
                       key: ValueKey(_tab),
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -654,7 +654,10 @@ class _KidProfileState extends State<KidProfile> {
     final c = context.pn.colors;
     final level = levelOf(_k.score);
     // The same "active" tasks as the Tasks tab (a paid one-off is history).
-    final tasks = [for (final t in _f.tasksOf(_k.id)) if (t.who[_k.id] != KidStatus.paid || t.repeating) t];
+    final tasks = [
+      for (final t in _f.tasksOf(_k.id))
+        if (t.who[_k.id] != KidStatus.paid || t.repeating) t,
+    ];
     final waiting = _f.tasksWaiting(_k.id);
     final goals = _f.goalsFor(kid: _k.id);
     final loans = _f.loansFor(kid: _k.id);
@@ -735,10 +738,7 @@ class _KidProfileState extends State<KidProfile> {
                               overflow: TextOverflow.ellipsis,
                               style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11),
                             ),
-                            Text(
-                              '৳ ••••',
-                              style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 16),
-                            ),
+                            Text('৳ ••••', style: PNTypography.bodySemi.copyWith(color: c.textPrimary, fontSize: 16)),
                             Text(
                               'A/C ••${_k.account}',
                               style: PNTypography.caption2.copyWith(color: c.textSecondary, fontSize: 11),
@@ -834,15 +834,17 @@ class _KidProfileState extends State<KidProfile> {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: '${week.done} of ${week.of}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  TextSpan(
+                    text: '${week.done} of ${week.of}',
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
                   const TextSpan(text: ' done this week'),
                 ],
               ),
               style: PNTypography.caption1.copyWith(color: c.textPrimary, fontSize: 13),
             ),
           ),
-          if (waiting > 0)
-            FamPill('$waiting to review', review: true),
+          if (waiting > 0) FamPill('$waiting to review', review: true),
         ],
       ),
     );
@@ -876,7 +878,8 @@ class _KidProfileState extends State<KidProfile> {
         EmptyCard(
           glyph: PNGlyph.checkCircle,
           title: 'No tasks right now',
-          line: 'Tasks you give ${_k.name} show up here.${_f.hasTaskHistory(_k.id) ? ' Done ones are in History.' : ''}',
+          line:
+              'Tasks you give ${_k.name} show up here.${_f.hasTaskHistory(_k.id) ? ' Done ones are in History.' : ''}',
         ),
       for (final t in active)
         Padding(
@@ -889,7 +892,11 @@ class _KidProfileState extends State<KidProfile> {
   List<Widget> _goals() {
     final goals = _f.goalsFor(kid: _k.id);
     return [
-      ActiveHeader(label: 'Active', count: goals.length, onHistory: () => openGoalHistory(context, _h, kid: _k.id)),
+      ActiveHeader(
+        label: 'Active',
+        count: goals.length,
+        onHistory: () => openGoalHistory(context, _h, kid: _k.id),
+      ),
       if (goals.isEmpty)
         goalsEmpty(_f, _k)
       else
@@ -905,7 +912,11 @@ class _KidProfileState extends State<KidProfile> {
         padding: const EdgeInsets.only(top: 8),
         child: Divider(height: 1, thickness: 1, color: Colors.white.withValues(alpha: .1)),
       ),
-      ActiveHeader(label: 'Active', count: loans.length, onHistory: () => openLoanHistory(context, _h, kid: _k.id)),
+      ActiveHeader(
+        label: 'Active',
+        count: loans.length,
+        onHistory: () => openLoanHistory(context, _h, kid: _k.id),
+      ),
       if (loans.isEmpty) borrowEmpty(_f, _k),
       for (final l in loans)
         Padding(
@@ -945,7 +956,10 @@ class _KidProfileState extends State<KidProfile> {
                 TextSpan(
                   children: [
                     const TextSpan(text: 'Money in and out of '),
-                    TextSpan(text: '${_k.possessive} account', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(
+                      text: '${_k.possessive} account',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ],
                 ),
                 style: PNTypography.caption1.copyWith(color: c.textPrimary, fontSize: 13),
@@ -1086,7 +1100,10 @@ Future<void> showScoreSheet(BuildContext context, Kid k) => showFamSheet<void>(
                                   const SizedBox(width: 6),
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
                                     child: Text(
                                       k.name,
                                       style: PNTypography.caption2.copyWith(
@@ -1136,7 +1153,10 @@ Future<void> showScoreSheet(BuildContext context, Kid k) => showFamSheet<void>(
 /// The child's account, like My Account: balance (hidden), A/C no., Send
 /// money, and "See money in and out" (the Activity tab). No activity list.
 Future<void> showKidAccount(BuildContext context, FamilyHost h, Kid k, {required VoidCallback onActivity}) =>
-    showFamSheet<void>(context, builder: (_) => _KidAccount(host: h, kid: k, onActivity: onActivity));
+    showFamSheet<void>(
+      context,
+      builder: (_) => _KidAccount(host: h, kid: k, onActivity: onActivity),
+    );
 
 class _KidAccount extends StatefulWidget {
   const _KidAccount({required this.host, required this.kid, required this.onActivity});

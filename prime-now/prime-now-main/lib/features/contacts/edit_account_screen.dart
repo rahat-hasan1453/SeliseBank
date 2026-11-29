@@ -27,6 +27,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
   };
   late String _number = _orig.number;
   late String? _branch = _orig.branch;
+
   /// The name on it; for any bank account or card, the person's own when none was saved.
   late String? _holder =
       _orig.holder ??
@@ -359,8 +360,7 @@ class _EditAccountScreenState extends State<EditAccountScreen> {
               title: w,
               // Already saved for this number: faded, as when adding.
               added:
-                  w != _bank &&
-                  others.any((x) => x.kind == AccountKind.wallet && x.title == w && x.number == _number),
+                  w != _bank && others.any((x) => x.kind == AccountKind.wallet && x.title == w && x.number == _number),
               onTap: () {
                 HapticFeedback.selectionClick();
                 setState(() {

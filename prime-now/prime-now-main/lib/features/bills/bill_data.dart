@@ -347,8 +347,12 @@ class RecentBill {
 /// Mocked until payment history comes from the server: eight different
 /// bills, newest first.
 List<RecentBill> mockRecentBills(DateTime now) {
-  RecentBill r(String id, Map<String, String> v, int amount, int daysAgo) =>
-      RecentBill(billerId: id, values: v, amount: amount, at: now.subtract(Duration(days: daysAgo)));
+  RecentBill r(String id, Map<String, String> v, int amount, int daysAgo) => RecentBill(
+    billerId: id,
+    values: v,
+    amount: amount,
+    at: now.subtract(Duration(days: daysAgo)),
+  );
   return [
     r('dpdc_post', {'account': '10234471'}, 1240, 3),
     r('link3', {'customer': '448120'}, 1200, 7),

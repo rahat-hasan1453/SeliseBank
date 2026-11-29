@@ -435,8 +435,7 @@ class CardActions extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (buttons.isNotEmpty)
-              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: buttons),
+            if (buttons.isNotEmpty) Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: buttons),
             if (line != null) ...[
               SizedBox(height: buttons.isEmpty ? 0 : 18),
               Padding(
@@ -487,12 +486,16 @@ class CardActions extends StatelessWidget {
                 child: IntrinsicHeight(
                   child: Row(
                     children: [
-                      Expanded(child: _Detail(label: 'Card holder name', value: card.holderName)),
+                      Expanded(
+                        child: _Detail(label: 'Card holder name', value: card.holderName),
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         child: VerticalDivider(width: 1, thickness: 1, color: Colors.white.withValues(alpha: .18)),
                       ),
-                      Expanded(child: _Detail(label: 'Date of issue', value: card.issued)),
+                      Expanded(
+                        child: _Detail(label: 'Date of issue', value: card.issued),
+                      ),
                     ],
                   ),
                 ),

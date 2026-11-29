@@ -26,7 +26,9 @@ import '../../brand/brand_config.dart';
 /// give them. Their side (signing in, setting up) shows on Family as a
 /// status; the demo moves it along and can make a document fail.
 Future<void> openAddChild(BuildContext context, FamilyHost host) => Navigator.of(context).push(
-  CupertinoPageRoute<void>(builder: (_) => ObPage(child: _AddChild(host: host))),
+  CupertinoPageRoute<void>(
+    builder: (_) => ObPage(child: _AddChild(host: host)),
+  ),
 );
 
 enum _Step { choose, prep, review, problem, parentFace, childFace, creating, done }
@@ -114,7 +116,11 @@ class _AddChildState extends State<_AddChild> {
       _doc = d;
       _error = null;
       // Your name against the parents on the document.
-      _relation = d.mother == _parentName ? 'Mother' : d.father == _parentName ? 'Father' : null;
+      _relation = d.mother == _parentName
+          ? 'Mother'
+          : d.father == _parentName
+          ? 'Father'
+          : null;
       _prePicked = _relation != null;
       _problem = _f.usedDocs.containsKey(d.number)
           ? _Problem.alreadyAdded
@@ -234,7 +240,10 @@ class _AddChildState extends State<_AddChild> {
       switchInCurve: PNMotion.press,
       transitionBuilder: (child, a) => FadeTransition(
         opacity: a,
-        child: SlideTransition(position: Tween(begin: const Offset(.12, 0), end: Offset.zero).animate(a), child: child),
+        child: SlideTransition(
+          position: Tween(begin: const Offset(.12, 0), end: Offset.zero).animate(a),
+          child: child,
+        ),
       ),
       child: KeyedSubtree(
         key: ValueKey(_step),
@@ -252,21 +261,14 @@ class _AddChildState extends State<_AddChild> {
     ),
   );
 
-  Widget _header({bool back = true}) => FlowHeader(
-    title: 'Add',
-    accent: ' a Child',
-    onClose: back ? null : _close,
-    onBack: back ? _back : null,
-  );
+  Widget _header({bool back = true}) =>
+      FlowHeader(title: 'Add', accent: ' a Child', onClose: back ? null : _close, onBack: back ? _back : null);
 
   Widget _page(List<Widget> children, Widget dock, {bool back = true}) => Column(
     children: [
       _header(back: back),
       Expanded(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(PNSpace.edge, 8, PNSpace.edge, 16),
-          children: children,
-        ),
+        child: ListView(padding: const EdgeInsets.fromLTRB(PNSpace.edge, 8, PNSpace.edge, 16), children: children),
       ),
       dock,
     ],
@@ -289,7 +291,12 @@ class _AddChildState extends State<_AddChild> {
             line: 'Any age · the one with a 17-digit number',
             tag: null,
           ),
-          (value: KidDocKind.nid, title: 'NID', line: 'If they have one · they’ll do a quick face check too', tag: null),
+          (
+            value: KidDocKind.nid,
+            title: 'NID',
+            line: 'If they have one · they’ll do a quick face check too',
+            tag: null,
+          ),
         ],
         current: _kind,
         onPick: _choose,
@@ -315,15 +322,45 @@ class _AddChildState extends State<_AddChild> {
       ReadyCards(
         _isNid
             ? const [
-                (glyph: PNGlyph.scan, color: Color(0xFFB9A7FF), title: 'The whole card in the frame', line: 'Nothing cut off at the edges'),
-                (glyph: PNGlyph.sun, color: Color(0xFFFFD59E), title: 'No glare or shadow', line: 'Every detail readable'),
+                (
+                  glyph: PNGlyph.scan,
+                  color: Color(0xFFB9A7FF),
+                  title: 'The whole card in the frame',
+                  line: 'Nothing cut off at the edges',
+                ),
+                (
+                  glyph: PNGlyph.sun,
+                  color: Color(0xFFFFD59E),
+                  title: 'No glare or shadow',
+                  line: 'Every detail readable',
+                ),
                 (glyph: PNGlyph.idCard, color: Color(0xFFB4EC98), title: 'Their original card', line: 'Not a copy'),
               ]
             : const [
-                (glyph: PNGlyph.scan, color: Color(0xFFB9A7FF), title: 'The whole page in the frame', line: 'All four corners showing'),
-                (glyph: PNGlyph.sun, color: Color(0xFFFFD59E), title: 'No glare or shadow', line: 'Every detail readable'),
-                (glyph: PNGlyph.fileText, color: Color(0xFFB4EC98), title: 'The 17-digit certificate', line: 'Older 16-digit ones aren’t accepted'),
-                (glyph: PNGlyph.layers, color: Color(0xFF9ED8FF), title: 'Flat, on a plain surface', line: 'No folds across the text'),
+                (
+                  glyph: PNGlyph.scan,
+                  color: Color(0xFFB9A7FF),
+                  title: 'The whole page in the frame',
+                  line: 'All four corners showing',
+                ),
+                (
+                  glyph: PNGlyph.sun,
+                  color: Color(0xFFFFD59E),
+                  title: 'No glare or shadow',
+                  line: 'Every detail readable',
+                ),
+                (
+                  glyph: PNGlyph.fileText,
+                  color: Color(0xFFB4EC98),
+                  title: 'The 17-digit certificate',
+                  line: 'Older 16-digit ones aren’t accepted',
+                ),
+                (
+                  glyph: PNGlyph.layers,
+                  color: Color(0xFF9ED8FF),
+                  title: 'Flat, on a plain surface',
+                  line: 'No folds across the text',
+                ),
               ],
       ),
     ],
@@ -358,7 +395,10 @@ class _AddChildState extends State<_AddChild> {
           title: 'Is this $_first?',
           subtitle: 'Read from their $_docName. If we read something wrong, fix it or scan again.',
         ),
-        if (_error != null) ...[const SizedBox(height: 12), InfoLines([(PNGlyph.alertCircle, _error!)])],
+        if (_error != null) ...[
+          const SizedBox(height: 12),
+          InfoLines([(PNGlyph.alertCircle, _error!)]),
+        ],
         const SizedBox(height: 14),
         ReadOut(rows),
         const SizedBox(height: 10),
@@ -465,9 +505,7 @@ class _AddChildState extends State<_AddChild> {
             button: stop ? 'Done' : 'Scan again',
             onButton: stop ? _close : _scan,
             secondary: stop ? null : 'Use their ${_isNid ? 'birth certificate' : 'NID'} instead',
-            onSecondary: stop
-                ? null
-                : () => _choose(_isNid ? KidDocKind.birthCertificate : KidDocKind.nid),
+            onSecondary: stop ? null : () => _choose(_isNid ? KidDocKind.birthCertificate : KidDocKind.nid),
           ),
         ),
       ],
@@ -517,7 +555,8 @@ class _AddChildState extends State<_AddChild> {
           top: _faceTop(context, PNGlyph.smile),
           title: 'Now,',
           accent: '$_first’s face check',
-          text: '2 of 2 · Your check is done. Hand the phone to $_first: a quick, fun check that matches them with their NID photo.',
+          text:
+              '2 of 2 · Your check is done. Hand the phone to $_first: a quick, fun check that matches them with their NID photo.',
           extra: const InfoLines([
             (PNGlyph.sun, 'Find a bright spot'),
             (PNGlyph.smile, 'Follow the fun prompts: blink, peek, smile'),
@@ -542,7 +581,8 @@ class _AddChildState extends State<_AddChild> {
             top: const ObCheck(),
             title: '${k.possessive} account is ',
             accent: 'ready',
-            text: 'Now give ${k.name} their sign-in. ${Brand.app} Kids opens only through this link or QR. '
+            text:
+                'Now give ${k.name} their sign-in. ${Brand.app} Kids opens only through this link or QR. '
                 'It stays on ${k.possessive} card in Family until they sign in.',
             extra: SignInCard(kid: k, invite: inv),
             button: 'Done',
@@ -675,7 +715,9 @@ class _CreatingState extends State<_Creating> {
                       child: i < _done
                           ? Container(
                               decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFB9E894)),
-                              child: const Center(child: PNIcon(PNGlyph.check, size: 13, color: PNPalette.ink, stroke: 3)),
+                              child: const Center(
+                                child: PNIcon(PNGlyph.check, size: 13, color: PNPalette.ink, stroke: 3),
+                              ),
                             )
                           : i == _done
                           ? CircularProgressIndicator(strokeWidth: 2, color: c.textPrimary)
@@ -853,7 +895,11 @@ Future<void> showInviteSheet(BuildContext context, FamilyHost host, Kid k) {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               head('${k.name} hasn’t signed in yet', 'Give them their sign-in. It works on one phone.'),
-              Flexible(child: SingleChildScrollView(child: SignInCard(kid: k, invite: inv))),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: SignInCard(kid: k, invite: inv),
+                ),
+              ),
             ],
           ),
           InviteStage.asking => Column(

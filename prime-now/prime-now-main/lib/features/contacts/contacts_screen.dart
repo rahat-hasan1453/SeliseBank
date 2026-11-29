@@ -151,7 +151,12 @@ class _ContactsScreenState extends State<ContactsScreen> {
   /// empty state shows; anyone added since stays.
   bool _demoEmpty = false;
   late final Set<int> _seedIds;
-  List<Contact> get _people => _demoEmpty ? [for (final c in _contacts) if (!_seedIds.contains(c.id)) c] : _contacts;
+  List<Contact> get _people => _demoEmpty
+      ? [
+          for (final c in _contacts)
+            if (!_seedIds.contains(c.id)) c,
+        ]
+      : _contacts;
   late final AddMoneyBook _book = widget.book ?? sampleAddMoneyBook;
   late final DateTime _now = widget.now ?? DateTime.now();
   late final List<Txn> _history = widget.history ?? bennyHistory(_now);
@@ -265,11 +270,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   void _goNext(_Adding a) {
     setState(() => a.step = _nextStep(a));
     // Names can be looked up inside Prime Bank only.
-    if (a.step == _AddStep.name &&
-        a.kind == _AddKind.bank &&
-        isOwnBank(a.bank) &&
-        a.candidate == null &&
-        !a.notFound) {
+    if (a.step == _AddStep.name && a.kind == _AddKind.bank && isOwnBank(a.bank) && a.candidate == null && !a.notFound) {
       final (number, bank) = (a.number!, a.bank!);
       lookupName(number, bank).then((name) {
         if (mounted && _adding == a && a.step == _AddStep.name && a.number == number && a.bank == bank) {
@@ -380,11 +381,8 @@ class _ContactsScreenState extends State<ContactsScreen> {
   }
 
   /// "rafiq uddin" → "Rafiq Uddin"; capitals as typed are kept.
-  static String _titleName(String s) => s
-      .trim()
-      .split(RegExp(r'\s+'))
-      .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}')
-      .join(' ');
+  static String _titleName(String s) =>
+      s.trim().split(RegExp(r'\s+')).map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1)}').join(' ');
 
   void _answerNew({String? name, String? phone}) {
     final n = _new!;
@@ -487,7 +485,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
   Future<void> _editAccount(ContactAccount a) async {
     final c = _contact!;
     final edited = await Navigator.of(context).push<ContactAccount>(
-      MaterialPageRoute(builder: (_) => EditAccountScreen(contact: c, account: a)),
+      MaterialPageRoute(
+        builder: (_) => EditAccountScreen(contact: c, account: a),
+      ),
     );
     if (edited == null || !mounted) return;
     HapticFeedback.mediumImpact();
@@ -637,7 +637,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
   /// Merge Bennys, with [picked] ticked; opens the merged Benny.
   Future<void> _merge([List<Contact> picked = const []]) async {
     final merged = await Navigator.of(context).push<Contact>(
-      MaterialPageRoute(builder: (_) => MergeBennysScreen(all: _contacts, picked: picked)),
+      MaterialPageRoute(
+        builder: (_) => MergeBennysScreen(all: _contacts, picked: picked),
+      ),
     );
     if (merged == null || !mounted) return;
     setState(() {
@@ -1108,11 +1110,13 @@ class _ContactsScreenState extends State<ContactsScreen> {
     final rows = <Widget>[];
     // Just added (here, or from a receipt): tinted with a tag that fades.
     final paid = _justPaid;
-    final note = paid != null
-        ? 'Last paid ${pnTaka(paid, decimals: false).replaceFirst(' ', '')} · just now'
-        : null;
-    Widget rise(bool fresh, Object key, Widget row) =>
-        fresh ? SpringIn(key: ValueKey(key), child: _JustAdded(note: note, child: row)) : row;
+    final note = paid != null ? 'Last paid ${pnTaka(paid, decimals: false).replaceFirst(' ', '')} · just now' : null;
+    Widget rise(bool fresh, Object key, Widget row) => fresh
+        ? SpringIn(
+            key: ValueKey(key),
+            child: _JustAdded(note: note, child: row),
+          )
+        : row;
     void section(String label, List<Widget> items) {
       if (items.isEmpty) return;
       rows
@@ -1177,9 +1181,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
             ),
             const SizedBox(height: 2),
             Text(
-              p.ways.isEmpty
-                  ? phoneGroup(p.phone)
-                  : '${p.ways.length} way${p.ways.length == 1 ? '' : 's'} to pay',
+              p.ways.isEmpty ? phoneGroup(p.phone) : '${p.ways.length} way${p.ways.length == 1 ? '' : 's'} to pay',
               style: PNTypography.caption1.copyWith(color: c.textSecondary, fontSize: 13),
             ),
           ],
@@ -1204,7 +1206,9 @@ class _ContactsScreenState extends State<ContactsScreen> {
             contact: p,
             money: moneyWith(p, _history, MoneyPeriod.six, _now),
             onOpen: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => BennyMoneyScreen(contact: p, history: _history, now: _now)),
+              MaterialPageRoute<void>(
+                builder: (_) => BennyMoneyScreen(contact: p, history: _history, now: _now),
+              ),
             ),
           ),
           ...rows,
@@ -1311,11 +1315,16 @@ class _ContactsScreenState extends State<ContactsScreen> {
         'Which number?',
         '${p.firstName}’s own number, ${phoneGroup(p.phone)}, ${_taken(a.kind!, p.phone)}. Type a different one.',
       ),
-      _AddStep.number => ('Which number?', a.kind == _AddKind.wallet ? 'A wallet is a mobile number.' : 'The number to recharge.'),
+      _AddStep.number => (
+        'Which number?',
+        a.kind == _AddKind.wallet ? 'A wallet is a mobile number.' : 'The number to recharge.',
+      ),
       _AddStep.wallet => ('Which wallet?', _savedWallets(p.walletsFor(a.number!))),
       _AddStep.type => ('Prepaid or postpaid?', 'We’ll remember this for ${phoneGroup(a.number!)}.'),
       _AddStep.account =>
-        a.kind == _AddKind.card ? ('What’s the card number?', '16 digits.') : ('What’s the account number?', '10 to 16 digits.'),
+        a.kind == _AddKind.card
+            ? ('What’s the card number?', '16 digits.')
+            : ('What’s the account number?', '10 to 16 digits.'),
       _AddStep.name when own => ('Is this the right person?', null),
       _AddStep.name when a.kind == _AddKind.card => ('What’s the name on the card?', 'As it’s printed on the card.'),
       _AddStep.name => (
@@ -1424,9 +1433,8 @@ class _ContactsScreenState extends State<ContactsScreen> {
       _AddStep.name when own => _VerifyPanel(
         name: a.candidate,
         line: '${a.bank} •• ${a.number!.substring(a.number!.length - 4)}',
-        onYes: () => _save(
-          ContactAccount(kind: AccountKind.prime, title: a.bank!, number: a.number!, holder: a.candidate),
-        ),
+        onYes: () =>
+            _save(ContactAccount(kind: AccountKind.prime, title: a.bank!, number: a.number!, holder: a.candidate)),
         onNo: () => setState(() => a.step = _AddStep.account),
       ),
       _AddStep.name => _InputPanel(
@@ -2090,10 +2098,7 @@ class _Pill extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (leading != null) ...[
-                SizedBox(width: 34, child: Center(child: leading)),
-                const SizedBox(width: 12),
-              ],
+              if (leading != null) ...[SizedBox(width: 34, child: Center(child: leading)), const SizedBox(width: 12)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2400,10 +2405,11 @@ Widget bennyFlow(Contact c, ContactAccount a, {required String fromAccount}) {
 
   return switch (a.kind) {
     AccountKind.prime || AccountKind.bank || AccountKind.wallet => TransferScreen(
-      scope: scope<Favorite>(
-        const {AccountKind.prime, AccountKind.bank, AccountKind.wallet},
-        (x) => Favorite(name: c.name, account: x.number, bank: x.title, color: c.color, lastAmount: 0),
-      ),
+      scope: scope<Favorite>(const {
+        AccountKind.prime,
+        AccountKind.bank,
+        AccountKind.wallet,
+      }, (x) => Favorite(name: c.name, account: x.number, bank: x.title, color: c.color, lastAmount: 0)),
       fromAccount: fromAccount,
     ),
     AccountKind.topup => TopUpScreen(
@@ -2420,10 +2426,9 @@ Widget bennyFlow(Contact c, ContactAccount a, {required String fromAccount}) {
       fromAccount: fromAccount,
     ),
     AccountKind.card => BillPayScreen(
-      scope: scope<OneTimeCard>(
-        const {AccountKind.card},
-        (x) => (number: x.number, holder: (x.holder ?? c.name).toUpperCase(), bank: x.cardBank, branch: x.branch),
-      ),
+      scope: scope<OneTimeCard>(const {
+        AccountKind.card,
+      }, (x) => (number: x.number, holder: (x.holder ?? c.name).toUpperCase(), bank: x.cardBank, branch: x.branch)),
       fromAccount: fromAccount,
     ),
   };

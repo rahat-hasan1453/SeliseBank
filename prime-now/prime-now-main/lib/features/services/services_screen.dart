@@ -55,11 +55,8 @@ class _AccountServicesPageState extends State<AccountServicesPage> {
     }
   }
 
-  List<ServiceAccount> get _accounts => _s.accounts(
-    transactionNo: widget.account.accountNo,
-    transactionBalance: widget.account.balance,
-    book: _book,
-  );
+  List<ServiceAccount> get _accounts =>
+      _s.accounts(transactionNo: widget.account.accountNo, transactionBalance: widget.account.balance, book: _book);
 
   bool get _hasDeposit => _accounts.any((a) => a.deposit);
 
@@ -93,7 +90,10 @@ class _AccountServicesPageState extends State<AccountServicesPage> {
             ),
             const SizedBox(height: 16),
             InfoLines([
-              (PNGlyph.lock, 'You can’t turn it back on in the app. To restart it, visit a branch or call ${Brand.hotline}.'),
+              (
+                PNGlyph.lock,
+                'You can’t turn it back on in the app. To restart it, visit a branch or call ${Brand.hotline}.',
+              ),
               (PNGlyph.shield, 'We’ll send a code to ${_p.maskedPhone} to confirm it’s you.'),
             ]),
             const SizedBox(height: 10),

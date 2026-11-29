@@ -849,7 +849,10 @@ class _SavingsOpenScreenState extends State<SavingsOpenScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('From ${Brand.app} ••$_last4', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
+                child: Text(
+                  'From ${Brand.app} ••$_last4',
+                  style: PNTypography.caption1.copyWith(color: c.textSecondary),
+                ),
               ),
               Text('Available ${_taka(f.balance)}', style: PNTypography.caption1.copyWith(color: c.textSecondary)),
             ],
@@ -1789,7 +1792,11 @@ class SavingsCalcCard extends StatelessWidget {
             // White text with a pink dot: amounts are never set in pink.
             Row(
               children: [
-                Container(width: 6, height: 6, decoration: BoxDecoration(color: c.kvExpense, shape: BoxShape.circle)),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(color: c.kvExpense, shape: BoxShape.circle),
+                ),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -2065,7 +2072,7 @@ class _PayoutSheet extends StatelessWidget {
         option(
           Payout.nonCumulative,
           '${Payout.nonCumulative.line}. You get ${taka(simple.beforeTax)} on '
-              '${shortDate(simple.maturity)}, before tax.',
+          '${shortDate(simple.maturity)}, before tax.',
         ),
         option(
           Payout.cumulative,

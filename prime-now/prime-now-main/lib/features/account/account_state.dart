@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../../brand/brand_config.dart';
 
 /// The signed-in customer's account summary, shared by Home screens and sheets.

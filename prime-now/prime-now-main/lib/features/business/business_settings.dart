@@ -95,10 +95,7 @@ class BusinessProfilePage extends StatelessWidget {
               glyph: PNGlyph.layers,
               title: 'Kind of business',
               line: kind,
-              onTap: () => _show(context, 'Kind of business', [
-                ('Kind', kind),
-                ('People working', b.staff ?? '—'),
-              ]),
+              onTap: () => _show(context, 'Kind of business', [('Kind', kind), ('People working', b.staff ?? '—')]),
             ),
             SettingsRow(
               glyph: PNGlyph.mapPin,
@@ -121,10 +118,8 @@ class BusinessProfilePage extends StatelessWidget {
               glyph: PNGlyph.fileText,
               title: 'Trade licence',
               line: 'Valid until 30 Jun 2027',
-              onTap: () => _show(context, 'Trade licence', [
-                ('File', b.licence?.name ?? '—'),
-                ('Valid until', '30 Jun 2027'),
-              ]),
+              onTap: () =>
+                  _show(context, 'Trade licence', [('File', b.licence?.name ?? '—'), ('Valid until', '30 Jun 2027')]),
             ),
             SettingsRow(
               glyph: PNGlyph.fileText,
@@ -141,10 +136,8 @@ class BusinessProfilePage extends StatelessWidget {
               glyph: PNGlyph.user,
               title: 'Owner',
               line: '${settings.profile.name} · your personal profile',
-              onTap: () => _show(context, 'Owner', [
-                ('Name', settings.profile.name),
-                ('Mobile', settings.profile.maskedPhone),
-              ]),
+              onTap: () =>
+                  _show(context, 'Owner', [('Name', settings.profile.name), ('Mobile', settings.profile.maskedPhone)]),
             ),
             SettingsRow(
               glyph: PNGlyph.users,
