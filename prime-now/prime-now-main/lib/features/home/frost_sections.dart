@@ -128,16 +128,26 @@ class _GlassIcon extends StatelessWidget {
     child: Stack(
       clipBehavior: Clip.none,
       children: [
+        // The glass icons exported as PNG carry Figma's 48pt plate (a circle, #F6F6F6 at 2%); a vector
+        // icon has to draw its own.
+        if (asset.endsWith('.svg'))
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Color(0x05F6F6F6)),
+            ),
+          ),
         Positioned.fromRect(
           rect: bleed,
-          child: Image.asset('assets/home_frost/$asset', fit: BoxFit.fill, filterQuality: FilterQuality.medium),
+          child: asset.endsWith('.svg')
+              ? SvgPicture.asset('assets/home_frost/$asset', fit: BoxFit.fill)
+              : Image.asset('assets/home_frost/$asset', fit: BoxFit.fill, filterQuality: FilterQuality.medium),
         ),
       ],
     ),
   );
 }
 
-/// Fund Transfer large on the left; Top up / Payments and Card payment / More
+/// Fund Transfer large on the left; Top up / Payments and Card payment / Add money
 /// in two rows on the right (Figma 126×168, rows of 78).
 class _QuickActions extends StatelessWidget {
   const _QuickActions({required this.onTap});
@@ -247,8 +257,10 @@ class _QuickActions extends StatelessWidget {
                     small('Card payment', const _GlassIcon('ic_card_payment.png'), wide: true),
                     const SizedBox(width: 12),
                     small(
-                      'More',
-                      const _GlassIcon('ic_more.png', bleed: Rect.fromLTWH(-2.17, -.69, 50.17, 48.69)),
+                      'Add money',
+                      // Figma 416:1111 (a vector, so it stays sharp): the glass icon's stack sits at (10, 12.1)
+                      // in the 48pt frame.
+                      const _GlassIcon('ic_add_money.svg', bleed: Rect.fromLTWH(10, 12.1, 28, 23.855)),
                       wide: false,
                     ),
                   ],

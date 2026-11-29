@@ -110,7 +110,13 @@ class _SendFromSheetState extends State<_SendFromSheet> {
                 style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textMuted),
               ),
               const SizedBox(height: 16),
-              _Tabs(cards: _cards, onChanged: (v) => setState(() => _cards = v)),
+              PNFrostSegment(
+                labels: const ['Accounts', 'Cards'],
+                index: _cards ? 1 : 0,
+                height: 48,
+                fontSize: 14,
+                onChanged: (i) => setState(() => _cards = i == 1),
+              ),
               const SizedBox(height: 14),
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -140,45 +146,6 @@ class _SendFromSheetState extends State<_SendFromSheet> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Tabs extends StatelessWidget {
-  const _Tabs({required this.cards, required this.onChanged});
-
-  final bool cards;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    Widget tab(String label, bool value) {
-      final on = cards == value;
-      return Expanded(
-        child: PNPressable(
-          onTap: () => onChanged(value),
-          semanticLabel: label,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? const Color(0xFF9DB8FF) : Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              label,
-              style: PNFrost.style(14, FontWeight.w600, color: on ? const Color(0xFF0B1A5C) : PNFrost.textSoft),
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(24)),
-      child: Row(children: [tab('Accounts', false), tab('Cards', true)]),
     );
   }
 }

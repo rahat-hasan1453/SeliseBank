@@ -99,7 +99,7 @@ class _HomeFrostState extends State<HomeFrost> {
       'Top up',
       'Payments',
       'Card payment',
-      'More',
+      'Add money',
     };
     if (cards.contains(name)) {
       _nav.openService(name);

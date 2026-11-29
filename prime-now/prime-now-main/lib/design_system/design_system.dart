@@ -11,6 +11,7 @@ export 'components/pn_chip.dart';
 export 'components/pn_dock.dart';
 export 'components/pn_donut.dart';
 export 'components/pn_fabric.dart';
+export 'components/pn_frost_segment.dart';
 export 'components/pn_glass.dart';
 export 'components/pn_grid_menu.dart';
 export 'components/pn_icons.dart';

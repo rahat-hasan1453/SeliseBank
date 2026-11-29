@@ -292,6 +292,7 @@ final List<_Svc> _svcs = [
 const _homeCards = {
   'Fund Transfer': 0,
   'Payments': 1,
+  'Add money': 2,
   'Top up': 3,
   'Card payment': 4,
 };
