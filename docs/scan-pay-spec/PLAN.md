@@ -259,3 +259,17 @@ none). While the real camera runs, the 2.4 s auto-detect and the demo QR card ar
 off. Flash toggles the torch on a device. Gallery still just "finds" the demo
 code (no image decode). Info.plist's camera text still says "Prime NOW" (not
 changed; it is brand text for the user to decide).
+
+## Note: nav taps from the open More panel
+
+With the services panel open, Home and Scan now switch the tab and close the
+panel in one tap (`frost_nav.dart`: both buttons call `onTap` then `_close()`).
+Closed-panel behaviour is unchanged. Checked on the simulator: More → Scan shows
+My QR, More → Home (from Scan) shows Home, pill follows.
+
+## Note: Scan QR is the default tab (user request)
+
+The segment order is now **Scan QR | My QR**. Tapping the nav's Scan opens the
+scanner straight away (Scan QR is the default); closing it (X or the "My QR" tool)
+lands on the My QR page with the pill on My QR; tapping Scan QR there opens the
+scanner again. This replaces the HTML's My QR-first order, on the user's request.

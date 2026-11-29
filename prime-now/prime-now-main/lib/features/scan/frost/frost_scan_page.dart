@@ -28,10 +28,20 @@ class _FrostScanPageState extends State<FrostScanPage> {
   static const _blue = Color(0xFF9DB8FF);
   static const _ink = Color(0xFF0B1230);
   int _acc = 0;
-  bool _scanSeg = false;
+
+  /// Scan QR is the default tab: the page opens straight into the scanner.
+  bool _scanSeg = true;
   bool _swap = false; // the info text fades while it changes
   Timer? _t;
   final _history = List<FrostScanHistoryItem>.of(frostScanHistorySeed);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openScanner();
+    });
+  }
 
   @override
   void dispose() {
@@ -53,10 +63,14 @@ class _FrostScanPageState extends State<FrostScanPage> {
 
   void _seg(bool scan) {
     setState(() => _scanSeg = scan);
-    if (scan) {
-      // The scanner opens 260 ms after the pill lands; coming back, the pill
-      // returns to My QR.
-      Timer(const Duration(milliseconds: 260), () async {
+    // The scanner opens 260 ms after the pill lands.
+    if (scan) _openScanner(const Duration(milliseconds: 260));
+  }
+
+  /// Opens the scanner; coming back, the pill returns to My QR.
+  void _openScanner([Duration delay = Duration.zero]) {
+    {
+      Timer(delay, () async {
         if (!mounted) return;
         final receipt = await FrostScanCameraStep.open(context);
         if (mounted) setState(() => _scanSeg = false);
@@ -310,7 +324,7 @@ class _Segment extends StatelessWidget {
           AnimatedAlign(
             duration: const Duration(milliseconds: 350),
             curve: Curves.easeOutBack,
-            alignment: scan ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: scan ? Alignment.centerLeft : Alignment.centerRight,
             child: FractionallySizedBox(
               widthFactor: .5,
               heightFactor: 1,
@@ -321,8 +335,8 @@ class _Segment extends StatelessWidget {
           ),
           Row(
             children: [
-              tab(false, HugeIcons.strokeRoundedQrCode, 'My QR'),
               tab(true, HugeIcons.strokeRoundedScan, 'Scan QR'),
+              tab(false, HugeIcons.strokeRoundedQrCode, 'My QR'),
             ],
           ),
         ],

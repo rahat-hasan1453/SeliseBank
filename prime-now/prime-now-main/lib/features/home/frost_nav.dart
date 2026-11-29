@@ -449,7 +449,11 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         child: _NavButton(
           fill: homeFill,
           semanticLabel: 'Home',
-          onTap: _isOpen ? _close : () => widget.onTap('Home'),
+          onTap: () {
+            // From the open panel too: switch to Home and close it in one tap.
+            widget.onTap('Home');
+            _close();
+          },
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -479,7 +483,10 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         child: _NavButton(
           fill: scanFill,
           semanticLabel: 'Scan and pay',
-          onTap: () => widget.onTap('Scan & Pay'),
+          onTap: () {
+            widget.onTap('Scan & Pay');
+            _close();
+          },
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
