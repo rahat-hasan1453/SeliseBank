@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../design_system/design_system.dart';
+import '../addmoney/frost/frost_add_page.dart';
 import '../bills/frost/frost_bill_page.dart';
+import '../scan/frost/frost_scan_page.dart';
 import '../transfer/frost/frost_transfer_page.dart';
 import 'frost_nav.dart';
 import 'frost_sections.dart';
@@ -51,6 +53,9 @@ class _HomeFrostState extends State<HomeFrost> {
   final _progress = ValueNotifier<double>(0);
   int _page = 0;
   bool _hidden = false;
+
+  /// The nav's tab behind the bar: Home, or the Scan & Pay page.
+  bool _scanTab = false;
 
   /// From the top of the screen to the sheet: status bar + 8, the 44pt
   /// header, 83, the 190pt balance pager and 43 (Figma).
@@ -99,7 +104,25 @@ class _HomeFrostState extends State<HomeFrost> {
   /// What a tap in the nav or on the sheet opens. Fund Transfer opens the new
   /// flow; everything else still shows a toast.
   void _open(String name) {
+    if (name.startsWith('addmoney:')) {
+      final p = name.split(':');
+      switch (p[1]) {
+        case 'card':
+          FrostAddMoneyPage.open(context, cardNo: p[2]);
+        case 'amount':
+          FrostAddMoneyPage.open(context, amount: int.parse(p[2]));
+        case 'cards':
+          FrostAddMoneyPage.open(context);
+        default:
+          _toast('Add card');
+      }
+      return;
+    }
     switch (name) {
+      case 'Scan & Pay':
+        setState(() => _scanTab = true);
+      case 'Home':
+        setState(() => _scanTab = false);
       case 'Fund Transfer':
       case 'My bank accounts':
         FrostTransferPage.open(context);
@@ -191,8 +214,12 @@ class _HomeFrostState extends State<HomeFrost> {
                 ],
               ),
             ),
+            // The Scan tab swaps Home for the Scan & Pay page; the nav stays on top.
+            if (_scanTab) Positioned.fill(child: FrostScanPage(onToast: _toast)),
             // The floating nav; More opens the services panel over the page.
-            Positioned.fill(child: FrostNav(onTap: _open, controller: _nav)),
+            Positioned.fill(
+              child: FrostNav(onTap: _open, controller: _nav, scanActive: _scanTab),
+            ),
             // The status bar's own shade keeps the clock readable over the hero.
             Positioned(
               top: 0,
@@ -294,12 +321,7 @@ class _ControlSurface extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.greeting,
-    required this.name,
-    required this.onProfile,
-    required this.onNotifications,
-  });
+  const _Header({required this.greeting, required this.name, required this.onProfile, required this.onNotifications});
 
   final String greeting;
   final String name;
@@ -315,7 +337,9 @@ class _Header extends StatelessWidget {
         dimension: PNFrost.controlSize,
         child: _ControlSurface(
           radius: BorderRadius.circular(PNFrost.controlSize / 2),
-          child: Center(child: HugeIcon(icon: icon, size: 20, color: PNFrost.text)),
+          child: Center(
+            child: HugeIcon(icon: icon, size: 20, color: PNFrost.text),
+          ),
         ),
       ),
     );

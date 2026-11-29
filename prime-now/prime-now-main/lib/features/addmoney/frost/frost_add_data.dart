@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+
+/// A saved card the money is added from (demo data until the cards API).
+class FrostSavedCard {
+  const FrostSavedCard({
+    required this.brand,
+    required this.no,
+    required this.type,
+    required this.from,
+    required this.to,
+  });
+
+  /// 'visa' or 'mastercard'.
+  final String brand;
+  final String no;
+  final String type;
+  final Color from;
+  final Color to;
+
+  String get brandName => brand == 'visa' ? 'VISA' : 'Mastercard';
+
+  /// "VISA ••8080".
+  String get label => '$brandName ••$no';
+
+  /// The short form on the panel's option: "Master ••3456".
+  String get shortLabel => '${brand == 'visa' ? 'VISA' : 'Master'} ••$no';
+}
+
+const frostSavedCards = [
+  FrostSavedCard(brand: 'visa', no: '8080', type: 'Credit card', from: Color(0xFF2B4FD8), to: Color(0xFF14287A)),
+  FrostSavedCard(brand: 'mastercard', no: '3456', type: 'Debit card', from: Color(0xFF3A3D48), to: Color(0xFF16171C)),
+];
+
+/// Demo card holder, until the profile API.
+const frostCardHolder = 'Mac Alister';
+
+/// A flat per-top-up limit (demo); real limits come from the card issuer.
+const frostTopUpMax = 100000;
+
+/// Quick amounts on the amount step.
+const frostTopUpQuick = [1000, 10000, 20000, 50000];
+
+/// Quick amounts in the services panel.
+const frostPanelQuick = [500, 1000, 2000, 5000, 10000];

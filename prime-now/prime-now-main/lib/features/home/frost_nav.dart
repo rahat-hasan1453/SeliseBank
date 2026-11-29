@@ -7,6 +7,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../addmoney/frost/frost_add_data.dart';
+import '../addmoney/frost/frost_add_widgets.dart';
+import '../transfer/frost/frost_transfer_money.dart' show fmtTaka;
 import '../../design_system/design_system.dart';
 
 /// The dark Home's bottom navigation (Figma "Build" 270:29020 closed,
@@ -22,13 +25,16 @@ import '../../design_system/design_system.dart';
 /// Drag the wheel sideways (or tap an icon) to turn it; the icon in the
 /// middle is the service the panel shows. The page behind blurs.
 class FrostNav extends StatefulWidget {
-  const FrostNav({super.key, required this.onTap, this.controller});
+  const FrostNav({super.key, required this.onTap, this.controller, this.scanActive = false});
 
   /// Taps on things that don't navigate yet.
   final ValueChanged<String> onTap;
 
   /// Lets the page behind open the services panel on a chosen service.
   final FrostNavController? controller;
+
+  /// The Scan tab is showing: the blue active pill sits on Scan, not Home.
+  final bool scanActive;
 
   @override
   State<FrostNav> createState() => _FrostNavState();
@@ -115,6 +121,9 @@ double _lerpTable(List<double> t, double s) {
 class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   late final _open = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
   late final _spin = AnimationController.unbounded(vsync: this, value: 2);
+
+  /// 0 = Home is the active tab, 1 = Scan is.
+  late final _tab = AnimationController(vsync: this, duration: const Duration(milliseconds: 320), value: widget.scanActive ? 1 : 0);
   int _selected = 2;
 
   @override
@@ -137,6 +146,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       old.controller?._state = null;
       widget.controller?._state = this;
     }
+    if (old.scanActive != widget.scanActive) {
+      _tab.animateTo(widget.scanActive ? 1 : 0, curve: Curves.easeOutCubic);
+    }
   }
 
   @override
@@ -144,6 +156,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     if (widget.controller?._state == this) widget.controller?._state = null;
     _open.dispose();
     _spin.dispose();
+    _tab.dispose();
     super.dispose();
   }
 
@@ -207,7 +220,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         final geo = _NavGeometry(cx: cx, buttonsBottom: b);
 
         return AnimatedBuilder(
-          animation: Listenable.merge([_open, _spin]),
+          animation: Listenable.merge([_open, _spin, _tab]),
           builder: (context, _) {
             final v = _open.value;
             // Phases of the open animation (reversed on close).
@@ -412,11 +425,15 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   }
 
   List<Widget> _buttons(_NavGeometry geo, double m, double c) {
-    final home = Rect.lerp(geo.homeClosed, geo.homeOpen, m)!;
-    final scan = Rect.lerp(geo.scanClosed, geo.scanOpen, m)!;
+    final tab = _tab.value;
+    final home = Rect.lerp(Rect.lerp(geo.homeClosed, geo.homeClosedIdle, tab), geo.homeOpen, m)!;
+    final scan = Rect.lerp(Rect.lerp(geo.scanClosed, geo.scanClosedActive, tab), geo.scanOpen, m)!;
     final more = Rect.lerp(geo.moreClosed, geo.moreOpen, m)!;
     final search = Rect.lerp(geo.moreClosed, geo.searchOpen, m)!;
-    final homeFill = Color.lerp(_blue, _round, m)!;
+    final homeFill = Color.lerp(Color.lerp(_blue, _round.withValues(alpha: 0), tab), _round, m)!;
+    final scanFill = Color.lerp(Color.lerp(_round.withValues(alpha: 0), _blue, tab), _round, m)!;
+    // Icon and label ink while the tab is the active one (closed only).
+    final scanInk = tab * (1 - m);
 
     return [
       // More + Search share one flowing blue surface.
@@ -432,19 +449,19 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         child: _NavButton(
           fill: homeFill,
           semanticLabel: 'Home',
-          onTap: _isOpen ? _close : () {},
+          onTap: _isOpen ? _close : () => widget.onTap('Home'),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _CrossIcon(from: 'nav_home_solid.svg', to: 'nav_home.svg', t: m),
-              if (m < 1)
+              _CrossIcon(from: 'nav_home_solid.svg', to: 'nav_home.svg', t: math.max(m, tab)),
+              if (m < 1 && tab < 1)
                 Flexible(
                   child: ClipRect(
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      widthFactor: 1 - m,
+                      widthFactor: (1 - m) * (1 - tab),
                       child: Opacity(
-                        opacity: 1 - m,
+                        opacity: (1 - m) * (1 - tab),
                         child: Padding(
                           padding: const EdgeInsets.only(left: 6),
                           child: Text('Home', maxLines: 1, style: _label(_ink)),
@@ -460,10 +477,36 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       Positioned.fromRect(
         rect: scan,
         child: _NavButton(
-          fill: _round.withValues(alpha: m),
+          fill: scanFill,
           semanticLabel: 'Scan and pay',
           onTap: () => widget.onTap('Scan & Pay'),
-          child: Center(child: SvgPicture.asset('assets/home_frost/nav_scan.svg', width: 22, height: 22)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                'assets/home_frost/nav_scan.svg',
+                width: 22,
+                height: 22,
+                colorFilter: scanInk > 0 ? ColorFilter.mode(Color.lerp(Colors.white, _ink, scanInk)!, BlendMode.srcIn) : null,
+              ),
+              if (scanInk > 0)
+                Flexible(
+                  child: ClipRect(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: scanInk,
+                      child: Opacity(
+                        opacity: scanInk,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 6),
+                          child: Text('Scan', maxLines: 1, style: _label(_ink)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
       if (m > 0)
@@ -576,6 +619,9 @@ class _NavGeometry {
 
   Rect get homeClosed => _btn(_pillLeft + 5, 97);
   Rect get scanClosed => _btn(_pillLeft + 102, 48);
+  // Scan active: the wide pill moves to Scan and Home shrinks to an icon.
+  Rect get homeClosedIdle => _btn(_pillLeft + 5, 48);
+  Rect get scanClosedActive => _btn(_pillLeft + 53, 97);
   Rect get moreClosed => _btn(_pillLeft + 150, 48);
   Rect get homeOpen => _btn(_panelLeft + 28, 48);
   Rect get scanOpen => _btn(_panelLeft + 90, 48);
@@ -926,6 +972,102 @@ class _PanelBody extends StatelessWidget {
     return Stack(clipBehavior: Clip.none, children: [glow, _content(option, pill, avatar)]);
   }
 
+  /// The Add money service: the saved cards, Add card / History and the quick
+  /// amounts. Taps send "addmoney:…" keys that Home routes into the flow.
+  List<Widget> _addMoney(
+    ValueChanged<String> onTap,
+    Widget Function(List<List<dynamic>>, String, {double h, double r, Widget? lead}) pill,
+  ) {
+    Widget option(Widget lead, String label, String key) => Expanded(
+      child: PNPressable(
+        onTap: () => onTap(key),
+        semanticLabel: label,
+        child: Container(
+          height: 88,
+          decoration: BoxDecoration(color: const Color(0xFF28292A), borderRadius: BorderRadius.circular(14)),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(height: 28, child: Center(child: lead)),
+              const SizedBox(height: 6),
+              Text(label, maxLines: 1, style: PNFrost.style(13.5, FontWeight.w600, color: _optionInk)),
+            ],
+          ),
+        ),
+      ),
+    );
+    Widget icon(List<List<dynamic>> i) => HugeIcon(icon: i, size: 22, color: _optionInk);
+    final visa = frostSavedCards[0], master = frostSavedCards[1];
+    return [
+      const SizedBox(height: 5),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        child: Container(
+          padding: const EdgeInsets.all(7),
+          decoration: BoxDecoration(color: const Color(0xFF1F1F20), borderRadius: BorderRadius.circular(22)),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  option(FrostCardBadge(visa), visa.shortLabel, 'addmoney:card:${visa.no}'),
+                  const SizedBox(width: 8),
+                  option(FrostCardBadge(master), master.shortLabel, 'addmoney:card:${master.no}'),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  option(icon(HugeIcons.strokeRoundedCreditCard), 'Saved cards', 'addmoney:cards'),
+                  const SizedBox(width: 8),
+                  option(icon(HugeIcons.strokeRoundedAdd01), 'Add card', 'addmoney:add'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        child: Row(children: [pill(HugeIcons.strokeRoundedClock01, 'History')]),
+      ),
+      const SizedBox(height: 16),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Text('Quick amounts', style: PNFrost.style(12, FontWeight.w400, color: const Color(0x80FFFFFF))),
+      ),
+      const SizedBox(height: 8),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final v in frostPanelQuick)
+              PNPressable(
+                onTap: () => onTap('addmoney:amount:$v'),
+                semanticLabel: 'Add ৳${fmtTaka(v)}',
+                child: Container(
+                  height: 34,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0x0FFFFFFF),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0x1AFFFFFF)),
+                  ),
+                  child: Text(
+                    '৳${fmtTaka(v)}',
+                    style: PNFrost.style(12.5, FontWeight.w600, color: const Color(0xE0FFFFFF)),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
+  }
+
   Widget _content(
     Widget Function(List<List<dynamic>>, String) option,
     Widget Function(List<List<dynamic>>, String, {double h, double r, Widget? lead}) pill,
@@ -983,81 +1125,83 @@ class _PanelBody extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 210),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const SizedBox(height: 5), // 21 below the header in all
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 13),
-                    child: Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF1F1F20),
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              option(HugeIcons.strokeRoundedArrowDataTransferHorizontal, 'Own accounts'),
-                              const SizedBox(width: 8),
-                              option(HugeIcons.strokeRoundedBank, 'My bank accounts'),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              option(HugeIcons.strokeRoundedBuilding03, 'Other banks'),
-                              const SizedBox(width: 8),
-                              option(HugeIcons.strokeRoundedWallet02, 'MFS wallets'),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 13),
-                    child: Row(
-                      children: [
-                        pill(HugeIcons.strokeRoundedClock01, 'History'),
-                        const SizedBox(width: 8),
-                        pill(HugeIcons.strokeRoundedCalendar03, 'Scheduled transfers'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Favourites',
-                            style: PNFrost.style(12, FontWeight.w400, color: const Color(0x80FFFFFF)),
+                children: title == 'Add money'
+                    ? _addMoney(onTap, pill)
+                    : [
+                        const SizedBox(height: 5), // 21 below the header in all
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 13),
+                          child: Container(
+                            padding: const EdgeInsets.all(7),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1F1F20),
+                              borderRadius: BorderRadius.circular(22),
+                            ),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    option(HugeIcons.strokeRoundedArrowDataTransferHorizontal, 'Own accounts'),
+                                    const SizedBox(width: 8),
+                                    option(HugeIcons.strokeRoundedBank, 'My bank accounts'),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    option(HugeIcons.strokeRoundedBuilding03, 'Other banks'),
+                                    const SizedBox(width: 8),
+                                    option(HugeIcons.strokeRoundedWallet02, 'MFS wallets'),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                        PNPressable(
-                          onTap: () => onTap('See all favourites'),
-                          semanticLabel: 'See all favourites',
-                          child: Text('See all', style: PNFrost.style(12, FontWeight.w600, color: _blue)),
+                        const SizedBox(height: 12),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 13),
+                          child: Row(
+                            children: [
+                              pill(HugeIcons.strokeRoundedClock01, 'History'),
+                              const SizedBox(width: 8),
+                              pill(HugeIcons.strokeRoundedCalendar03, 'Scheduled transfers'),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  'Favourites',
+                                  style: PNFrost.style(12, FontWeight.w400, color: const Color(0x80FFFFFF)),
+                                ),
+                              ),
+                              PNPressable(
+                                onTap: () => onTap('See all favourites'),
+                                semanticLabel: 'See all favourites',
+                                child: Text('See all', style: PNFrost.style(12, FontWeight.w600, color: _blue)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Wrap(
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final (name, c) in people)
+                                pill(HugeIcons.strokeRoundedArrowRight01, name, h: 34, r: 16, lead: avatar(name, c)),
+                              pill(HugeIcons.strokeRoundedAdd01, 'Add', h: 34, r: 16),
+                            ],
+                          ),
                         ),
                       ],
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        for (final (name, c) in people)
-                          pill(HugeIcons.strokeRoundedArrowRight01, name, h: 34, r: 16, lead: avatar(name, c)),
-                        pill(HugeIcons.strokeRoundedAdd01, 'Add', h: 34, r: 16),
-                      ],
-                    ),
-                  ),
-                ],
               ),
             ),
           ),

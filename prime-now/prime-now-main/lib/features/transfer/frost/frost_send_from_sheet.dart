@@ -12,6 +12,9 @@ Future<FrostAccount?> showSendFromSheet(
   BuildContext context, {
   required int need,
   required FrostAccount? current,
+  String title = 'Send from',
+  String? hint,
+  String cardsNote = '*Card transfers may have additional fees.',
 }) {
   return showGeneralDialog<FrostAccount>(
     context: context,
@@ -19,7 +22,8 @@ Future<FrostAccount?> showSendFromSheet(
     barrierLabel: 'Close',
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 320),
-    pageBuilder: (_, _, _) => _SendFromSheet(need: need, current: current),
+    pageBuilder: (_, _, _) =>
+        _SendFromSheet(need: need, current: current, title: title, hint: hint, cardsNote: cardsNote),
     transitionBuilder: (_, a, _, child) {
       final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
       return Stack(
@@ -33,7 +37,10 @@ Future<FrostAccount?> showSendFromSheet(
               ),
             ),
           ),
-          SlideTransition(position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(c), child: child),
+          SlideTransition(
+            position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(c),
+            child: child,
+          ),
         ],
       );
     },
@@ -41,10 +48,22 @@ Future<FrostAccount?> showSendFromSheet(
 }
 
 class _SendFromSheet extends StatefulWidget {
-  const _SendFromSheet({required this.need, required this.current});
+  const _SendFromSheet({
+    required this.need,
+    required this.current,
+    required this.title,
+    required this.hint,
+    required this.cardsNote,
+  });
 
   final int need;
   final FrostAccount? current;
+
+  /// Other flows (Scan & Pay) word the sheet their own way; the defaults are
+  /// Fund Transfer's.
+  final String title;
+  final String? hint;
+  final String cardsNote;
 
   @override
   State<_SendFromSheet> createState() => _SendFromSheetState();
@@ -81,12 +100,13 @@ class _SendFromSheetState extends State<_SendFromSheet> {
                 ),
               ),
               const SizedBox(height: 18),
-              Text('Send from', style: PNFrost.style(22, FontWeight.w700)),
+              Text(widget.title, style: PNFrost.style(22, FontWeight.w700)),
               const SizedBox(height: 4),
               Text(
-                widget.need > 0
-                    ? 'Sending ৳${fmtTaka(widget.need)} including fee.'
-                    : 'Choose which account the money leaves.',
+                widget.hint ??
+                    (widget.need > 0
+                        ? 'Sending ৳${fmtTaka(widget.need)} including fee.'
+                        : 'Choose which account the money leaves.'),
                 style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textMuted),
               ),
               const SizedBox(height: 16),
@@ -114,10 +134,7 @@ class _SendFromSheetState extends State<_SendFromSheet> {
               ),
               if (_cards) ...[
                 const SizedBox(height: 12),
-                Text(
-                  '*Card transfers may have additional fees.',
-                  style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted),
-                ),
+                Text(widget.cardsNote, style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted)),
               ],
             ],
           ),
@@ -189,7 +206,9 @@ class _Row extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(color: const Color(0xFF1E2750), borderRadius: BorderRadius.circular(12)),
-              child: Center(child: HugeIcon(icon: account.icon, size: 20, color: const Color(0xFFDCE4FF))),
+              child: Center(
+                child: HugeIcon(icon: account.icon, size: 20, color: const Color(0xFFDCE4FF)),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -207,11 +226,7 @@ class _Row extends StatelessWidget {
             ),
             Text(
               '৳${fmtTaka(account.balance)}',
-              style: PNFrost.style(
-                14,
-                FontWeight.w600,
-                color: short ? const Color(0xFFFF8A8A) : PNFrost.text,
-              ),
+              style: PNFrost.style(14, FontWeight.w600, color: short ? const Color(0xFFFF8A8A) : PNFrost.text),
             ),
             if (selected) ...[
               const SizedBox(width: 8),
