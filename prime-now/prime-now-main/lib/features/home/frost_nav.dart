@@ -22,13 +22,27 @@ import '../../design_system/design_system.dart';
 /// Drag the wheel sideways (or tap an icon) to turn it; the icon in the
 /// middle is the service the panel shows. The page behind blurs.
 class FrostNav extends StatefulWidget {
-  const FrostNav({super.key, required this.onTap});
+  const FrostNav({super.key, required this.onTap, this.controller});
 
   /// Taps on things that don't navigate yet.
   final ValueChanged<String> onTap;
 
+  /// Lets the page behind open the services panel on a chosen service.
+  final FrostNavController? controller;
+
   @override
   State<FrostNav> createState() => _FrostNavState();
+}
+
+/// Opens the [FrostNav] services panel from outside (the Home cards): the
+/// card's service is turned to the middle of the wheel and the panel opens
+/// the same way More opens it.
+class FrostNavController {
+  _FrostNavState? _state;
+
+  /// Opens the panel on the service called [name] (a name in [frostServices]);
+  /// any other name, like "More", opens it on the service already in the middle.
+  void openService(String name) => _state?._openOn(name);
 }
 
 /// One service on the wheel. Demo list until the services are decided; it
@@ -106,6 +120,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    widget.controller?._state = this;
     _spin.addListener(() {
       final i = _spin.value.round().clamp(0, frostServices.length - 1);
       if (i != _selected) {
@@ -116,7 +131,17 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   }
 
   @override
+  void didUpdateWidget(FrostNav old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller?._state = null;
+      widget.controller?._state = this;
+    }
+  }
+
+  @override
   void dispose() {
+    if (widget.controller?._state == this) widget.controller?._state = null;
     _open.dispose();
     _spin.dispose();
     super.dispose();
@@ -135,6 +160,17 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
 
   void _close() {
     if (_isOpen) _toggle();
+  }
+
+  /// A Home card was tapped: turn its service to the middle and open the panel.
+  void _openOn(String name) {
+    final i = frostServices.indexWhere((x) => x.name.toLowerCase() == name.toLowerCase());
+    if (i >= 0) {
+      _spin.stop();
+      _spin.value = i.toDouble();
+      setState(() => _selected = i);
+    }
+    if (!_isOpen) _toggle();
   }
 
   void _spinTo(double target) {

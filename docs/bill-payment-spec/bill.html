@@ -1,0 +1,80 @@
+<div id="bill" aria-hidden="true">
+ <div class="silk"></div>
+ <div class="sb"><span>9:41</span><span><i class="ti ti-antenna-bars-5"></i><i class="ti ti-wifi"></i><i class="ti ti-battery-4"></i></span></div>
+ <div class="nv"><span class="b" id="bBack" role="button" tabindex="0" aria-label="Close"><i class="ti ti-x"></i></span><span id="bTitle">Bill payment</span></div>
+ <div class="trail" id="bTrail"></div>
+
+ <div class="scr" id="b1"><div class="bd">
+  <div class="h1">Who are you paying?</div>
+  <div class="cats" id="bCats" role="tablist"></div>
+  <div class="fsrch gls"><i class="ti ti-search mut"></i><input id="bQ" placeholder="Search billers" aria-label="Search billers"></div>
+  <div id="bSaved"></div>
+  <div class="lab" id="bAllLab"></div><div class="list gls" id="bList"></div>
+ </div></div>
+
+ <div class="scr fut" id="b2"><div class="bd">
+  <div class="pto gls"><div><small>Paying to</small><b id="b2To"></b></div><span id="b2Lg"></span></div>
+  <div class="olab">Pay from</div><div class="from gls" id="bFrom" role="button" tabindex="0" aria-haspopup="dialog"></div>
+  <div class="olab">Bill period</div><div class="per" id="bPer" role="radiogroup" aria-label="Bill period"></div>
+  <label class="fld gls"><span>Customer number</span><input id="bCust" inputmode="numeric" maxlength="12" placeholder="e.g. 1277640" autocomplete="off"></label>
+  <div class="smp" data-t="Customer number is printed at the top right of your bill"><i class="ti ti-eye"></i>Where to find it</div>
+  <label class="fld gls"><span>Mobile number</span><input id="bMob" inputmode="tel" maxlength="11" placeholder="01XXXXXXXXX" autocomplete="off"></label>
+  <div class="olab">Optional</div><div class="opt"><span id="bNote" role="button" tabindex="0" aria-pressed="false"><i class="ti ti-note"></i><em style="font-style:normal">Add remarks</em></span><span id="bSch" role="button" tabindex="0" aria-pressed="false"><i class="ti ti-calendar-time"></i><em style="font-style:normal">Schedule payment</em></span></div>
+  <label class="fld gls rmk" id="bRmk"><span>Remarks</span><input id="bRm" maxlength="40" placeholder="e.g. Home gas, Gulshan"></label>
+ </div><div class="cta off" id="bc2">Fetch bill</div></div>
+
+ <div class="scr fut" id="b3"><div class="bd">
+  <div class="pto gls"><div><small>Paying to</small><b id="b3To"></b></div><span id="b3Lg"></span></div>
+  <div class="apl gls" id="bApl"></div>
+  <div class="olab">Amount</div>
+  <div class="amb gls"><div class="ln"><span>Bill amount</span><b id="bAmt"></b></div><div class="ln"><span>Late fee / surcharge</span><b id="bSur"></b></div><div class="tot"><small>৳</small><span id="bTot"></span></div><div class="w" id="bW"></div></div>
+ </div><div class="cta" id="bc3">Next</div></div>
+
+ <div class="scr fut" id="b4"><div class="bd">
+  <div class="rv gls">
+   <div class="pp"><span class="av"><i class="ti ti-building-bank" style="font-size:19px"></i></span><div class="n"><small>Pay from</small><b id="r4From"></b><span id="r4FromS"></span></div></div>
+   <div class="flow"></div>
+   <div class="pp" style="padding-top:6px"><span id="r4Lg"></span><div class="n"><small>Pay to</small><b id="r4To"></b><span id="r4Cat"></span></div></div>
+   <div class="kv"><div><span>Customer no.</span><b id="r4Cust"></b></div><div><span>Bill period</span><b id="r4Per"></b></div></div>
+   <div class="more" id="r4More"><div class="kv"><div><span>Customer name</span><b>Mac Alister</b></div><div><span>Mobile</span><b id="r4Mob"></b></div></div><div class="kv"><div><span>Address</span><b>Flat 6/4, Road 52/1, Gulshan 2, Dhaka</b></div></div></div>
+   <div class="vm" id="r4Vm" role="button" tabindex="0" aria-expanded="false">View more details<i class="ti ti-chevron-down"></i></div>
+   <div class="big"><div class="ln am"><span>Total amount</span><b id="r4Tot"></b></div><div class="ln"><span>Added fees</span><b>No charge</b></div></div>
+  </div>
+  <div class="meta" id="r4Meta"></div>
+ </div><div class="cta" id="bc4">Confirm &amp; verify</div></div>
+
+ <div class="dim"></div>
+ <div class="sheet inf" role="dialog" aria-label="Information overview"><div class="gr"></div><h3>Information overview</h3><p>Please check the information to make sure it is correct.</p>
+  <div class="ig gls"><div class="ih"><span id="iLg"></span><div><b id="iName"></b><small id="iCat"></small></div></div>
+   <div class="kv"><div><span>Payment type</span><b id="iType"></b></div><div><span>Bill period</span><b id="iPer"></b></div></div>
+   <div class="kv"><div><span>Customer number</span><b id="iCust"></b></div><div><span>Customer name</span><b>Mac Alister</b></div></div>
+   <div class="kv"><div><span>Mobile number</span><b id="iMob"></b></div></div>
+   <div class="kv"><div><span>Customer address</span><b>Flat 6/4, Road 52/1, Gulshan 2, Dhaka</b></div></div>
+  </div>
+  <div class="row2"><span class="ghost" id="iEdit">Edit</span><span class="pri" id="iOk">Confirm &amp; proceed</span></div>
+ </div>
+
+ <div class="sheet otps" role="dialog" aria-label="Verify payment"><div class="gr"></div><h3>Confirm it's you</h3><p id="bOtpHint"></p>
+  <div class="otp" id="bOtp"><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="tm"><span>Expires in <b style="color:#fff" id="bTmr">01:59</b></span><a data-t="Code resent"><i class="ti ti-refresh"></i>Resend</a></div>
+  <div class="hold lock" id="bHold">
+   <div class="ring" id="bRing" role="button" tabindex="-1"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="42" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5"/><circle id="bRc" cx="46" cy="46" r="42" fill="none" stroke="#9DB8FF" stroke-width="5" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"/></svg><div class="btn"><i class="ti ti-send"></i></div></div>
+   <div class="t" id="bHt"></div>
+  </div>
+  <div class="alt txt" id="bFid" role="button" tabindex="0"><i class="ti ti-face-id"></i>Use Face ID instead</div>
+  <div class="sug" id="bSug"><span>461084<small>From Messages</small></span></div>
+ </div>
+
+ <div class="sheet acc" role="dialog" aria-label="Pay from"><div class="gr"></div><h3>Pay from</h3><p id="bAccHint">Choose which account pays this bill.</p>
+  <div class="seg" id="bAccTabs" role="tablist"><span class="pill"></span><button role="tab" data-k="acc">Accounts</button><button role="tab" data-k="card">Cards</button></div><div id="bAccList"></div><div class="fn" id="bAccFn">*Card payments may have additional fees.</div></div>
+
+ <div class="dn fut" id="b5">
+  <div class="silk" style="background:radial-gradient(70% 60% at 50% 20%,rgba(60,199,101,.35),transparent 70%),#081030"></div>
+  <div class="sb"><span>9:41</span><span><i class="ti ti-antenna-bars-5"></i><i class="ti ti-wifi"></i><i class="ti ti-battery-4"></i></span></div>
+  <div class="okc"><div class="r"></div><div class="r"></div><div class="c"><i class="ti ti-check"></i></div></div>
+  <div class="st" style="position:relative"><div class="v" id="d5Tot"></div><div class="t" id="d5To"></div><div class="d" id="d5D"></div></div>
+  <div class="rcp gls" style="position:relative"><div><span>Pay from</span><b id="d5From"></b></div><div><span>Customer no.</span><b id="d5Cust"></b></div><div><span>Bill period</span><b id="d5Per"></b></div><div><span>Fees</span><b>No charge</b></div></div>
+  <div class="acts" style="position:relative"><span data-t="Receipt saved"><i class="ti ti-download"></i>Download</span><span data-t="Share receipt"><i class="ti ti-share"></i>Share</span><span id="d5Save" role="button" tabindex="0"><i class="ti ti-bookmark"></i><em style="font-style:normal">Save biller</em></span></div>
+  <div class="cta" id="d5Done">Close</div>
+ </div>
+ <div class="toast" id="btoast"></div></div>

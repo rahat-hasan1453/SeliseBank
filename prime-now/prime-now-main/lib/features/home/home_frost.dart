@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../design_system/design_system.dart';
+import '../bills/frost/frost_bill_page.dart';
+import '../transfer/frost/frost_transfer_page.dart';
 import 'frost_nav.dart';
 import 'frost_sections.dart';
 
@@ -81,6 +83,34 @@ class _HomeFrostState extends State<HomeFrost> {
 
   void _toast(String message) => showPNToast(context, message);
 
+  final _nav = FrostNavController();
+
+  /// The Home quick-action cards open the services panel on their own service;
+  /// the flow starts from an option in that panel. Other taps go to [_open].
+  void _onCard(String name) {
+    const cards = {'Fund Transfer', 'Top up', 'Payments', 'Card payment', 'More'};
+    if (cards.contains(name)) {
+      _nav.openService(name);
+    } else {
+      _open(name);
+    }
+  }
+
+  /// What a tap in the nav or on the sheet opens. Fund Transfer opens the new
+  /// flow; everything else still shows a toast.
+  void _open(String name) {
+    switch (name) {
+      case 'Fund Transfer':
+      case 'My bank accounts':
+        FrostTransferPage.open(context);
+      case 'Bill pay':
+      case 'Payments':
+        FrostBillPage.open(context);
+      default:
+        _toast(name);
+    }
+  }
+
   static String _greeting() {
     final h = DateTime.now().hour;
     if (h < 12) return 'Good Morning,';
@@ -155,14 +185,14 @@ class _HomeFrostState extends State<HomeFrost> {
                       balance: _accounts[_page].balance,
                       hidden: _hidden,
                       onToggleHidden: () => setState(() => _hidden = !_hidden),
-                      onTap: _toast,
+                      onTap: _onCard,
                     ),
                   ),
                 ],
               ),
             ),
             // The floating nav; More opens the services panel over the page.
-            Positioned.fill(child: FrostNav(onTap: _toast)),
+            Positioned.fill(child: FrostNav(onTap: _open, controller: _nav)),
             // The status bar's own shade keeps the clock readable over the hero.
             Positioned(
               top: 0,
