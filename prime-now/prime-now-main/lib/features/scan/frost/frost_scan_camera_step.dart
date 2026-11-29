@@ -12,6 +12,7 @@ import '../../transfer/frost/frost_verify_sheet.dart';
 import '../../transfer/frost/frost_transfer_money.dart';
 import 'frost_scan_data.dart';
 import 'frost_scan_pay_sheet.dart';
+import 'frost_scan_segment.dart';
 import 'frost_scan_qr_art.dart';
 
 /// The scanner (prototype `#scanv`): a drifting fake camera with the demo
@@ -193,47 +194,31 @@ class _FrostScanCameraStepState extends State<FrostScanCameraStep> with TickerPr
               ],
             ),
           ),
+          // The same tabs as the My QR page: My QR goes back to it.
           Positioned(
             left: 0,
             right: 0,
+            top: top + 6 + 44,
+            child: FrostScanSegment(scan: true, onChanged: (scan) => scan ? null : Navigator.of(context).maybePop()),
+          ),
+          // Flash on the left, Gallery on the right: glass circles as before.
+          Positioned(
+            left: 48,
             bottom: 56,
-            // Tools in a block 2/3 of the screen wide: Flash and Gallery side
-            // by side, My QR full width under them.
-            child: Center(
-              child: SizedBox(
-                width: MediaQuery.of(context).size.width * 2 / 3,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _Tool(
-                            icon: HugeIcons.strokeRoundedFlash,
-                            label: 'Flash',
-                            on: _flash,
-                            onTap: () {
-                              setState(() => _flash = !_flash);
-                              if (_camera.value.isRunning) _camera.toggleTorch();
-                            },
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: _Tool(icon: HugeIcons.strokeRoundedImage01, label: 'Gallery', onTap: _detect),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 10),
-                    _Tool(
-                      icon: HugeIcons.strokeRoundedQrCode,
-                      label: 'My QR',
-                      onTap: () => Navigator.of(context).maybePop(),
-                    ),
-                  ],
-                ),
-              ),
+            child: _Tool(
+              icon: HugeIcons.strokeRoundedFlash,
+              label: 'Flash',
+              on: _flash,
+              onTap: () {
+                setState(() => _flash = !_flash);
+                if (_camera.value.isRunning) _camera.toggleTorch();
+              },
             ),
+          ),
+          Positioned(
+            right: 48,
+            bottom: 56,
+            child: _Tool(icon: HugeIcons.strokeRoundedImage01, label: 'Gallery', onTap: _detect),
           ),
           Positioned(
             left: 0,
@@ -505,8 +490,8 @@ class _Glass extends StatelessWidget {
   );
 }
 
-/// A glass pill tool under the scanner: icon and label in a row; [on] turns it
-/// white (Flash lit).
+/// A glass circle tool under the scanner, label below; [on] turns it white
+/// (Flash lit).
 class _Tool extends StatelessWidget {
   const _Tool({required this.icon, required this.label, required this.onTap, this.on = false});
   final List<List<dynamic>> icon;
@@ -515,38 +500,36 @@ class _Tool extends StatelessWidget {
   final bool on;
 
   @override
-  Widget build(BuildContext context) {
-    final ink = on ? const Color(0xFF0B1230) : Colors.white;
-    return Semantics(
-      button: true,
-      label: label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(26),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              height: 52,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                color: on ? Colors.white : Colors.white.withValues(alpha: .14),
-                border: Border.all(color: Colors.white.withValues(alpha: .2)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  HugeIcon(icon: icon, color: ink, size: 20),
-                  const SizedBox(width: 8),
-                  Text(label, style: PNFrost.style(14, FontWeight.w600, color: ink)),
-                ],
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: label,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        children: [
+          ClipOval(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: on ? Colors.white : Colors.white.withValues(alpha: .14),
+                  border: Border.all(color: Colors.white.withValues(alpha: .2)),
+                ),
+                child: Center(
+                  child: HugeIcon(icon: icon, color: on ? const Color(0xFF0B1230) : Colors.white, size: 22),
+                ),
               ),
             ),
           ),
-        ),
+          const SizedBox(height: 8),
+          Text(label, style: PNFrost.style(12.5, FontWeight.w500)),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }

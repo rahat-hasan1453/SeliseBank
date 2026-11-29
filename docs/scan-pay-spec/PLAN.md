@@ -288,3 +288,11 @@ the white pill now (its `blue` flag is kept but ignored), and the Done buttons
 (Fund Transfer, Bill Payment, Add Money, Scan & Pay) and the Scan & Pay "Pay"
 button use the same white (`PNFrost.text`, ink `#0B1230`). Blue stays for the tab
 bar pill, segments, checkboxes and selection highlights.
+
+## Note: scanner layout (latest, user request)
+
+Supersedes the two notes above about the scanner. The scanner shows the glass
+Scan QR | My QR tabs under its header (My QR goes back to the My QR page). At the
+bottom: Flash as a glass circle with its label on the left (48pt in), Gallery the
+same on the right. No My QR button at the bottom. The tabs are frosted glass with
+a soft, low-white pill (`frost_scan_segment.dart`).
