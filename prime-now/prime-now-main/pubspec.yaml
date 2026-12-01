@@ -88,6 +88,7 @@ flutter:
     - assets/home_frost/
     - assets/home_frost/nav/
     - assets/home_frost/cards/
+    - assets/home_frost/iconsax/
     - assets/transfer_frost/
     - assets/bill_frost/
 

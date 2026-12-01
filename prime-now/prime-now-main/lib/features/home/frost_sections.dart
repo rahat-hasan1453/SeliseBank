@@ -684,6 +684,9 @@ class _PocketFace extends CustomPainter {
 
 // ── Grow Your Money ─────────────────────────────────────────────────────────
 
+/// Figma "Grow your money – compact" (369:1189): the featured FDR card over
+/// DPS and Loan, each a frosted card with its 3D graphic, a coloured glow
+/// and a round arrow in the corner. The whole card is the tap target.
 class _GrowMoney extends StatelessWidget {
   const _GrowMoney({required this.onTap});
 
@@ -692,20 +695,22 @@ class _GrowMoney extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     TextStyle tag(Color c) => PNFrost.style(10, FontWeight.w700, color: c, tracking: .8);
-    final grey12 = PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey);
+    final note12 = PNFrost.style(12, FontWeight.w400, color: PNFrost.textGrey);
+    final note11 = PNFrost.style(11, FontWeight.w400, color: PNFrost.textGrey);
+    final amount = PNFrost.style(18, FontWeight.w700, height: 22 / 18);
 
     Widget small({
       required String label,
+      required String semantics,
       required Color tagColor,
       required Color glow,
       required String image,
       required Rect imageAt,
-      required InlineSpan amount,
-      required String note,
+      required Widget body,
     }) => Expanded(
       child: PNPressable(
         onTap: () => onTap(label),
-        semanticLabel: label,
+        semanticLabel: semantics,
         child: FrostCard(
           radius: PNFrost.radiusGrow,
           height: 124,
@@ -719,20 +724,9 @@ class _GrowMoney extends StatelessWidget {
                 height: imageAt.height,
                 child: Image.asset('assets/home_frost/$image', fit: BoxFit.contain),
               ),
-              Positioned(
-                left: 16,
-                top: 16,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: tag(tagColor)),
-                    const SizedBox(height: 2),
-                    Text.rich(amount, style: PNFrost.style(18, FontWeight.w700, height: 22 / 18)),
-                    const SizedBox(height: 2),
-                    Text(note, style: PNFrost.style(11, FontWeight.w500, color: PNFrost.textGrey)),
-                  ],
-                ),
-              ),
+              Positioned(left: 16, top: 16, child: Text(label, style: tag(tagColor))),
+              Positioned(left: 16, top: 40, width: 94, child: body),
+              const Positioned(right: 12, top: 76, child: _GrowArrow()),
             ],
           ),
         ),
@@ -743,7 +737,7 @@ class _GrowMoney extends StatelessWidget {
       children: [
         PNPressable(
           onTap: () => onTap('Fixed Deposit'),
-          semanticLabel: 'Fixed deposit, 10.50% a year. Open FDR',
+          semanticLabel: 'Fixed deposit, 10.50% a year, lock in for 3 to 36 months',
           child: FrostCard(
             radius: PNFrost.radiusGrow,
             height: 112,
@@ -757,60 +751,97 @@ class _GrowMoney extends StatelessWidget {
                   height: 118,
                   child: Image.asset('assets/home_frost/grow_fdr.png', fit: BoxFit.contain),
                 ),
+                Positioned(left: 16, top: 16, child: Text('FIXED DEPOSIT', style: tag(const Color(0xFF8CB2FF)))),
                 Positioned(
-                  left: 18,
-                  top: 18,
+                  left: 16,
+                  top: 40,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('FIXED DEPOSIT', style: tag(const Color(0xFF8CB2FF))),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.baseline,
                         textBaseline: TextBaseline.alphabetic,
                         children: [
                           Text('10.50%', style: PNFrost.style(26, FontWeight.w700, height: 30 / 26)),
                           const SizedBox(width: 4),
-                          Text('p.a.', style: grey12),
+                          Text('p.a.', style: note12),
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Text('Lock in for 3–36 months', style: grey12),
-                      const SizedBox(height: 4),
-                      Text('Open FDR  →', style: PNFrost.style(12, FontWeight.w600, color: const Color(0xFF8CB2FF))),
+                      Text('Lock in for 3–36 months', style: note12),
                     ],
                   ),
                 ),
+                const Positioned(right: 12, top: 64, child: _GrowArrow()),
               ],
             ),
           ),
         ),
         const SizedBox(height: 12),
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             small(
               label: 'DPS',
+              semantics: 'DPS, from ৳500, monthly savings plan',
               tagColor: const Color(0xFF73E5CC),
               glow: const Color(0x381FC7A8),
               image: 'grow_dps.png',
               imageAt: const Rect.fromLTWH(-12, 23, 101, 101),
-              amount: const TextSpan(text: 'From ৳500'),
-              note: 'Monthly\nsavings plan',
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('From ৳ 500', style: amount),
+                  const SizedBox(height: 2),
+                  SizedBox(width: 86, child: Text('Monthly savings plan', style: note11)),
+                ],
+              ),
             ),
             const SizedBox(width: 12),
             small(
               label: 'LOAN',
+              semantics: 'Loan, ৳5,00,000 pre-approved for you',
               tagColor: const Color(0xFFFFBF80),
               glow: const Color(0x38FF9438),
               image: 'grow_loan.png',
               imageAt: const Rect.fromLTWH(-4, 33, 99, 99),
-              amount: const TextSpan(text: '৳5,00,000'),
-              note: 'Pre-approved\nfor you',
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('৳ 5,00,000', style: amount),
+                  const SizedBox(height: 2),
+                  Text('Pre-approved\nfor you', style: note11),
+                ],
+              ),
             ),
           ],
         ),
       ],
     );
   }
+}
+
+/// Figma "View Full List": a 36pt dark round button with the up-right arrow
+/// (HugeIcons arrow-up-right-01), in the corner of each Grow Your Money card.
+class _GrowArrow extends StatelessWidget {
+  const _GrowArrow();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 36,
+    height: 36,
+    decoration: const BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x801A1A1A), Color(0x6E1B1B1B)],
+      ),
+    ),
+    child: const Center(
+      child: HugeIcon(icon: HugeIcons.strokeRoundedArrowUpRight01, size: 20, color: Colors.white),
+    ),
+  );
 }
 
 // ── Offers & Vouchers ───────────────────────────────────────────────────────

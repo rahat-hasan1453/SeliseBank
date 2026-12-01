@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../design_system/design_system.dart';
@@ -11,6 +12,7 @@ import '../addmoney/frost/frost_add_page.dart';
 import '../bills/frost/frost_bill_page.dart';
 import '../scan/frost/frost_scan_page.dart';
 import '../transfer/frost/frost_transfer_page.dart';
+import 'frost_cards_tilted.dart';
 import 'frost_nav.dart';
 import 'frost_sections.dart';
 
@@ -140,13 +142,6 @@ class _HomeFrostState extends State<HomeFrost> {
     }
   }
 
-  static String _greeting() {
-    final h = DateTime.now().hour;
-    if (h < 12) return 'Good Morning,';
-    if (h < 17) return 'Good Afternoon,';
-    return 'Good Evening,';
-  }
-
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
@@ -193,8 +188,7 @@ class _HomeFrostState extends State<HomeFrost> {
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: _Header(
-                              greeting: _greeting(),
-                              name: 'Mac Alister',
+                              onSearch: _nav.openSearch,
                               onProfile: () => _toast('Profile'),
                               onNotifications: () => _toast('Notifications'),
                             ),
@@ -322,21 +316,23 @@ class _HeroBackground extends StatelessWidget {
 /// Black 20% under a faint white sheen, with a white rim. No backdrop blur:
 /// the hero under it is already soft, so a blur wouldn't show.
 class _ControlSurface extends StatelessWidget {
-  const _ControlSurface({required this.radius, required this.child});
+  const _ControlSurface({
+    required this.radius,
+    required this.child,
+    this.fill = const Color(0x0AFFFFFF),
+  });
 
   final BorderRadius radius;
   final Widget child;
+  final Color fill;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: PNFrost.controlBase,
-      borderRadius: radius,
-      border: Border.all(color: PNFrost.controlRim),
-    ),
+  // Same look as the card tile actions: white 4% with the soft glass rim.
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: FrostPillRim(radius: radius.topLeft.x),
     child: DecoratedBox(
       decoration: BoxDecoration(
-        gradient: PNFrost.controlSheen,
+        color: fill,
         borderRadius: radius,
       ),
       child: child,
@@ -344,17 +340,24 @@ class _ControlSurface extends StatelessWidget {
   );
 }
 
-class _Header extends StatelessWidget {
-  const _Header({required this.greeting, required this.name, required this.onProfile, required this.onNotifications});
+/// The header's search bar and bell: white 12% (40% of the reference's 30%).
+const _headerFill = Color(0x1FFFFFFF);
 
-  final String greeting;
-  final String name;
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.onSearch,
+    required this.onProfile,
+    required this.onNotifications,
+  });
+
+  final VoidCallback onSearch;
   final VoidCallback onProfile;
   final VoidCallback onNotifications;
 
   @override
   Widget build(BuildContext context) {
-    Widget circle(List<List<dynamic>> icon, String label, VoidCallback onTap) =>
+    // Iconsax outline icons (assets/home_frost/iconsax), tinted to the text.
+    Widget circle(String icon, String label, VoidCallback onTap) =>
         PNPressable(
           onTap: onTap,
           semanticLabel: label,
@@ -362,51 +365,78 @@ class _Header extends StatelessWidget {
             dimension: PNFrost.controlSize,
             child: _ControlSurface(
               radius: BorderRadius.circular(PNFrost.controlSize / 2),
+              fill: _headerFill,
               child: Center(
-                child: HugeIcon(icon: icon, size: 20, color: PNFrost.text),
+                child: SvgPicture.asset(
+                  'assets/home_frost/iconsax/$icon.svg',
+                  width: 20,
+                  height: 20,
+                  colorFilter: const ColorFilter.mode(
+                    PNFrost.text,
+                    BlendMode.srcIn,
+                  ),
+                ),
               ),
             ),
           ),
         );
 
+    // Profile photo | search bar (opens the services search) | bell.
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                greeting,
-                style: PNFrost.style(
-                  12,
-                  FontWeight.w400,
-                  color: PNFrost.textSoft,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: PNFrost.style(
-                  20,
-                  FontWeight.w500,
-                  height: 1.2,
-                  tracking: -.5,
-                ),
-              ),
-            ],
+        PNPressable(
+          onTap: onProfile,
+          semanticLabel: 'Profile',
+          child: ClipOval(
+            child: Image.asset(
+              'assets/dashboard/profile_photo.jpg',
+              width: PNFrost.controlSize,
+              height: PNFrost.controlSize,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
-        circle(HugeIcons.strokeRoundedUser, 'Profile', onProfile),
         const SizedBox(width: 8),
-        circle(
-          HugeIcons.strokeRoundedNotification03,
-          'Notifications',
-          onNotifications,
+        Expanded(
+          child: PNPressable(
+            onTap: onSearch,
+            semanticLabel: 'Search',
+            child: SizedBox(
+              height: PNFrost.controlSize,
+              child: _ControlSurface(
+                radius: BorderRadius.circular(PNFrost.controlSize / 2),
+                fill: _headerFill,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      SvgPicture.asset(
+                        'assets/home_frost/iconsax/search-normal.svg',
+                        width: 20,
+                        height: 20,
+                        colorFilter: const ColorFilter.mode(
+                          PNFrost.textSoft,
+                          BlendMode.srcIn,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'Search',
+                        style: PNFrost.style(
+                          14,
+                          FontWeight.w400,
+                          color: PNFrost.textSoft,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
+        const SizedBox(width: 8),
+        circle('notification', 'Notifications', onNotifications),
       ],
     );
   }
