@@ -178,4 +178,33 @@ void main() {
     expect(find.text('Own Accounts'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets('the Home cards and Search still open the panel after a visit to Scan', (t) async {
+    await _pump(t);
+    Future<void> settle() async {
+      for (var i = 0; i < 10; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await t.tap(find.bySemanticsLabel('Scan and pay'));
+    await settle();
+    // Scan opens straight into the scanner; close it to get the bar back.
+    await t.tap(find.bySemanticsLabel('Close scanner'));
+    await settle();
+    await t.tap(find.bySemanticsLabel('Home'));
+    await settle();
+    expect(find.text('Own Accounts'), findsNothing);
+    await t.tap(find.text('Fund\nTransfer'));
+    await settle();
+    expect(find.text('Own Accounts'), findsOneWidget);
+    // The header Search goes through the same controller.
+    await t.tap(find.bySemanticsLabel('Home'));
+    await settle();
+    expect(t.testTextInput.isVisible, isFalse);
+    await t.tap(find.text('Search'));
+    await settle();
+    expect(t.testTextInput.isVisible, isTrue);
+    expect(t.takeException(), isNull);
+  });
 }
