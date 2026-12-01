@@ -1855,7 +1855,12 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
 
   Widget _bar() {
     final act = _open ? 'more' : _page;
-    return Center(
+    // Home ⇄ Scan: the labels' overshooting curves can outrun the pill by a few
+    // points mid-way, so the row keeps its own width, centred.
+    return OverflowBox(
+      minWidth: 0,
+      minHeight: 0,
+      maxWidth: double.infinity,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
