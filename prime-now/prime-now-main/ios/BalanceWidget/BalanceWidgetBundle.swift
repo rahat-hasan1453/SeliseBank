@@ -6,6 +6,5 @@ struct BalanceWidgetBundle: WidgetBundle {
   var body: some Widget {
     WalletWidget()
     HomeBalanceWidget()
-    AccountsWidget()
   }
 }
