@@ -432,7 +432,7 @@ class _Action extends StatelessWidget {
     onTap: onTap,
     semanticLabel: label,
     child: CustomPaint(
-      foregroundPainter: const _PillRim(),
+      foregroundPainter: const FrostPillRim(),
       child: Container(
         width: width,
         height: 48,
@@ -454,14 +454,18 @@ class _Action extends StatelessWidget {
 
 /// Light catching the top-left and bottom-right of a pill (the Home's glass
 /// rim, on a rounded rectangle).
-class _PillRim extends CustomPainter {
-  const _PillRim();
+/// The glass rim of the tile actions: a 1px stroke, bright at the top-left
+/// and bottom-right corners. [radius] defaults to fully round.
+class FrostPillRim extends CustomPainter {
+  const FrostPillRim({this.radius});
+
+  final double? radius;
 
   @override
   void paint(Canvas canvas, Size size) {
     final r = Offset.zero & size;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(r.deflate(.5), Radius.circular(size.height / 2)),
+      RRect.fromRectAndRadius(r.deflate(.5), Radius.circular(radius ?? size.height / 2)),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1
@@ -475,7 +479,7 @@ class _PillRim extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PillRim old) => false;
+  bool shouldRepaint(FrostPillRim old) => old.radius != radius;
 }
 
 /// "Change widget view": the sheet behind My Cards' Edit button. Each style

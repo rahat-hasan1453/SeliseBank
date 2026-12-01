@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'dart:ui' as ui show Gradient;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -47,6 +48,9 @@ class FrostNavController {
   /// Opens the panel on the service called [name]. "More" or any unknown name
   /// opens it on the service already in the middle.
   void openService(String name) => _state?._openOn(name);
+
+  /// Opens the panel straight into its services search.
+  void openSearch() => _state?._openSearch();
 }
 
 // ── Spec values (mtb-neo-home-v22.html) ─────────────────────────────────────
@@ -75,7 +79,6 @@ const _cFly = Cubic(.5, -.25, .3, 1.25);
 const _ink = Color(0xFF0A1440);
 const _offInk = Color(0xF5FFFFFF);
 const _blue = Color(0xFF9DB8FF);
-const _blueLight = Color(0xFFD3E0FF);
 const _btnFill = Color(0xFF2B2D35);
 const _pillFill = Color(0xFF141416);
 const _panelFill = Color(0xE6101114);
@@ -388,14 +391,50 @@ class _Ti extends StatelessWidget {
   final double size;
   final Color color;
 
+  /// The services' sub-menu icons come from Iconsax (outline), to match the
+  /// Home header; every other name stays Tabler.
+  static const _iconsax = {
+    'arrows-left-right': 'arrow-swap',
+    'building-bank': 'bank',
+    'building-community': 'buildings',
+    'wallet': 'wallet-2',
+    'bolt': 'flash',
+    'flame': 'fire2',
+    'droplet': 'drop',
+    'device-tv': 'monitor',
+    'brand-visa': 'card',
+    'brand-mastercard': 'card',
+    'user': 'profile',
+    'dialpad': 'keyboard',
+    'address-book': 'profile-2user',
+    'world': 'global',
+    'history': 'clock',
+    'calendar-time': 'calendar-tick',
+    'device-mobile': 'mobile',
+    'wifi': 'wifi',
+    'plus': 'add',
+    'arrow-left': 'arrow-left',
+  };
+
   @override
-  Widget build(BuildContext context) => SvgPicture.string(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" '
-    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${tablerIcons[name]}</svg>',
-    width: size,
-    height: size,
-    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-  );
+  Widget build(BuildContext context) {
+    final ix = _iconsax[name];
+    if (ix != null) {
+      return SvgPicture.asset(
+        'assets/home_frost/iconsax/$ix.svg',
+        width: size,
+        height: size,
+        colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+      );
+    }
+    return SvgPicture.string(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" '
+      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${tablerIcons[name]}</svg>',
+      width: size,
+      height: size,
+      colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+    );
+  }
 }
 
 /// A duotone arc icon: fill 20% on the base shape, outline on the rest.
@@ -485,8 +524,31 @@ double _textW(String s, TextStyle style) => (TextPainter(
 class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   bool _open = false;
   bool _sheetOn = false; // laid out until the close fade ends
-  bool _full = false;
-  double _dragDy = 0; // the grabber drag so far
+  /// How far the panel is expanded, 0 (compact) to 1 (full). Drags move it
+  /// with the finger; on release it springs to the nearer end.
+  late final AnimationController _ext = AnimationController(vsync: this)
+    ..addListener(() => setState(() {}));
+  bool get _full => _ext.value > .5;
+  static const _grow = 830.0 - 568.0; // full minus compact panel height
+
+  void _dragExt(DragUpdateDetails d) {
+    _ext.stop();
+    _ext.value = (_ext.value - d.delta.dy / _grow).clamp(0.0, 1.0);
+  }
+
+  void _settleExt(double vy) {
+    final target = vy.abs() > 300 ? (vy < 0 ? 1.0 : 0.0) : (_full ? 1.0 : 0.0);
+    _springExt(target, -vy / _grow);
+  }
+
+  void _springExt(double target, [double velocity = 0]) => _ext.animateWith(
+    SpringSimulation(
+      SpringDescription.withDampingRatio(mass: 1, stiffness: 320, ratio: 1),
+      _ext.value,
+      target,
+      velocity,
+    ),
+  );
   bool _searching = false;
   String _page = 'home'; // the tab under More: 'home' or 'scan'
 
@@ -557,6 +619,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     _hitCtl.dispose();
     _fxCtl.dispose();
     _flyCtl.dispose();
+    _ext.dispose();
     _q.dispose();
     _qFocus.dispose();
     super.dispose();
@@ -619,6 +682,13 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
 
   // ── Open, search, tabs ────────────────────────────────────────────────────
 
+  void _openSearch() {
+    _setOpen(true);
+    _later(350, () {
+      if (_open) _setSearch(true); // once the panel has risen
+    });
+  }
+
   void _openOn(String name) {
     if (name == 'More') return _setOpen(true);
     final si = _homeCards[name] ?? _svcs.indexWhere((s) => s.name == name);
@@ -630,6 +700,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       _open = v;
       if (v) _sheetOn = true;
     });
+    if (!v) _springExt(0);
     if (!v && _searching) _setSearch(false);
     _sheetT?.cancel();
     if (!v) {
@@ -720,7 +791,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     if (nav != null && icon != null) {
       final from =
           nav.globalToLocal(icon.localToGlobal(Offset.zero)) & icon.size;
-      final arcTop = _full ? 635.0 : 350.0;
+      final arcTop = 350.0 + _grow * _ext.value;
       setState(() {
         _flySi = r.si;
         _flyFrom = from;
@@ -796,7 +867,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     final w = MediaQuery.sizeOf(context).width;
     final panelW = math.min(_panelMax, w);
     final navW = _open ? panelW : _pillWidth();
-    final navH = !_open ? 60.0 : (_full ? 830.0 : 568.0);
+    final navH = _open ? 568.0 : 60.0;
     // #nav: width .45s, height .6s, bottom .5s, each on its own curve.
     return Stack(
       children: [
@@ -823,7 +894,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                     child: child,
                     builder: (_, nh, child) => SizedBox(
                       width: math.max(0, nw),
-                      height: math.max(0, nh),
+                      height: math.max(0, nh + _grow * _ext.value),
                       child: child,
                     ),
                   ),
@@ -856,12 +927,12 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   );
 
   Widget _panel(double panelW) {
-    final full = _full && _open;
+    final t = _open ? _ext.value : 0.0;
     final radius = BorderRadius.vertical(
       top: Radius.circular(_open ? 38 : 30),
-      bottom: Radius.circular(!_open ? 30 : (full ? 42 : 38)),
+      bottom: Radius.circular(!_open ? 30 : 38 + 4 * t),
     );
-    final sheetH = full ? 755.0 : 469.0;
+    final sheetH = 469.0 + _grow * t;
     return TweenAnimationBuilder<BorderRadius?>(
       tween: BorderRadiusTween(end: radius),
       duration: const Duration(milliseconds: 500),
@@ -911,7 +982,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                     minWidth: panelW,
                     maxWidth: panelW,
                     alignment: Alignment.topCenter,
-                    child: _sheetMotion(child: _sheet(panelW, full)),
+                    child: _sheetMotion(child: _sheet(panelW, t)),
                   ),
                 ),
               ),
@@ -979,9 +1050,12 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
 
   // ── The sheet: services, search, veil and arc ─────────────────────────────
 
-  Widget _sheet(double w, bool full) {
+  Widget _sheet(double w, double t) {
     final s = _svcs[_shown];
-    final hd = full ? 56.0 : 46.0;
+    final hd = 46.0 + 10 * t;
+    // The veil and arc ride down with the growing panel, so they never move
+    // on screen while it expands.
+    final down = _grow * t;
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -1058,7 +1132,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         Positioned(
           left: 0,
           right: 0,
-          top: full ? 545 : 260,
+          top: 260 + down,
           bottom: -75,
           child: IgnorePointer(
             child: AnimatedOpacity(
@@ -1072,7 +1146,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         Positioned(
           left: 0,
           right: 0,
-          top: full ? 635 : 350,
+          top: 350 + down,
           height: 120,
           child: IgnorePointer(
             ignoring: _searching,
@@ -1095,18 +1169,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     label: _full ? 'Collapse services' : 'Expand services',
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () => setState(() => _full = !_full),
-      onVerticalDragStart: (_) => _dragDy = 0,
-      onVerticalDragUpdate: (d) => _dragDy += d.delta.dy,
-      onVerticalDragEnd: (d) {
-        final v = d.primaryVelocity ?? 0;
-        // A flick, or a slow drag of 24pt or more, picks the direction.
-        if (v.abs() > 50) {
-          setState(() => _full = v < 0);
-        } else if (_dragDy.abs() >= 24) {
-          setState(() => _full = _dragDy < 0);
-        }
-      },
+      onTap: () => _springExt(_full ? 0 : 1),
+      onVerticalDragUpdate: _dragExt,
+      onVerticalDragEnd: (d) => _settleExt(d.primaryVelocity ?? 0),
       child: Stack(
         children: [
           Align(
@@ -1131,26 +1196,33 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   );
 
   /// #body: fades and drops 6px while the service swaps (.15s / .2s).
-  Widget _body(_Svc s) => NotificationListener<ScrollUpdateNotification>(
-    // Like a sheet: dragging the content up expands the panel first, and
-    // pulling it down past the top shrinks it again.
-    onNotification: (n) {
-      if (n.dragDetails == null) return false;
-      if (!_full && n.scrollDelta! > 0) {
-        setState(() => _full = true);
-      } else if (_full && n.metrics.pixels < -40) {
-        setState(() => _full = false);
-      }
-      return false;
-    },
-    child: _bodyScroll(s),
-  );
+  /// Like a sheet: until the panel is full, dragging the content moves the
+  /// panel with the finger; once full it scrolls, and pulling down past the
+  /// top folds the panel back.
+  Widget _body(_Svc s) {
+    final full = _ext.value >= 1;
+    return GestureDetector(
+      onVerticalDragUpdate: full ? null : _dragExt,
+      onVerticalDragEnd: full
+          ? null
+          : (d) => _settleExt(d.primaryVelocity ?? 0),
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (n) {
+          if (n.dragDetails != null && full && n.metrics.pixels < -40) {
+            _springExt(0);
+          }
+          return false;
+        },
+        child: _bodyScroll(s, full),
+      ),
+    );
+  }
 
-  Widget _bodyScroll(_Svc s) => SingleChildScrollView(
+  Widget _bodyScroll(_Svc s, bool full) => SingleChildScrollView(
     key: ValueKey(_shown), // the spec resets scrollTop on paint
-    physics: const AlwaysScrollableScrollPhysics(
-      parent: BouncingScrollPhysics(),
-    ),
+    physics: full
+        ? const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics())
+        : const NeverScrollableScrollPhysics(),
     padding: const EdgeInsets.only(bottom: 130),
     child: _Tr(
       on: !_swap,
@@ -1814,15 +1886,15 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           _gw(
             _navBtn(
               active: act == 'more',
-              label: 'More',
-              semantics: 'More services',
+              label: 'Hub',
+              semantics: 'Hub services',
               icon: (c, fill) => AnimatedRotation(
                 turns: _open ? .25 : 0,
                 duration: const Duration(milliseconds: 500),
                 curve: _cRotate,
                 child: _swIcon(_petalPaths, c, fill),
               ),
-              onTap: () => _setOpen(!_open),
+              onTap: () => _open ? null : _setOpen(true),
             ),
           ),
         ],
@@ -1975,62 +2047,79 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           final right = math.max(0.0, -(52 + margin));
           final scale = .5 + .5 * s;
           final op = o.clamp(0.0, 1.0);
-          return TweenAnimationBuilder<Color?>(
-            tween: ColorTween(end: _searching ? _blueLight : _blue),
+          // Inactive, the bubble is shaded like Home and Scan; searching, blue.
+          return TweenAnimationBuilder<double>(
+            tween: Tween(end: _searching ? 1 : 0),
             duration: const Duration(milliseconds: 250),
-            builder: (_, bubble, _) => Stack(
-              clipBehavior: Clip.none,
-              children: [
-                if (_open && op > 0)
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _GooPainter(
+            builder: (_, on, _) {
+              final bubble = Color.lerp(_btnFill, _blue, on)!;
+              final ink = Color.lerp(_offInk, _ink, on)!;
+              return CustomPaint(
+                // A subtle rim around More and the bubble as one shape.
+                foregroundPainter: _open && op > 0
+                    ? _GooPainter(
                         spacer: spacer,
                         right: right,
                         r2: 26 * scale,
-                        color: bubble!.withValues(alpha: op),
+                        color: Colors.white.withValues(alpha: .18 * op),
+                        rim: true,
+                      )
+                    : null,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    if (_open && op > 0)
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _GooPainter(
+                            spacer: spacer,
+                            right: right,
+                            r2: 26 * scale,
+                            color: bubble.withValues(alpha: op),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                Positioned(
-                  right: right,
-                  top: 0,
-                  child: IgnorePointer(
-                    ignoring: !_open,
-                    child: Opacity(
-                      opacity: op,
-                      child: Transform.scale(
-                        scale: scale,
-                        child: Semantics(
-                          button: true,
-                          label: 'Search services',
-                          child: GestureDetector(
-                            onTap: () => _setSearch(!_searching),
-                            child: Container(
-                              width: 52,
-                              height: 52,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: bubble,
+                    Positioned(
+                      right: right,
+                      top: 0,
+                      child: IgnorePointer(
+                        ignoring: !_open,
+                        child: Opacity(
+                          opacity: op,
+                          child: Transform.scale(
+                            scale: scale,
+                            child: Semantics(
+                              button: true,
+                              label: 'Search services',
+                              child: GestureDetector(
+                                onTap: () => _setSearch(!_searching),
+                                child: Container(
+                                  width: 52,
+                                  height: 52,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: bubble,
+                                  ),
+                                  child: _Ti('search', size: 21, color: ink),
+                                ),
                               ),
-                              child: const _Ti('search', size: 21, color: _ink),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    more,
-                    SizedBox(width: spacer, height: 52),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        more,
+                        SizedBox(width: spacer, height: 52),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
+              );
+            },
           );
         },
       ),
@@ -2046,64 +2135,89 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            height: 44,
-            padding: const EdgeInsets.fromLTRB(14, 0, 8, 0),
-            decoration: BoxDecoration(
-              color: const Color(0x14FFFFFF),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0x24FFFFFF)),
-            ),
-            child: Row(
-              children: [
-                const _Ti('search', size: 18, color: Color(0x80FFFFFF)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _q,
-                    focusNode: _qFocus,
-                    cursorColor: _blue,
-                    onChanged: (_) => setState(() {}),
-                    onSubmitted: (_) => _submit(),
-                    style: PNFrost.style(14, FontWeight.w400),
-                    decoration: InputDecoration.collapsed(
-                      hintText: 'Search services, people, bills',
-                      hintStyle: PNFrost.style(
-                        14,
-                        FontWeight.w400,
-                        color: const Color(0x66FFFFFF),
-                      ),
+          Row(
+            children: [
+              Semantics(
+                button: true,
+                label: 'Back to services',
+                child: GestureDetector(
+                  onTap: () => _setSearch(false),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0x14FFFFFF),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0x24FFFFFF)),
                     ),
+                    child: const _Ti('arrow-left', size: 20),
                   ),
                 ),
-                if (_q.text.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  GestureDetector(
-                    onTap: () {
-                      _q.clear();
-                      setState(() {});
-                      _qFocus.requestFocus();
-                    },
-                    child: Container(
-                      width: 26,
-                      height: 26,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(
-                        color: Color(0x1FFFFFFF),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const _Ti('x', size: 14),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: _searchField()),
+            ],
           ),
           Expanded(child: q.isEmpty ? _help() : _results(q)),
         ],
       ),
     );
   }
+
+  Widget _searchField() => Container(
+    height: 44,
+    padding: const EdgeInsets.fromLTRB(14, 0, 8, 0),
+    decoration: BoxDecoration(
+      color: const Color(0x14FFFFFF),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0x24FFFFFF)),
+    ),
+    child: Row(
+      children: [
+        const _Ti('search', size: 18, color: Color(0x80FFFFFF)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: TextField(
+            controller: _q,
+            focusNode: _qFocus,
+            cursorColor: _blue,
+            onChanged: (_) => setState(() {}),
+            onSubmitted: (_) => _submit(),
+            style: PNFrost.style(14, FontWeight.w400),
+            decoration: InputDecoration.collapsed(
+              hintText: 'Search services, people, bills',
+              hintStyle: PNFrost.style(
+                14,
+                FontWeight.w400,
+                color: const Color(0x66FFFFFF),
+              ),
+            ),
+          ),
+        ),
+        if (_q.text.isNotEmpty) ...[
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () {
+              _q.clear();
+              setState(() {});
+              _qFocus.requestFocus();
+            },
+            child: Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: Color(0x1FFFFFFF),
+                shape: BoxShape.circle,
+              ),
+              child: const _Ti('x', size: 14),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 
   Widget _help() => Padding(
     padding: const EdgeInsets.fromLTRB(4, 18, 4, 0),
@@ -2585,21 +2699,65 @@ class _GooPainter extends CustomPainter {
     required this.right,
     required this.r2,
     required this.color,
+    this.rim = false,
   });
 
   final double spacer, right, r2;
   final Color color;
+
+  /// Strokes the outline of More + bridge + bubble instead of filling the bridge.
+  final bool rim;
 
   @override
   bool shouldRepaint(_GooPainter old) =>
       old.spacer != spacer ||
       old.right != right ||
       old.r2 != r2 ||
-      old.color != color;
+      old.color != color ||
+      old.rim != rim;
 
   @override
   void paint(Canvas canvas, Size size) {
     const r1 = 26.0;
+    if (rim) {
+      final more = Path()
+        ..addRRect(
+          RRect.fromLTRBR(
+            0,
+            0,
+            size.width - spacer,
+            size.height,
+            const Radius.circular(r1),
+          ),
+        );
+      final bubble = Path()
+        ..addOval(
+          Rect.fromCircle(
+            center: Offset(size.width - right - 26, size.height / 2),
+            radius: r2,
+          ),
+        );
+      var shape = Path.combine(PathOperation.union, more, bubble);
+      final neck = _bridge(size, r1);
+      if (neck != null) {
+        shape = Path.combine(PathOperation.union, shape, neck);
+      }
+      canvas.drawPath(
+        shape,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = color,
+      );
+      return;
+    }
+    final neck = _bridge(size, r1);
+    if (neck != null) canvas.drawPath(neck, Paint()..color = color);
+  }
+
+  /// The goo neck between More's round end and the bubble, or null when
+  /// they are too far apart (or one sits inside the other).
+  Path? _bridge(Size size, double r1) {
     final c1 = Offset(
       size.width - spacer - r1,
       size.height / 2,
@@ -2607,7 +2765,7 @@ class _GooPainter extends CustomPainter {
     final c2 = Offset(size.width - right - 26, size.height / 2); // the bubble
     final d = (c2 - c1).distance;
     if (r2 <= 0 || d <= (r1 - r2).abs() || d > r1 + r2 + 14) {
-      return; // 14 ≈ the blur's reach
+      return null; // 14 ≈ the blur's reach
     }
     const v = .5, handle = 2.4;
     final u1 = d < r1 + r2
@@ -2639,13 +2797,12 @@ class _GooPainter extends CustomPainter {
         h2 = at(p2, a2 + math.pi / 2, r1 * k);
     final h3 = at(p3, a3 + math.pi / 2, r2 * k),
         h4 = at(p4, a4 - math.pi / 2, r2 * k);
-    final path = Path()
+    return Path()
       ..moveTo(p1.dx, p1.dy)
       ..cubicTo(h1.dx, h1.dy, h3.dx, h3.dy, p3.dx, p3.dy)
       ..lineTo(p4.dx, p4.dy)
       ..cubicTo(h4.dx, h4.dy, h2.dx, h2.dy, p2.dx, p2.dy)
       ..close();
-    canvas.drawPath(path, Paint()..color = color);
   }
 }
 

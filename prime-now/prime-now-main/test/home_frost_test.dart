@@ -17,9 +17,32 @@ void main() {
     await _pump(t);
     expect(find.byType(PNAmbient), findsOneWidget);
     expect(t.widget<PNAmbient>(find.byType(PNAmbient)).style, PNAmbientStyle.hero);
-    expect(find.text('Mac Alister'), findsOneWidget);
+    expect(find.text('Mac Alister'), findsNothing); // the header is photo | search | bell
+    expect(find.bySemanticsLabel('Profile'), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
     expect(find.text(pnTaka(970800)), findsNWidgets(2)); // hero and card pocket
     expect(find.text('My Cards'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the header Search button opens the services search', (t) async {
+    await _pump(t);
+    expect(find.bySemanticsLabel('Profile'), findsOneWidget);
+    expect(find.bySemanticsLabel('Notifications'), findsOneWidget);
+    expect(t.testTextInput.isVisible, isFalse);
+    await t.tap(find.text('Search'));
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    // The panel is open with the search field focused and the keyboard up.
+    expect(t.testTextInput.isVisible, isTrue);
+    // Back leaves search for the services, with the panel still open.
+    await t.tap(find.bySemanticsLabel('Back to services'));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(t.testTextInput.isVisible, isFalse);
+    expect(find.text('Own Accounts'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
@@ -67,7 +90,7 @@ void main() {
       'Top up',
       'Payments',
       'Card payment',
-      'More',
+      'Hub', // the bottom bar's services button
       'Grow Your Money',
       'Offers & Vouchers',
     ]) {
@@ -102,15 +125,16 @@ void main() {
     await _pump(t);
     await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -900));
     await t.pump(const Duration(milliseconds: 100));
-    final fade = t.widget<Opacity>(find.ancestor(of: find.text('Mac Alister'), matching: find.byType(Opacity)).first);
-    expect(fade.opacity, 0);
+    // The header's fade is one of the search bar's Opacity ancestors.
+    final fades = t.widgetList<Opacity>(find.ancestor(of: find.text('Search'), matching: find.byType(Opacity)));
+    expect(fades.any((o) => o.opacity == 0), isTrue);
     expect(t.takeException(), isNull);
   });
 
   testWidgets('More opens the services panel and wheel, and closes again', (t) async {
     await _pump(t);
     expect(find.text('Own Accounts'), findsNothing);
-    await t.tap(find.bySemanticsLabel(RegExp('More services')));
+    await t.tap(find.bySemanticsLabel(RegExp('Hub services')));
     for (var i = 0; i < 8; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -122,7 +146,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
     }
     expect(find.text('Bill Payment'), findsWidgets);
-    await t.tap(find.bySemanticsLabel(RegExp('More services')));
+    await t.tap(find.bySemanticsLabel(RegExp('Hub services')));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
@@ -130,20 +154,28 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('the services panel scrolls inside itself', (t) async {
+  testWidgets('dragging the services panel up grows it to full, then More keeps it open', (t) async {
     await _pump(t);
-    await t.tap(find.bySemanticsLabel(RegExp('More services')));
+    await t.tap(find.bySemanticsLabel(RegExp('Hub services')));
     for (var i = 0; i < 8; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
     final grid = t.getTopLeft(find.text('Own Accounts'));
-    await t.drag(find.text('History'), const Offset(0, -150));
+    final arc = t.getCenter(find.bySemanticsLabel(RegExp('Hub services')));
+    // Past halfway, the panel springs the rest of the way to full.
+    await t.drag(find.text('History'), const Offset(0, -200));
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
-    expect(t.getTopLeft(find.text('Own Accounts')).dy, lessThan(grid.dy - 50));
-    // The title stays put.
-    expect(find.text('Fund Transfer'), findsWidgets);
+    expect(t.getTopLeft(find.text('Own Accounts')).dy, lessThan(grid.dy - 200));
+    // The bar at the bottom does not move.
+    expect(t.getCenter(find.bySemanticsLabel(RegExp('Hub services'))), arc);
+    // A second tap on More leaves the panel open.
+    await t.tap(find.bySemanticsLabel(RegExp('Hub services')));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Own Accounts'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 }
