@@ -1,6 +1,6 @@
 {
-    "name": "Demo Bank",
-    "short_name": "Demo Bank",
+    "name": "SELISE Bank",
+    "short_name": "SELISE Bank",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

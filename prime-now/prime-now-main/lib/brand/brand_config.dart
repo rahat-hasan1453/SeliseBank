@@ -86,9 +86,9 @@ class BrandConfig {
 /// The demo brand's names as compile-time constants, for copy that must be
 /// const (sample data, enum labels). These don't follow a live brand switch;
 /// everything else reads [Brand].
-const kBrandApp = 'Demo Bank';
-const kBrandBank = 'Demo Bank';
-const kBrandLegal = 'Demo Bank PLC';
+const kBrandApp = 'SELISE Bank';
+const kBrandBank = 'SELISE Bank';
+const kBrandLegal = 'SELISE Bank PLC';
 const kBrandHotline = '16000';
 
 /// The brand in effect. Set through `AppSettings.brand`, which also rebuilds
