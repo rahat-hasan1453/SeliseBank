@@ -15,7 +15,6 @@
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		4CF4C1C6EBD5FE54B8F39217 /* BalanceWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F14FA068584409C659FB851E /* BalanceWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		5AE5E7090A1AB3874A8C9963 /* w_eye.png in Resources */ = {isa = PBXBuildFile; fileRef = 9505AA14CC8F910BE96F867E /* w_eye.png */; };
-		63350EE9A4AC99209016D319 /* AccountsWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DEC0DEFC168603F1FE5FDE8 /* AccountsWidget.swift */; };
 		6E71DD5E6BC806B55809F911 /* NotoSansBengali-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 99476EF2CD2CF764F107027F /* NotoSansBengali-Regular.ttf */; };
 		6F6AF9A560B36E7288934F58 /* ic_topup.png in Resources */ = {isa = PBXBuildFile; fileRef = A76208BF8C3BD99E3940F68D /* ic_topup.png */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
@@ -33,7 +32,6 @@
 		AC73B84AF9669D561B312DD8 /* NotoSansBengali-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = EC13417CCEDC156242C6BAF1 /* NotoSansBengali-SemiBold.ttf */; };
 		B8C142A8176D2A17873DD885 /* Shared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F4B40B69D5892A8830BF6E1 /* Shared.swift */; };
 		C61552BA0F72F61605D5DF91 /* ic_transfer.png in Resources */ = {isa = PBXBuildFile; fileRef = F0C8578D3A5643C525FE2B62 /* ic_transfer.png */; };
-		CA8163A0C3029D6055EC8042 /* ic_card_payment.png in Resources */ = {isa = PBXBuildFile; fileRef = F1BD6481486DDACD02BF47BF /* ic_card_payment.png */; };
 		D195E9DB5083F8B362657253 /* BalanceWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED8A335457B0DC3679F2BF15 /* BalanceWidgetBundle.swift */; };
 		D6E5765EDE78C26264C65C8A /* ic_payments.png in Resources */ = {isa = PBXBuildFile; fileRef = FEC811BEA753454D92CA7ACD /* ic_payments.png */; };
 /* End PBXBuildFile section */
@@ -96,7 +94,6 @@
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7F086B564E1400DB4F50257F /* HomeWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeWidget.swift; sourceTree = "<group>"; };
-		8DEC0DEFC168603F1FE5FDE8 /* AccountsWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AccountsWidget.swift; sourceTree = "<group>"; };
 		9347A6B71208E7A8CB99C28C /* Urbanist-Medium.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Urbanist-Medium.ttf"; path = "../../assets/fonts/Urbanist-Medium.ttf"; sourceTree = "<group>"; };
 		93BAB5F49516B996FDE8A4A6 /* Urbanist-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Urbanist-Regular.ttf"; path = "../../assets/fonts/Urbanist-Regular.ttf"; sourceTree = "<group>"; };
 		9505AA14CC8F910BE96F867E /* w_eye.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = w_eye.png; sourceTree = "<group>"; };
@@ -116,7 +113,6 @@
 		ED8A335457B0DC3679F2BF15 /* BalanceWidgetBundle.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BalanceWidgetBundle.swift; sourceTree = "<group>"; };
 		F0C8578D3A5643C525FE2B62 /* ic_transfer.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = ic_transfer.png; sourceTree = "<group>"; };
 		F14FA068584409C659FB851E /* BalanceWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BalanceWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-		F1BD6481486DDACD02BF47BF /* ic_card_payment.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = ic_card_payment.png; sourceTree = "<group>"; };
 		FEC811BEA753454D92CA7ACD /* ic_payments.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = ic_payments.png; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -217,13 +213,11 @@
 		EE2E5148450D0B404A3E2016 /* BalanceWidget */ = {
 			isa = PBXGroup;
 			children = (
-				8DEC0DEFC168603F1FE5FDE8 /* AccountsWidget.swift */,
 				ED8A335457B0DC3679F2BF15 /* BalanceWidgetBundle.swift */,
 				7F086B564E1400DB4F50257F /* HomeWidget.swift */,
 				3F4B40B69D5892A8830BF6E1 /* Shared.swift */,
 				1619DE28B8866F89A4413835 /* WalletWidget.swift */,
 				9CCC6B61D267FFCE3B432DFD /* Info.plist */,
-				F1BD6481486DDACD02BF47BF /* ic_card_payment.png */,
 				FEC811BEA753454D92CA7ACD /* ic_payments.png */,
 				A76208BF8C3BD99E3940F68D /* ic_topup.png */,
 				F0C8578D3A5643C525FE2B62 /* ic_transfer.png */,
@@ -358,7 +352,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				CA8163A0C3029D6055EC8042 /* ic_card_payment.png in Resources */,
 				D6E5765EDE78C26264C65C8A /* ic_payments.png in Resources */,
 				6F6AF9A560B36E7288934F58 /* ic_topup.png in Resources */,
 				C61552BA0F72F61605D5DF91 /* ic_transfer.png in Resources */,
@@ -434,7 +427,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				63350EE9A4AC99209016D319 /* AccountsWidget.swift in Sources */,
 				D195E9DB5083F8B362657253 /* BalanceWidgetBundle.swift in Sources */,
 				7C02532F259FC7D0C12EE827 /* HomeWidget.swift in Sources */,
 				B8C142A8176D2A17873DD885 /* Shared.swift in Sources */,

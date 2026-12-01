@@ -1,8 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-/// Version 2: the app's Home in small — account chip, balance, and (large)
-/// the sheet with its quick actions.
+/// Version 2: the app's Home in small — account chip and balance.
 struct HomeBalanceWidget: Widget {
   static let id = "HomeBalance"
 
@@ -20,7 +19,7 @@ struct HomeBalanceWidget: Widget {
     }
     .configurationDisplayName("Balance")
     .description("The Home screen balance at a glance.")
-    .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    .supportedFamilies([.systemSmall, .systemMedium])
     .contentMarginsDisabled()
   }
 }
@@ -30,12 +29,7 @@ private struct HomeBalanceView: View {
   let shown: Bool
 
   var body: some View {
-    if family == .systemLarge {
-      VStack(spacing: 0) {
-        header(amountSize: 38).frame(maxHeight: .infinity)
-        sheet.frame(height: 214)
-      }
-    } else if family == .systemMedium {
+    if family == .systemMedium {
       header(amountSize: 40).frame(maxHeight: .infinity)
     } else {
       small.frame(maxHeight: .infinity)
@@ -85,49 +79,5 @@ private struct HomeBalanceView: View {
       Amount(widget: HomeBalanceWidget.id, shown: shown, size: amountSize)
     }
     .padding(.horizontal, 16)
-  }
-
-  private var sheet: some View {
-    let shape = UnevenRoundedRectangle(
-      topLeadingRadius: 38, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 38,
-      style: .continuous)
-    return HStack(spacing: 8) {
-      fundTransfer.frame(width: 104)
-      VStack(spacing: 8) {
-        HStack(spacing: 8) {
-          ActionTile(kind: .topup)
-          ActionTile(kind: .payments)
-        }
-        HStack(spacing: 8) {
-          ActionTile(kind: .card)
-          ActionTile(kind: .add)
-        }
-      }
-    }
-    .padding(12)
-    .padding(.top, 4)
-    .background(
-      ZStack {
-        Color(0x0D1428, 0.92)
-        Glow(color: Color(0x02304C, 0.5), at: .top, radius: 180)
-      }
-      .clipShape(shape)
-    )
-    .overlay(
-      shape.stroke(
-        LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0)], startPoint: .top, endPoint: .center),
-        lineWidth: 1)
-    )
-  }
-
-  private var fundTransfer: some View {
-    VStack(spacing: 6) {
-      ActionIcon(kind: .transfer)
-      Text("Fund\nTransfer").font(pn(13, .semibold)).multilineTextAlignment(.center)
-      Text("Any bank · NPSB,\nBEFTN, RTGS").font(pn(9)).foregroundStyle(Color.soft).multilineTextAlignment(.center)
-    }
-    .foregroundStyle(.white)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(FrostFill(radius: 24, topGlow: Color(0xD7262E, 0.42)))
   }
 }

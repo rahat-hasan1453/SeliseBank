@@ -9,12 +9,8 @@ struct Account: Identifiable {
   let name: String
   let whole: String
   let paisa: String
-  let tint: Color
 
-  static let savers = Account(id: "4135", name: "Smart Savers", whole: "9,70,800", paisa: ".00", tint: Color(0x7A5CE0))
-  static let current = Account(id: "2290", name: "Current", whole: "1,25,430", paisa: ".50", tint: Color(0x2A8C8C))
-  static let salary = Account(id: "7781", name: "Salary", whole: "48,210", paisa: ".00", tint: Color(0xA8445F))
-  static let all = [savers, current, salary]
+  static let savers = Account(id: "4135", name: "Smart Savers", whole: "9,70,800", paisa: ".00")
 }
 
 // MARK: - Show / hide
@@ -108,8 +104,6 @@ struct Amount: View {
   let widget: String
   let shown: Bool
   var account: Account = .savers
-  var whole: String? = nil
-  var paisa: String? = nil
   let size: CGFloat
   var showPaisa = true
 
@@ -123,14 +117,14 @@ struct Amount: View {
         .frame(height: size * 1.2)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(shown ? "Balance \(whole ?? account.whole) taka" : "Balance hidden")
+    .accessibilityLabel(shown ? "Balance \(account.whole) taka" : "Balance hidden")
   }
 
   private var text: Text {
     guard shown else { return Text("৳ ••••••").font(pn(size, .bold)) }
-    let main = Text("৳ \(whole ?? account.whole)").font(pn(size, .bold))
+    let main = Text("৳ \(account.whole)").font(pn(size, .bold))
     guard showPaisa else { return main }
-    return main + Text(paisa ?? account.paisa).font(pn(size * 0.66, .bold)).foregroundColor(.white.opacity(0.55))
+    return main + Text(account.paisa).font(pn(size * 0.66, .bold)).foregroundColor(.white.opacity(0.55))
   }
 }
 
@@ -176,35 +170,18 @@ struct Glow: View {
   }
 }
 
-/// The app's dark frosted card.
-struct FrostFill: View {
-  var radius: CGFloat = 18
-  var streak: Color = Color(0x1E6FD9, 0.42)
-  var topGlow: Color? = nil
-
-  var body: some View {
-    let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-    ZStack {
-      Color(0x0B1224, 0.55)
-      LinearGradient(colors: [.white.opacity(0.128), .white.opacity(0.024)], startPoint: .top, endPoint: .bottom)
-      Glow(color: streak, at: UnitPoint(x: 0.4, y: 1.05), radius: 56)
-      if let topGlow { Glow(color: topGlow, at: UnitPoint(x: 0.9, y: 0), radius: 60) }
-    }
-    .clipShape(shape)
-    .overlay(shape.strokeBorder(.white.opacity(0.08), lineWidth: 1))
-  }
-}
-
-/// A quick action from Home: the app's colour icon over its name.
-struct ActionTile: View {
+/// A quick action on Wallet large: the app's colour icon in a round glass
+/// button, its name below. Widgets can't blur what is behind them, so the
+/// glass is drawn: a faint fill, a lit rim and a soft shadow.
+struct ActionButton: View {
   enum Kind {
-    case transfer, topup, payments, card, add
+    case transfer, topup, payments, add
+
     var title: String {
       switch self {
       case .transfer: return "Transfer"
       case .topup: return "Top up"
       case .payments: return "Payments"
-      case .card: return "Card payment"
       case .add: return "Add money"
       }
     }
@@ -213,30 +190,38 @@ struct ActionTile: View {
   let kind: Kind
 
   var body: some View {
-    VStack(spacing: 4) {
-      ActionIcon(kind: kind)
+    VStack(spacing: 6) {
+      icon
+        .frame(width: 58, height: 58)
+        .background(GlassCircle())
       Text(kind.title).font(pn(11, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
     }
     .foregroundStyle(.white)
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(FrostFill(topGlow: kind == .transfer ? Color(0xD7262E, 0.42) : nil))
+    .frame(maxWidth: .infinity)
+  }
+
+  // The PNGs carry different transparent padding; these sizes give equal glyphs.
+  @ViewBuilder private var icon: some View {
+    switch kind {
+    case .transfer: Asset(name: "ic_transfer", width: 53, height: 53)
+    case .topup: Asset(name: "ic_topup", width: 72, height: 72)
+    case .payments: Asset(name: "ic_payments", width: 66, height: 66)
+    case .add: Asset(name: "w_add_money", width: 29, height: 25)
+    }
   }
 }
 
-struct ActionIcon: View {
-  let kind: ActionTile.Kind
-
+struct GlassCircle: View {
   var body: some View {
-    // The PNGs carry their own glow padding, so they are drawn larger than the slot.
-    Group {
-      switch kind {
-      case .transfer: Asset(name: "ic_transfer", width: 52, height: 52)
-      case .topup: Asset(name: "ic_topup", width: 50, height: 50)
-      case .payments: Asset(name: "ic_payments", width: 50, height: 50)
-      case .card: Asset(name: "ic_card_payment", width: 52, height: 52)
-      case .add: Asset(name: "w_add_money", width: 28, height: 24)
-      }
-    }
-    .frame(width: 32, height: 32)
+    Circle()
+      .fill(LinearGradient(colors: [.white.opacity(0.14), .white.opacity(0.04)], startPoint: .top, endPoint: .bottom))
+      .overlay(
+        Circle().strokeBorder(
+          LinearGradient(
+            colors: [.white.opacity(0.42), .white.opacity(0.08), .white.opacity(0.18)],
+            startPoint: .topLeading, endPoint: .bottomTrailing),
+          lineWidth: 1)
+      )
+      .shadow(color: .black.opacity(0.28), radius: 7, y: 4)
   }
 }

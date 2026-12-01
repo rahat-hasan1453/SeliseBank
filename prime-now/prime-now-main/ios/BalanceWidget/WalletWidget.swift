@@ -100,15 +100,14 @@ private struct WalletView: View {
         Amount(widget: WalletWidget.id, shown: shown, size: 40)
         Text("Smart Savers · ••••• 4135").font(pn(12)).foregroundStyle(Color.muted)
         Spacer(minLength: 8)
-        HStack(spacing: 8) {
-          ForEach([ActionTile.Kind.transfer, .topup, .payments, .add], id: \.self) { ActionTile(kind: $0) }
+        HStack(spacing: 0) {
+          ForEach([ActionButton.Kind.transfer, .topup, .payments, .add], id: \.self) { ActionButton(kind: $0) }
         }
-        .frame(height: 72)
-        .padding(.horizontal, -6)
+        .padding(.horizontal, -8)
       }
       .padding(.horizontal, 18)
       .padding(.top, 14)
-      .padding(.bottom, 8)
+      .padding(.bottom, 14)
     } else {
       HStack(spacing: 8) {
         VStack(alignment: .leading, spacing: 1) {
