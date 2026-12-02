@@ -252,7 +252,10 @@ class _HomeFrostState extends State<HomeFrost> {
             // The Scan tab swaps Home for the Scan & Pay page; the nav stays on top.
             if (_scanTab) Positioned.fill(child: FrostScanPage(onToast: _toast)),
             // The floating nav; More opens the services panel over the page.
+            // Keyed: without it the Scan page above would take this slot and the
+            // nav would be rebuilt, unhooking it from [_nav].
             Positioned.fill(
+              key: const ValueKey('frost-nav'),
               child: FrostNav(onTap: _open, controller: _nav, scanActive: _scanTab),
             ),
             // The status bar's own shade keeps the clock readable over the hero.
