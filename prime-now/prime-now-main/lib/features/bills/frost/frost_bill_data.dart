@@ -26,7 +26,9 @@ class FrostBillCat {
 const frostBillCats = [
   FrostBillCat('Electricity', Icons.bolt_rounded, 'Electricity bill', [
     FrostBiller('DPDC Postpaid', 'DP', Color(0xFF1F6FD1)),
+    FrostBiller('DPDC Prepaid', 'DP', Color(0xFF1F6FD1)),
     FrostBiller('DESCO Prepaid', 'DE', Color(0xFF0E8F7E)),
+    FrostBiller('BREB (Palli Bidyut) Prepaid', 'BR', Color(0xFF2F8F3A)),
     FrostBiller('BPDB Postpaid', 'BP', Color(0xFFB8452F)),
     FrostBiller('NESCO Prepaid', 'NE', Color(0xFF6A4FC9)),
   ]),
@@ -43,8 +45,22 @@ const frostBillCats = [
   ]),
   FrostBillCat('Internet & TV', Icons.tv_rounded, 'Internet & TV bill', [
     FrostBiller('Link3 Broadband', 'L3', Color(0xFFE0582A)),
+    FrostBiller('InfoLink', 'IL', Color(0xFF3A8FB7)),
     FrostBiller('Carnival Internet', 'CI', Color(0xFF7A3FC2)),
     FrostBiller('Akash DTH', 'AK', Color(0xFF2E5BD6)),
+  ]),
+  FrostBillCat('Phone', Icons.call_rounded, 'Phone bill', [
+    FrostBiller('BTCL Postpaid', 'BT', Color(0xFF1B6E5A)),
+  ]),
+  FrostBillCat('Education', Icons.school_rounded, 'School fees', [
+    FrostBiller('Tiny Tots & Summerfield International', 'TS', Color(0xFFD08A1E)),
+    FrostBiller('Summerfield International School', 'SI', Color(0xFF8A5A2B)),
+  ]),
+  FrostBillCat('Insurance', Icons.shield_outlined, 'Insurance premium', [
+    FrostBiller('LIC', 'LI', Color(0xFF2B5DA8)),
+  ]),
+  FrostBillCat('Credit card', Icons.credit_card_rounded, 'Credit card bill', [
+    FrostBiller('Credit Card Bill Payment', 'CC', Color(0xFF4B4F9C)),
   ]),
 ];
 

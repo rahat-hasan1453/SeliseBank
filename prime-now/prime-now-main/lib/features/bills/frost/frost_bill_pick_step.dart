@@ -21,6 +21,46 @@ class FrostBillPickStep extends StatefulWidget {
 
 class _FrostBillPickStepState extends State<FrostBillPickStep> {
   String _q = '';
+  final _onKey = GlobalKey();
+
+  /// A hub key can open on a category far along the row; bring its chip into view.
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _onKey.currentContext;
+      if (c != null) Scrollable.ensureVisible(c, alignment: .5);
+    });
+  }
+
+  /// A category chip: 44pt tall, the minimum touch target.
+  Widget _catChip(int i) {
+    final on = i == widget.cat;
+    final ink = on ? frostInk : const Color(0xB3FFFFFF);
+    return PNPressable(
+      key: on ? _onKey : null,
+      onTap: () => widget.onCat(i),
+      semanticLabel: frostBillCats[i].name,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: on ? frostBlue : const Color(0x0FFFFFFF),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: on ? frostBlue : const Color(0x1FFFFFFF)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(frostBillCats[i].icon, size: 18, color: ink),
+            const SizedBox(width: 8),
+            Text(frostBillCats[i].name, style: PNFrost.style(14, FontWeight.w600, color: ink)),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,38 +73,16 @@ class _FrostBillPickStepState extends State<FrostBillPickStep> {
       children: [
         Text('Who are you paying?', style: PNFrost.style(24, FontWeight.w700)),
         const SizedBox(height: 16),
-        SizedBox(
-          height: 34,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: frostBillCats.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 6),
-            itemBuilder: (_, i) {
-              final on = i == widget.cat;
-              return PNPressable(
-                onTap: () => widget.onCat(i),
-                semanticLabel: frostBillCats[i].name,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 180),
-                  padding: const EdgeInsets.symmetric(horizontal: 13),
-                  decoration: BoxDecoration(
-                    color: on ? frostBlue : const Color(0x0FFFFFFF),
-                    borderRadius: BorderRadius.circular(17),
-                    border: Border.all(color: on ? frostBlue : const Color(0x1FFFFFFF)),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(frostBillCats[i].icon, size: 16, color: on ? frostInk : const Color(0xB3FFFFFF)),
-                      const SizedBox(width: 6),
-                      Text(
-                        frostBillCats[i].name,
-                        style: PNFrost.style(12.5, FontWeight.w600, color: on ? frostInk : const Color(0xB3FFFFFF)),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          child: Row(
+            children: [
+              for (var i = 0; i < frostBillCats.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                _catChip(i),
+              ],
+            ],
           ),
         ),
         const SizedBox(height: 12),

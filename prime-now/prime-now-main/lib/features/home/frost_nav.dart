@@ -211,6 +211,10 @@ final List<_Svc> _svcs = [
       _Key('flame', 'Gas'),
       _Key('droplet', 'Water'),
       _Key('device-tv', 'Internet & TV'),
+      _Key('phone', 'Phone'),
+      _Key('school', 'Education'),
+      _Key('shield', 'Insurance'),
+      _Key('credit-card', 'Credit card'),
     ],
     sched: 'Scheduled payments',
     count: 1,
@@ -318,11 +322,20 @@ const _flowKeys = {
   kBrandBank,
   'Another bank',
   'Saved cards',
+  ..._billKeys,
+  _ownBankKey,
+};
+
+/// Bill keys open the biller list on their own category.
+const _billKeys = {
   'Electricity',
   'Gas',
   'Water',
   'Internet & TV',
-  _ownBankKey,
+  'Phone',
+  'Education',
+  'Insurance',
+  'Credit card',
 };
 
 /// Search words that point at a service.
@@ -416,6 +429,10 @@ class _Ti extends StatelessWidget {
     'flame': 'fire2',
     'droplet': 'drop',
     'device-tv': 'monitor',
+    'phone': 'call',
+    'school': 'teacher',
+    'shield': 'shield-tick',
+    'credit-card': 'card',
     'brand-visa': 'card',
     'brand-mastercard': 'card',
     'user': 'profile',
@@ -753,7 +770,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       _ownBankKey => 'My bank accounts',
       kBrandBank => 'Add from own bank',
       'Another bank' => 'Add from another bank',
-      'Electricity' || 'Gas' || 'Water' || 'Internet & TV' => 'Bill pay',
+      _ when _billKeys.contains(name) => 'Bill pay:$name',
       _ => name,
     };
     if (isKey) {
@@ -1267,8 +1284,23 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         ),
         child: Column(
           children: [
-            // Three keys sit in one row; otherwise rows of two.
-            if (s.keys.length == 3)
+            // Three keys sit in one row, more than four in rows of four;
+            // otherwise rows of two.
+            if (s.keys.length > 4)
+              for (var r = 0; r < s.keys.length; r += 4) ...[
+                if (r > 0) const SizedBox(height: 6),
+                Row(
+                  children: [
+                    for (var k = r; k < r + 4; k++) ...[
+                      if (k > r) const SizedBox(width: 6),
+                      Expanded(
+                        child: k < s.keys.length ? _keyTile(s.keys[k], compact: true) : const SizedBox(),
+                      ),
+                    ],
+                  ],
+                ),
+              ]
+            else if (s.keys.length == 3)
               Row(
                 children: [
                   for (var k = 0; k < 3; k++) ...[
@@ -1392,7 +1424,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   );
 
   /// .key: dips 2.5px while pressed (.07s); the icon turns blue and glows.
-  Widget _keyTile(_Key k) {
+  /// [compact]: the four-across tile (80pt, a two-line 12pt label).
+  Widget _keyTile(_Key k, {bool compact = false}) {
     final dn = _dn == k.label;
     return _hitRing(
       k.label,
@@ -1402,7 +1435,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         builder: (pressed) => AnimatedContainer(
           duration: const Duration(milliseconds: 70),
           transform: Matrix4.translationValues(0, pressed || dn ? 2.5 : 0, 0),
-          height: 88,
+          height: compact ? 80 : 88,
+          padding: compact ? const EdgeInsets.symmetric(horizontal: 4) : null,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: _keyFill,
@@ -1436,9 +1470,10 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
               const SizedBox(height: 8),
               Text(
                 k.label,
-                maxLines: 1,
+                maxLines: compact ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
-                style: PNFrost.style(13.5, FontWeight.w500, color: _keyInk),
+                textAlign: TextAlign.center,
+                style: PNFrost.style(compact ? 12 : 13.5, FontWeight.w500, color: _keyInk, height: compact ? 1.15 : null),
               ),
             ],
           ),
