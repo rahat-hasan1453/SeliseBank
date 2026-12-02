@@ -134,6 +134,11 @@ class _HomeFrostState extends State<HomeFrost> {
         return;
       }
     }
+    // A Bill Payment key ("Bill pay:Gas") opens the biller list on that category.
+    if (name.startsWith('Bill pay:')) {
+      FrostBillPage.open(context, category: name.substring(9));
+      return;
+    }
     switch (name) {
       case 'Scan & Pay':
         setState(() => _scanTab = true);
