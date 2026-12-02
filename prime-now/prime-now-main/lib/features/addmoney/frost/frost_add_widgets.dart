@@ -23,8 +23,8 @@ class FrostCardBadge extends StatelessWidget {
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [card.from, card.to]),
         border: Border.all(color: const Color(0x40FFFFFF), width: .6),
       ),
-      child: card.brand == 'visa'
-          ? Text('VISA', style: PNFrost.style(11, FontWeight.w800, color: Colors.white, tracking: .6))
+      child: card.brand != 'mastercard'
+          ? Text(card.brandName, style: PNFrost.style(11, FontWeight.w800, color: Colors.white, tracking: .6))
           : SizedBox(
               width: 24,
               height: 15,

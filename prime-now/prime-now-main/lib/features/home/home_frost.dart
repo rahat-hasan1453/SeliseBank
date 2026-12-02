@@ -11,6 +11,7 @@ import '../addmoney/frost/frost_add_data.dart';
 import '../addmoney/frost/frost_add_page.dart';
 import '../bills/frost/frost_bill_page.dart';
 import '../scan/frost/frost_scan_page.dart';
+import '../topup/frost/frost_recharge_page.dart';
 import '../transfer/frost/frost_transfer_page.dart';
 import 'frost_cards_tilted.dart';
 import 'frost_nav.dart';
@@ -30,8 +31,14 @@ import 'frost_sections.dart';
 ///   scrolls up over the hero. The background stays put.
 ///
 /// The sections on the sheet are in [FrostSections].
+/// The live hero + quick-action design. To go back to the original (account
+/// chip and glass grid), set this to [FrostHomeVersion.v1].
+const frostHomeVersion = FrostHomeVersion.v1;
+
 class HomeFrost extends StatefulWidget {
-  const HomeFrost({super.key});
+  const HomeFrost({super.key, this.version = frostHomeVersion});
+
+  final FrostHomeVersion version;
 
   @override
   State<HomeFrost> createState() => _HomeFrostState();
@@ -102,6 +109,7 @@ class _HomeFrostState extends State<HomeFrost> {
       'Payments',
       'Card payment',
       'Add money',
+      'More', // v2's ⋮: the Hub on the service in the middle
     };
     if (cards.contains(name)) {
       _nav.openService(name);
@@ -134,6 +142,24 @@ class _HomeFrostState extends State<HomeFrost> {
       case 'Fund Transfer':
       case 'My bank accounts':
         FrostTransferPage.open(context);
+      case 'Own Accounts':
+        FrostTransferPage.open(context, title: 'Own accounts');
+      case 'Other Banks':
+        FrostTransferPage.open(context, title: 'Fund transfer', mode: FrostTransferMode.otherBank);
+      case 'MFS Wallets':
+        FrostTransferPage.open(context, title: 'Fund transfer', mode: FrostTransferMode.wallet);
+      case 'My Number':
+        FrostRechargePage.open(context, start: FrostRechargeStart.myNumber);
+      case 'Enter Number':
+        FrostRechargePage.open(context, start: FrostRechargeStart.newNumber);
+      case 'Contacts':
+        FrostRechargePage.open(context);
+      case 'Add from own bank':
+        FrostAddMoneyPage.open(context, source: FrostAddSource.ownBank);
+      case 'Add from another bank':
+        FrostAddMoneyPage.open(context, source: FrostAddSource.otherBank);
+      case 'Saved cards':
+        FrostAddMoneyPage.open(context);
       case 'Bill pay':
       case 'Payments':
         FrostBillPage.open(context);
@@ -196,6 +222,7 @@ class _HomeFrostState extends State<HomeFrost> {
                         ),
                         const SizedBox(height: 60),
                         _BalancePager(
+                          version: widget.version,
                           controller: _pages,
                           page: _page,
                           hidden: _hidden,
@@ -212,6 +239,7 @@ class _HomeFrostState extends State<HomeFrost> {
                     shift: _shift,
                     bottomInset: mq.padding.bottom,
                     child: FrostSections(
+                      version: widget.version,
                       balance: _accounts[_page].balance,
                       hidden: _hidden,
                       onToggleHidden: () => setState(() => _hidden = !_hidden),
@@ -446,6 +474,7 @@ class _Header extends StatelessWidget {
 
 class _BalancePager extends StatelessWidget {
   const _BalancePager({
+    required this.version,
     required this.controller,
     required this.page,
     required this.hidden,
@@ -454,6 +483,7 @@ class _BalancePager extends StatelessWidget {
     required this.onSwitchAccount,
   });
 
+  final FrostHomeVersion version;
   final PageController controller;
   final int page;
   final bool hidden;
@@ -476,6 +506,7 @@ class _BalancePager extends StatelessWidget {
               onPageChanged: onPage,
               itemBuilder: (context, i) {
                 final a = _accounts[i];
+                if (version == FrostHomeVersion.v2) return _accountV2(a);
                 return Column(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
@@ -515,7 +546,7 @@ class _BalancePager extends StatelessWidget {
               },
             ),
           ),
-          const SizedBox(height: 40),
+          SizedBox(height: version == FrostHomeVersion.v2 ? 24 : 40),
           Semantics(
             label: 'Account ${page + 1} of ${_accounts.length}',
             child: Row(
@@ -539,6 +570,70 @@ class _BalancePager extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+extension on _BalancePager {
+  /// v2: "Smart Savers ...4135", the amount with a small ৳ (tap to hide), and
+  /// "Balance" under it, centred (reference, Dec 2026).
+  Widget _accountV2(({String mask, String name, double balance}) a) {
+    final last4 = a.mask.substring(a.mask.length - 4);
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        PNPressable(
+          onTap: onSwitchAccount,
+          semanticLabel: '${a.name} account, switch account',
+          child: Text(
+            '${a.name} ...$last4',
+            style: PNFrost.style(16, FontWeight.w600, height: 1.25),
+          ),
+        ),
+        const SizedBox(height: 8),
+        PNPressable(
+          onTap: onToggleHidden,
+          semanticLabel: hidden ? 'Show balance' : 'Hide balance',
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16 + 48),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '৳',
+                      style: PNFrost.style(24, FontWeight.w500),
+                    ),
+                    TextSpan(
+                      text: hidden
+                          ? '••••••'
+                          : pnTaka(a.balance, symbol: false),
+                      style: PNFrost.style(44, FontWeight.w600),
+                    ),
+                  ],
+                ),
+                strutStyle: const StrutStyle(
+                  fontFamily: PNFrost.font,
+                  fontSize: 44,
+                  height: 1.2,
+                  forceStrutHeight: true,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Balance',
+          style: PNFrost.style(
+            16,
+            FontWeight.w400,
+            color: PNFrost.textGrey,
+            height: 1.2,
+          ),
+        ),
+      ],
     );
   }
 }

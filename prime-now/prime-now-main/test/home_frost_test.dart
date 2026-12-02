@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prime_now/design_system/design_system.dart';
+import 'package:prime_now/features/home/frost_sections.dart';
 import 'package:prime_now/features/home/home_frost.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<void> _pump(WidgetTester t) async {
+Future<void> _pump(WidgetTester t, {FrostHomeVersion version = FrostHomeVersion.v2}) async {
   t.view.physicalSize = const Size(402, 874) * 3;
   t.view.devicePixelRatio = 3;
   addTearDown(t.view.reset);
-  await t.pumpWidget(MaterialApp(theme: PNTheme.dark(), home: const HomeFrost()));
+  await t.pumpWidget(MaterialApp(theme: PNTheme.dark(), home: HomeFrost(version: version)));
   await t.pump(const Duration(milliseconds: 100));
 }
+
+/// v2's hero amount: a small ৳ and the figure, in one rich text.
+final _heroAmount = find.text('৳${pnTaka(970800, symbol: false)}');
 
 void main() {
   testWidgets('the dark Home shows the hero, the balance and the sheet', (t) async {
@@ -20,7 +24,10 @@ void main() {
     expect(find.text('Mac Alister'), findsNothing); // the header is photo | search | bell
     expect(find.bySemanticsLabel('Profile'), findsOneWidget);
     expect(find.text('Search'), findsOneWidget);
-    expect(find.text(pnTaka(970800)), findsNWidgets(2)); // hero and card pocket
+    expect(find.text('Smart Savers ...4135'), findsOneWidget);
+    expect(_heroAmount, findsOneWidget);
+    expect(find.text('Balance'), findsOneWidget);
+    expect(find.text(pnTaka(970800)), findsOneWidget); // the card pocket
     expect(find.text('My Cards'), findsNothing);
     expect(t.takeException(), isNull);
   });
@@ -83,13 +90,33 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('v1 still shows the account chip and the glass quick-action grid', (t) async {
+    await _pump(t, version: FrostHomeVersion.v1);
+    for (final title in ['••••••• 4135', 'Available Balance', 'Fund\nTransfer', 'Card payment', 'Add money']) {
+      expect(find.text(title, skipOffstage: false), findsWidgets, reason: title);
+    }
+    expect(find.text(pnTaka(970800)), findsNWidgets(2)); // hero and card pocket
+    expect(find.text('Smart Savers ...4135'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('v2 ⋮ opens the Hub on the services', (t) async {
+    await _pump(t);
+    expect(find.text('Own Accounts'), findsNothing);
+    await t.tap(find.bySemanticsLabel('More services'));
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Own Accounts'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('the sheet holds every Figma section', (t) async {
     await _pump(t);
     for (final title in [
-      'Fund\nTransfer',
+      'Transfer',
       'Top up',
       'Payments',
-      'Card payment',
       'Hub', // the bottom bar's services button
       'Grow Your Money',
       'Offers & Vouchers',
@@ -106,9 +133,11 @@ void main() {
     await t.tap(find.bySemanticsLabel('Hide balance').first);
     await t.pump(const Duration(milliseconds: 300));
     expect(find.text(pnTaka(970800)), findsNothing);
+    expect(_heroAmount, findsNothing);
     await t.tap(find.bySemanticsLabel('Show balance').first);
     await t.pump(const Duration(milliseconds: 300));
-    expect(find.text(pnTaka(970800)), findsNWidgets(2)); // hero and card pocket
+    expect(_heroAmount, findsOneWidget);
+    expect(find.text(pnTaka(970800)), findsOneWidget); // the card pocket
   });
 
   testWidgets('swiping the balance moves the page dot', (t) async {

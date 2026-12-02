@@ -10,6 +10,11 @@ import '../../design_system/design_system.dart';
 import 'frost_cards_tilted.dart';
 import 'frost_decor.dart';
 
+/// Home's hero + quick-action design. v1: the account chip and the glass
+/// quick-action grid (Figma Homepage). v2: a centred account title and
+/// amount, and one row of pill actions (Dec 2026 reference).
+enum FrostHomeVersion { v1, v2 }
+
 /// The sections on the dark Home's sheet, top to bottom, as in Figma
 /// (Homepage 270:28718): quick actions, the card wallet, Grow Your Money,
 /// Offers & Vouchers and Income vs Expense.
@@ -20,12 +25,14 @@ class FrostSections extends StatelessWidget {
     required this.hidden,
     required this.onToggleHidden,
     required this.onTap,
+    this.version = FrostHomeVersion.v2,
   });
 
   final double balance;
   final bool hidden;
   final VoidCallback onToggleHidden;
   final ValueChanged<String> onTap;
+  final FrostHomeVersion version;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +40,10 @@ class FrostSections extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        side(_QuickActions(onTap: onTap)),
+        side(switch (version) {
+          FrostHomeVersion.v1 => _QuickActions(onTap: onTap),
+          FrostHomeVersion.v2 => _QuickActionPills(onTap: onTap),
+        }),
         const SizedBox(height: 28),
         side(const FrostStitch()),
         const SizedBox(height: 28),
@@ -270,6 +280,88 @@ class _QuickActions extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// v2: Transfer, Top up and Payments as glass pills with tinted Iconsax
+/// twotone icons, and a ⋮ button that opens the Hub (reference, Dec 2026).
+class _QuickActionPills extends StatelessWidget {
+  const _QuickActionPills({required this.onTap});
+
+  final ValueChanged<String> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget pill(String label, String name, String icon, Color tint, int flex) => Expanded(
+      flex: flex,
+      child: PNPressable(
+        onTap: () => onTap(name),
+        semanticLabel: label,
+        child: Container(
+          height: 48,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x1AFFFFFF), Color(0x0AFFFFFF)],
+            ),
+            border: Border.all(color: const Color(0x4DFFFFFF)),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  'assets/home_frost/iconsax/$icon-twotone.svg',
+                  width: 22,
+                  height: 22,
+                  colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
+                ),
+                const SizedBox(width: 8),
+                Text(label, maxLines: 1, style: PNFrost.style(15, FontWeight.w600)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    return Row(
+      children: [
+        pill('Transfer', 'Fund Transfer', 'arrow-swap', const Color(0xFFF5D27A), 105),
+        const SizedBox(width: 8),
+        pill('Top up', 'Top up', 'mobile', const Color(0xFF9BE07A), 95),
+        const SizedBox(width: 8),
+        pill('Payments', 'Payments', 'receipt-2', const Color(0xFF7FB2FF), 115),
+        const SizedBox(width: 8),
+        PNPressable(
+          onTap: () => onTap('More'),
+          semanticLabel: 'More services',
+          child: Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(color: const Color(0x0FFFFFFF), borderRadius: BorderRadius.circular(14)),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  if (i > 0) const SizedBox(height: 4),
+                  const SizedBox.square(
+                    dimension: 5,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(color: PNFrost.text, shape: BoxShape.circle),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

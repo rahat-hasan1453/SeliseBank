@@ -82,7 +82,13 @@ class FrostFlowShell extends StatelessWidget {
               Expanded(child: child),
               if (cta != null)
                 Padding(
-                  padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + mq.padding.bottom),
+                  // Sits above the system keyboard when a text field is up.
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    8,
+                    16,
+                    12 + (mq.viewInsets.bottom > mq.padding.bottom ? mq.viewInsets.bottom : mq.padding.bottom),
+                  ),
                   child: cta,
                 ),
             ],
@@ -156,17 +162,26 @@ class _RoundButton extends StatelessWidget {
 /// One answer in the trail: "Sonia ✓", "৳10,000 ✓", or the question now up
 /// ("How much?", dashed). Tapping an answered chip goes back to that step.
 class FrostTrailChip extends StatelessWidget {
-  const FrostTrailChip({super.key, required this.label, this.leading, this.onTap}) : now = false;
+  const FrostTrailChip({super.key, required this.label, this.leading, this.onTap}) : now = false, next = false;
 
-  /// The question being asked now (dashed, not tappable).
+  /// The question being asked now (a slowly marching dashed outline).
   const FrostTrailChip.now({super.key, required this.label})
     : now = true,
+      next = false,
+      leading = null,
+      onTap = null;
+
+  /// A step still to come: a faint ghost chip.
+  const FrostTrailChip.next({super.key, required this.label})
+    : now = false,
+      next = true,
       leading = null,
       onTap = null;
 
   final String label;
   final Widget? leading;
   final bool now;
+  final bool next;
   final VoidCallback? onTap;
 
   static const _blue = Color(0xFF9DB8FF);
@@ -175,7 +190,7 @@ class FrostTrailChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Text(
       label,
-      style: PNFrost.style(12.5, FontWeight.w600, color: now ? _blue : PNFrost.text),
+      style: PNFrost.style(12.5, FontWeight.w600, color: now ? _blue : next ? const Color(0x59FFFFFF) : PNFrost.text),
     );
     final body = Padding(
       padding: EdgeInsets.only(left: leading == null ? 12 : 5, right: 12),
@@ -184,7 +199,7 @@ class FrostTrailChip extends StatelessWidget {
         children: [
           if (leading != null) ...[leading!, const SizedBox(width: 6)],
           text,
-          if (!now) ...[
+          if (!now && !next) ...[
             const SizedBox(width: 6),
             const Icon(Icons.check_rounded, size: 13, color: Color(0xFF7BE89A)),
           ],
@@ -192,7 +207,15 @@ class FrostTrailChip extends StatelessWidget {
       ),
     );
     final chip = now
-        ? CustomPaint(painter: _DashedPill(_blue), child: Center(child: body))
+        ? _Marching(child: Center(child: body))
+        : next
+        ? DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0x14FFFFFF)),
+            ),
+            child: Center(child: body),
+          )
         : DecoratedBox(
             decoration: BoxDecoration(
               color: const Color(0x14FFFFFF),
@@ -206,10 +229,43 @@ class FrostTrailChip extends StatelessWidget {
   }
 }
 
+/// The dashed outline creeps round the pill; still when reduce motion is on.
+class _Marching extends StatefulWidget {
+  const _Marching({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Marching> createState() => _MarchingState();
+}
+
+class _MarchingState extends State<_Marching> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    MediaQuery.of(context).disableAnimations ? _c.stop() : _c.repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _DashedPill(FrostTrailChip._blue, _c),
+    child: widget.child,
+  );
+}
+
 class _DashedPill extends CustomPainter {
-  _DashedPill(this.color);
+  _DashedPill(this.color, this.phase) : super(repaint: phase);
 
   final Color color;
+  final Animation<double> phase;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -220,14 +276,15 @@ class _DashedPill extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     for (final m in path.computeMetrics()) {
-      for (double d = 0; d < m.length; d += 6) {
-        canvas.drawPath(m.extractPath(d, (d + 3).clamp(0, m.length)), paint);
+      // One 6px dash period per loop of the animation.
+      for (double d = phase.value * 6 - 6; d < m.length; d += 6) {
+        canvas.drawPath(m.extractPath(d.clamp(0, m.length), (d + 3).clamp(0, m.length)), paint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(_DashedPill old) => old.color != color;
+  bool shouldRepaint(_DashedPill old) => old.color != color || old.phase != phase;
 }
 
 /// The big pill at the bottom of a step: always the white pill (the user
