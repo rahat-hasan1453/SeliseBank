@@ -8,6 +8,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
 import 'frost_nav_glyphs.dart';
 
@@ -127,6 +128,7 @@ class _Svc {
     this.color, {
     this.keys = const [],
     this.sched,
+    this.schedIcon = 'calendar-time',
     this.count = 0,
     this.sec = '',
     this.chips = const [],
@@ -136,6 +138,7 @@ class _Svc {
   final String color; // hex
   final List<_Key> keys;
   final String? sched;
+  final String schedIcon;
   final int count;
   final String sec;
   final List<_Chip> chips;
@@ -154,7 +157,7 @@ final List<_Svc> _svcs = [
     '#2F9BFF',
     keys: [
       _Key('arrows-left-right', 'Own Accounts'),
-      _Key('building-bank', 'My Bank Accounts'),
+      _Key('building-bank', _ownBankKey),
       _Key('building-community', 'Other Banks'),
       _Key('wallet', 'MFS Wallets'),
     ],
@@ -224,9 +227,11 @@ final List<_Svc> _svcs = [
     'Add Money',
     '#2EB84F',
     keys: const [
-      _Key('brand-visa', 'VISA •• 8080'),
-      _Key('brand-mastercard', 'Master •• 3456'),
+      _Key('building-bank', kBrandBank),
+      _Key('brand-visa', 'Another bank'),
     ],
+    sched: 'Saved cards',
+    schedIcon: 'brand-visa',
     sec: 'Quick amounts',
     chips: [
       for (final a in ['৳500', '৳1,000', '৳2,000', '৳5,000', '৳10,000'])
@@ -240,7 +245,6 @@ final List<_Svc> _svcs = [
       _Key('user', 'My Number'),
       _Key('dialpad', 'Enter Number'),
       _Key('address-book', 'Contacts'),
-      _Key('world', 'Data Packs'),
     ],
     sched: 'Scheduled recharges',
     sec: 'Recent numbers',
@@ -301,14 +305,24 @@ const _homeCards = {
 };
 
 /// Keys that start a flow after their press animation (160 ms).
+/// The canvas's "NCC Bank Accounts": the brand's own name, never a written one.
+const _ownBankKey = '$kBrandBank Accounts';
+
 const _flowKeys = {
-  'VISA •• 8080',
-  'Master •• 3456',
+  'Own Accounts',
+  'Other Banks',
+  'MFS Wallets',
+  'My Number',
+  'Enter Number',
+  'Contacts',
+  kBrandBank,
+  'Another bank',
+  'Saved cards',
   'Electricity',
   'Gas',
   'Water',
   'Internet & TV',
-  'My Bank Accounts',
+  _ownBankKey,
 };
 
 /// Search words that point at a service.
@@ -736,7 +750,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   /// The spec's press(): keys dip for 160 ms; flow keys open after the dip.
   void _press(String name, {bool isKey = false}) {
     final mapped = switch (name) {
-      'My Bank Accounts' => 'My bank accounts',
+      _ownBankKey => 'My bank accounts',
+      kBrandBank => 'Add from own bank',
+      'Another bank' => 'Add from another bank',
       'Electricity' || 'Gas' || 'Water' || 'Internet & TV' => 'Bill pay',
       _ => name,
     };
@@ -1251,6 +1267,17 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         ),
         child: Column(
           children: [
+            // Three keys sit in one row; otherwise rows of two.
+            if (s.keys.length == 3)
+              Row(
+                children: [
+                  for (var k = 0; k < 3; k++) ...[
+                    if (k > 0) const SizedBox(width: 8),
+                    Expanded(child: _keyTile(s.keys[k])),
+                  ],
+                ],
+              )
+            else
             for (var r = 0; r < s.keys.length; r += 2) ...[
               if (r > 0) const SizedBox(height: 8),
               Row(
@@ -1277,7 +1304,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
               const SizedBox(width: 8),
               Expanded(
                 child: _pillBtn(
-                  'calendar-time',
+                  s.schedIcon,
                   s.sched!,
                   () => _press(s.sched!),
                   count: s.count,
@@ -1313,8 +1340,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         child: Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final c in s.chips) _chip(c),
             _addChip('Add to ${s.sec.toLowerCase()}'),
@@ -1477,38 +1504,39 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   /// .chip: shrinks to 96% while pressed (.1s).
   Widget _chip(_Chip c) => _hitRing(
     c.name,
-    16,
+    22,
     _Press(
       onTap: () => _press(c.name),
       builder: (pressed) => AnimatedScale(
         scale: pressed ? .96 : 1,
         duration: const Duration(milliseconds: 100),
         child: Container(
-          height: 32,
+          height: 44,
+          constraints: const BoxConstraints(minWidth: 44),
           padding: EdgeInsets.only(
-            left: c.amount ? 13 : 4,
-            right: c.amount ? 13 : 11,
+            left: c.amount ? 16 : 6,
+            right: c.amount ? 16 : 14,
           ),
           decoration: BoxDecoration(
             color: const Color(0x0FFFFFFF),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: const Color(0x1AFFFFFF)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (!c.amount) ...[_avatar(c), const SizedBox(width: 6)],
+              if (!c.amount) ...[_avatar(c), const SizedBox(width: 8)],
               Text(
                 c.label,
                 style: PNFrost.style(
-                  12.5,
+                  14,
                   FontWeight.w600,
                   color: const Color(0xE6FFFFFF),
                 ),
               ),
               if (c.trailing != null) ...[
                 const SizedBox(width: 6),
-                _Ti(c.trailing!, size: 13, color: const Color(0x73FFFFFF)),
+                _Ti(c.trailing!, size: 15, color: const Color(0x73FFFFFF)),
               ],
             ],
           ),
@@ -1518,8 +1546,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   );
 
   Widget _avatar(_Chip c) => Container(
-    width: 24,
-    height: 24,
+    width: 32,
+    height: 32,
     clipBehavior: Clip.antiAlias,
     alignment: Alignment.center,
     decoration: const BoxDecoration(
@@ -1527,8 +1555,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       shape: BoxShape.circle,
     ),
     child: c.asset != null
-        ? Image.asset(c.asset!, fit: BoxFit.cover, width: 24, height: 24)
-        : _Ti(c.icon!, size: 13, color: const Color(0xFFDCE6FF)),
+        ? Image.asset(c.asset!, fit: BoxFit.cover, width: 32, height: 32)
+        : _Ti(c.icon!, size: 16, color: const Color(0xFFDCE6FF)),
   );
 
   Widget _addChip(String name) => _Press(
@@ -1539,17 +1567,17 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       child: CustomPaint(
         painter: const _DashedPill(),
         child: Container(
-          height: 32,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const _Ti('plus', size: 13, color: Color(0xA6FFFFFF)),
+              const _Ti('plus', size: 15, color: Color(0xA6FFFFFF)),
               const SizedBox(width: 6),
               Text(
                 'Add',
                 style: PNFrost.style(
-                  12.5,
+                  14,
                   FontWeight.w500,
                   color: const Color(0xA6FFFFFF),
                 ),

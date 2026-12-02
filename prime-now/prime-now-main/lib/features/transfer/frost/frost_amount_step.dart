@@ -19,7 +19,11 @@ class FrostAmountStep extends StatefulWidget {
     required this.onAmount,
     required this.onFrom,
     required this.onNote,
+    this.fee = transferFee,
   });
+
+  /// The fee for an amount (differs for other banks and wallets).
+  final int Function(int) fee;
 
   final int amount;
   final FrostAccount? from;
@@ -35,7 +39,7 @@ class FrostAmountStep extends StatefulWidget {
 class _FrostAmountStepState extends State<FrostAmountStep> {
   bool _pad = false;
 
-  int get _need => widget.amount + transferFee(widget.amount);
+  int get _need => widget.amount + widget.fee(widget.amount);
   bool get _over => widget.from != null && widget.amount > 0 && _need > widget.from!.balance;
 
   void _key(String k) {

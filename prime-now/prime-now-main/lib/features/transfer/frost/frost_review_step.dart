@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../brand/brand_config.dart';
 import '../../../design_system/design_system.dart';
 import 'frost_transfer_data.dart';
 import 'frost_transfer_money.dart';
@@ -16,7 +15,17 @@ class FrostReviewStep extends StatelessWidget {
     required this.amount,
     required this.note,
     this.sender = 'Mac Alister',
+    this.fee,
+    this.speed,
+    this.onSpeed,
   });
+
+  /// Overrides [FrostPerson.fee] (BEFTN to another bank is free).
+  final int? fee;
+
+  /// Other banks: "Instant · NPSB"; tapping opens the speed sheet.
+  final String? speed;
+  final VoidCallback? onSpeed;
 
   final FrostPerson to;
   final FrostAccount from;
@@ -28,7 +37,7 @@ class FrostReviewStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fee = transferFee(amount);
+    final fee = this.fee ?? to.fee(amount);
     return ListView(
       physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -65,7 +74,7 @@ class FrostReviewStep extends StatelessWidget {
                 child: _Party(
                   tag: 'To',
                   name: to.name,
-                  sub: '${to.accountLabel} · ${Brand.bank}',
+                  sub: '${to.accountLabel} · ${to.bankName}',
                   avatar: FrostAvatar(person: to, size: 44),
                 ),
               ),
@@ -76,7 +85,22 @@ class FrostReviewStep extends StatelessWidget {
                   children: [
                     _Line('Amount', '৳${fmtTaka(amount)}', big: true),
                     const SizedBox(height: 10),
-                    _Line('Fee', '৳${fmtTaka(fee)}'),
+                    if (speed != null) ...[
+                      PNPressable(
+                        onTap: onSpeed,
+                        semanticLabel: 'Change speed',
+                        child: Row(
+                          children: [
+                            Expanded(child: _Line('Speed', speed!)),
+                            const Icon(Icons.chevron_right_rounded, size: 18, color: PNFrost.textMuted),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    _Line('Fee', fee == 0 ? 'Free' : '৳${fmtTaka(fee)}'),
+                    const SizedBox(height: 10),
+                    _Line('Total', '৳${fmtTaka(amount + fee)}'),
                   ],
                 ),
               ),

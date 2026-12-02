@@ -10,20 +10,24 @@ class FrostSavedCard {
     required this.to,
   });
 
-  /// 'visa' or 'mastercard'.
+  /// 'visa', 'mastercard' or 'account' (a bank account added by number).
   final String brand;
   final String no;
   final String type;
   final Color from;
   final Color to;
 
-  String get brandName => brand == 'visa' ? 'VISA' : 'Mastercard';
+  String get brandName => switch (brand) {
+    'visa' => 'VISA',
+    'account' => 'A/C',
+    _ => 'Mastercard',
+  };
 
   /// "VISA ••8080".
   String get label => '$brandName ••$no';
 
   /// The short form on the panel's option: "Master ••3456".
-  String get shortLabel => '${brand == 'visa' ? 'VISA' : 'Master'} ••$no';
+  String get shortLabel => '${brand == 'mastercard' ? 'Master' : brandName} ••$no';
 }
 
 const frostSavedCards = [

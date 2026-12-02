@@ -1,4 +1,6 @@
+import '../../../brand/brand_config.dart';
 import '../account_directory.dart';
+import 'frost_transfer_money.dart';
 
 /// A person the user can send to in "My bank accounts" (demo data until the
 /// beneficiary API; the photos are the prototype's).
@@ -9,7 +11,20 @@ class FrostPerson {
     required this.account,
     this.photo,
     this.starred = false,
+    this.bank,
+    this.wallet = false,
   });
+
+  /// Another bank or a wallet (bKash…); null is our own bank.
+  final String? bank;
+
+  /// [account] is a wallet's mobile number.
+  final bool wallet;
+
+  String get bankName => bank ?? Brand.bank;
+
+  /// Wallets are free, other banks go by NPSB (৳10), our own bank by [transferFee].
+  int fee(int amount) => wallet ? 0 : bank != null ? (amount > 0 ? 10 : 0) : transferFee(amount);
 
   final String name;
   final String short;
@@ -23,7 +38,8 @@ class FrostPerson {
 
   String get initials => name.split(' ').take(2).map((p) => p[0]).join().toUpperCase();
 
-  String get accountLabel => groupDigits(account);
+  String get accountLabel =>
+      wallet && account.length == 11 ? '${account.substring(0, 5)} ${account.substring(5)}' : groupDigits(account);
 }
 
 /// "1021 4467 0912" style grouping: runs of four from the left.

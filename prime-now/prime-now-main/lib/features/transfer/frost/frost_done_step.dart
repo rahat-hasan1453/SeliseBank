@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:lottie/lottie.dart';
 
-import '../../../brand/brand_config.dart';
 import '../../../design_system/design_system.dart';
 import 'frost_transfer_data.dart';
 import 'frost_transfer_money.dart';
@@ -21,7 +20,11 @@ class FrostDoneStep extends StatefulWidget {
     required this.when,
     required this.onDone,
     required this.onRepeat,
+    this.fee,
   });
+
+  /// Overrides [FrostPerson.fee] (BEFTN is free).
+  final int? fee;
 
   final FrostPerson to;
   final FrostAccount from;
@@ -49,7 +52,7 @@ class _FrostDoneStepState extends State<FrostDoneStep> {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
-    final fee = transferFee(widget.amount);
+    final fee = widget.fee ?? widget.to.fee(widget.amount);
     return Scaffold(
       backgroundColor: PNFrost.canvas,
       body: Stack(
@@ -126,7 +129,7 @@ class _FrostDoneStepState extends State<FrostDoneStep> {
                       child: Column(
                         children: [
                           _Row('From', widget.from.label),
-                          _Row('To', '${widget.to.accountLabel} · ${Brand.bank}', top: true),
+                          _Row('To', '${widget.to.accountLabel} · ${widget.to.bankName}', top: true),
                           _Row('Amount + fee', '৳${fmtTaka(widget.amount)} + ৳${fmtTaka(fee)}', top: true),
                         ],
                       ),
