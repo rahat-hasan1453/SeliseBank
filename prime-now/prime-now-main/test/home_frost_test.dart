@@ -209,7 +209,7 @@ void main() {
   });
 
   testWidgets('the Home cards and Search still open the panel after a visit to Scan', (t) async {
-    await _pump(t);
+    await _pump(t, version: FrostHomeVersion.v1);
     Future<void> settle() async {
       for (var i = 0; i < 10; i++) {
         await t.pump(const Duration(milliseconds: 100));
