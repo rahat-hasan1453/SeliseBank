@@ -15,15 +15,16 @@ const _demoCode = '461084';
 
 /// "Confirm it's you" (Figma 15 / 16): a dummy SMS lands, its code fills the
 /// six boxes by itself, the ring unlocks and holding it for a second sends.
-/// Returns true once the hold completes.
-Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018••••••26'}) {
+/// Returns true once the hold completes. [verb] names what the hold does
+/// ("send" for payments, "block" for Block card).
+Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018••••••26', String verb = 'send'}) {
   return showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Close',
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 320),
-    pageBuilder: (_, _, _) => _VerifySheet(phone: phone),
+    pageBuilder: (_, _, _) => _VerifySheet(phone: phone, verb: verb),
     transitionBuilder: (_, a, _, child) {
       final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
       return Stack(
@@ -45,9 +46,10 @@ Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018•
 }
 
 class _VerifySheet extends StatefulWidget {
-  const _VerifySheet({required this.phone});
+  const _VerifySheet({required this.phone, required this.verb});
 
   final String phone;
+  final String verb;
 
   @override
   State<_VerifySheet> createState() => _VerifySheetState();
@@ -199,7 +201,7 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                   Text("Confirm it's you", style: PNFrost.style(22, FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
-                    'Enter the code sent to ${widget.phone}, then hold to send.',
+                    'Enter the code sent to ${widget.phone}, then hold to ${widget.verb}.',
                     style: PNFrost.style(12.5, FontWeight.w400, color: PNFrost.textMuted),
                   ),
                   const SizedBox(height: 16),
@@ -241,7 +243,7 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                           child: Semantics(
                             button: true,
                             enabled: _verified,
-                            label: 'Hold to send',
+                            label: 'Hold to ${widget.verb}',
                             child: AnimatedOpacity(
                               duration: const Duration(milliseconds: 250),
                               opacity: _verified ? 1 : 0.4,
@@ -282,10 +284,10 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                           animation: _hold,
                           builder: (_, _) => Text(
                             !_verified
-                                ? 'Verify to send'
+                                ? 'Verify to ${widget.verb}'
                                 : _hold.value > 0 && _hold.value < 1
                                 ? 'Keep holding…'
-                                : 'Hold to send',
+                                : 'Hold to ${widget.verb}',
                             style: PNFrost.style(14, FontWeight.w700, color: _verified ? PNFrost.text : PNFrost.textMuted),
                           ),
                         ),

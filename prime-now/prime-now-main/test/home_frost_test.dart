@@ -107,6 +107,62 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('tapping a tilted card opens Card details on that card, after a fling', (t) async {
+    SharedPreferences.setMockInitialValues({'home.cardStyle': 'tilted'});
+    addTearDown(() => SharedPreferences.setMockInitialValues({}));
+    await _pump(t, version: FrostHomeVersion.v1);
+    await t.pump(const Duration(milliseconds: 100)); // the saved style loads
+    expect(find.text('VISA 0989'), findsOneWidget);
+    // Scroll the way a quick swipe does, then let the page come to rest.
+    await t.fling(find.byType(SingleChildScrollView).first, const Offset(0, -250), 1500);
+    for (var i = 0; i < 30; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    // The card shows above the balance tile.
+    await t.tapAt(t.getRect(find.text('VISA 0989')).center - const Offset(0, 90));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Card details'), findsOneWidget);
+    expect(find.text('Available balance'), findsOneWidget); // the Debit card's face
+    expect(find.text('Active'), findsOneWidget);
+    // The balance hides and shows with Card info, like the number.
+    expect(find.text('৳ ••••••'), findsWidgets);
+    expect(find.text('৳ 9,70,800'), findsNothing);
+    await t.tap(find.text('Card info'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('৳ 9,70,800'), findsOneWidget);
+    expect(find.text('4211 3356 7820 0989'), findsOneWidget);
+    await t.tap(find.text('Hide info'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('৳ 9,70,800'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the second tilted card opens Card details on the blocked Credit card', (t) async {
+    SharedPreferences.setMockInitialValues({'home.cardStyle': 'tilted'});
+    addTearDown(() => SharedPreferences.setMockInitialValues({}));
+    await _pump(t, version: FrostHomeVersion.v1);
+    await t.pump(const Duration(milliseconds: 100));
+    await t.drag(find.byType(SingleChildScrollView).first, const Offset(0, -250));
+    await t.pump(const Duration(milliseconds: 500));
+    final card = t.getRect(find.text('VISA 0989')).center - const Offset(0, 90);
+    await t.dragFrom(card, const Offset(-300, 0)); // to the Credit card
+    for (var i = 0; i < 10; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('VISA 5678'), findsOneWidget);
+    await t.tapAt(card);
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('Card details'), findsOneWidget);
+    expect(find.text('Available limit'), findsOneWidget);
+    expect(find.text('Blocked'), findsOneWidget);
+    expect(find.text('Unblock'), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('v1 still shows the account chip and the glass quick-action grid', (t) async {
     await _pump(t, version: FrostHomeVersion.v1);
     for (final title in ['••••••• 4135', 'Available Balance', 'Fund\nTransfer', 'Card payment', 'Add money']) {

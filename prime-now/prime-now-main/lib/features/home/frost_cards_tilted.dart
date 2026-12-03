@@ -28,10 +28,78 @@ class _Tilt {
   final double? amount; // null: the account balance
 }
 
-const _cards = [
-  _Tilt(tag: 'Debit card', number: 'VISA 0989', glowA: Color(0xFF7A5CE0), glowB: Color(0xFF2A8C8C)),
-  _Tilt(tag: 'Credit card', number: 'VISA 5678', glowA: Color(0xFFA8445F), glowB: Color(0xFF5A1A2C), amount: 150000),
+/// The card colours (glow A, glow B): Home's Debit and Credit cards, then a
+/// third design a replacement card can take.
+const frostCardLooks = [
+  (Color(0xFF7A5CE0), Color(0xFF2A8C8C)), // Aurora: Home's Debit card
+  (Color(0xFFA8445F), Color(0xFF5A1A2C)), // Ruby: Home's Credit card
+  (Color(0xFFC08A3E), Color(0xFF5C3A12)), // Gold
 ];
+
+final _cards = [
+  _Tilt(tag: 'Debit card', number: 'VISA 0989', glowA: frostCardLooks[0].$1, glowB: frostCardLooks[0].$2),
+  _Tilt(
+    tag: 'Credit card',
+    number: 'VISA 5678',
+    glowA: frostCardLooks[1].$1,
+    glowB: frostCardLooks[1].$2,
+    amount: 150000,
+  ),
+];
+
+/// The tilted cards' art, flat and at any [width]: the dark surface, both
+/// glows, the sheen and the white rim, with [child] laid on top. Card details
+/// and the Block flow use it, so every screen shows Home's cards.
+class FrostCardArt extends StatelessWidget {
+  const FrostCardArt({super.key, required this.look, required this.width, this.child});
+
+  /// Index into [frostCardLooks].
+  final int look;
+  final double width;
+  final Widget? child;
+
+  /// Width / height (Figma's 322×204).
+  static const ratio = _cardW / _cardH;
+
+  @override
+  Widget build(BuildContext context) {
+    final k = width / _cardW;
+    final br = BorderRadius.circular(26 * k);
+    final (a, b) = frostCardLooks[look];
+    return SizedBox(
+      width: width,
+      height: width / ratio,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: br,
+              child: FittedBox(
+                fit: BoxFit.fill,
+                child: SizedBox(
+                  width: _cardW,
+                  height: _cardH,
+                  child: CustomPaint(painter: _Surface(a, b)),
+                ),
+              ),
+            ),
+          ),
+          if (child != null) Positioned.fill(child: child!),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: br,
+                  border: Border.all(color: const Color(0xBFFFFFFF), width: math.max(.6, 1.2 * k)),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 // Figma frame 374:6355 is 402 wide. Its 55pt of empty space above the
 // cards is dropped here, so every top below is Figma's minus 55.
@@ -66,8 +134,12 @@ class FrostTiltedCards extends StatefulWidget {
   final double balance;
   final bool hidden;
   final VoidCallback onToggleHidden;
-  final VoidCallback onOpen;
-  final VoidCallback onInsights;
+
+  /// Opens Card details on the card that was tapped (0 Debit, 1 Credit).
+  final ValueChanged<int> onOpen;
+
+  /// Card insights on the card in front (its index).
+  final ValueChanged<int> onInsights;
   final VoidCallback onEdit;
 
   @override
@@ -168,7 +240,12 @@ class _FrostTiltedCardsState extends State<FrostTiltedCards> {
                       child: PageView.builder(
                         controller: pc,
                         itemCount: _cards.length,
-                        itemBuilder: (_, _) => const SizedBox.expand(),
+                        // A tap on a card opens its details.
+                        itemBuilder: (_, i) => GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => widget.onOpen(i),
+                          child: const SizedBox.expand(),
+                        ),
                       ),
                     ),
                   ),
@@ -194,26 +271,30 @@ class _FrostTiltedCardsState extends State<FrostTiltedCards> {
         padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
         child: Column(
           children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Column(
-                key: ValueKey('$cur${widget.hidden}'),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => widget.onOpen(cur),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: Column(
+                  key: ValueKey('$cur${widget.hidden}'),
                 children: [
-                  Text(card.number, style: PNFrost.style(12, FontWeight.w600, tracking: -.12)),
-                  const SizedBox(height: 4),
-                  Text(
-                    widget.hidden ? '৳ ••••••' : pnTaka(amount, decimals: false),
-                    style: PNFrost.style(28, FontWeight.w600, tracking: -.28),
-                  ),
-                ],
+                    Text(card.number, style: PNFrost.style(12, FontWeight.w600, tracking: -.12)),
+                    const SizedBox(height: 4),
+                    Text(
+                      widget.hidden ? '৳ ••••••' : pnTaka(amount, decimals: false),
+                      style: PNFrost.style(28, FontWeight.w600, tracking: -.28),
+                    ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 22),
             FrostCardActions(
               hidden: widget.hidden,
               onToggleHidden: widget.onToggleHidden,
-              onOpen: widget.onOpen,
-              onInsights: widget.onInsights,
+              onOpen: () => widget.onOpen(cur),
+              onInsights: () => widget.onInsights(cur),
               onEdit: widget.onEdit,
             ),
             const SizedBox(height: 22),

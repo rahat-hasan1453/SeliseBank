@@ -7,9 +7,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../design_system/design_system.dart';
+import '../account/frost/frost_account_details_page.dart';
 import '../addmoney/frost/frost_add_data.dart';
 import '../addmoney/frost/frost_add_page.dart';
 import '../bills/frost/frost_bill_page.dart';
+import '../card/frost/frost_card_details_page.dart';
+import '../card/frost/frost_card_insights_sheet.dart';
+import '../notifications/frost/frost_notice_data.dart';
+import '../notifications/frost/frost_notifications_page.dart';
+import '../profile/frost/frost_profile_page.dart';
+import '../profile/frost/frost_profile_widgets.dart';
 import '../scan/frost/frost_scan_page.dart';
 import '../topup/frost/frost_recharge_page.dart';
 import '../transfer/frost/frost_transfer_page.dart';
@@ -162,6 +169,21 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
         return;
       }
     }
+    // A card on Home ("Card details:1") opens Card details on that card.
+    if (name.startsWith('Card details')) {
+      FrostCardDetailsPage.open(context, initial: int.tryParse(name.split(':').last) ?? 0);
+      return;
+    }
+    // The graph button under a card ("Card insights:1") opens Card insights on it.
+    if (name.startsWith('Card insights')) {
+      FrostCardInsightsSheet.open(
+        context,
+        card: int.tryParse(name.split(':').last) ?? 0,
+        hidden: _hidden,
+        onPayBill: () => _nav.openService('Card payment'),
+      );
+      return;
+    }
     // A Bill Payment key ("Bill pay:Gas") opens the biller list on that category.
     if (name.startsWith('Bill pay:')) {
       FrostBillPage.open(context, category: name.substring(9));
@@ -246,8 +268,8 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: _Header(
                                 onSearch: _nav.openSearch,
-                                onProfile: () => _toast('Profile'),
-                                onNotifications: () => _toast('Notifications'),
+                                onProfile: () => FrostProfilePage.open(context),
+                                onNotifications: () => FrostNotificationsPage.open(context),
                               ),
                             ),
                           ),
@@ -262,7 +284,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
                             hidden: _hidden,
                             onPage: (i) => setState(() => _page = i),
                             onToggleHidden: () => setState(() => _hidden = !_hidden),
-                            onSwitchAccount: () => _toast('Switch account'),
+                            onSwitchAccount: () => FrostAccountDetailsPage.open(context, index: _page, hidden: _hidden),
                           ),
                         ),
                       ],
@@ -432,12 +454,14 @@ class _Header extends StatelessWidget {
         PNPressable(
           onTap: onProfile,
           semanticLabel: 'Profile',
-          child: ClipOval(
-            child: Image.asset(
-              'assets/dashboard/profile_photo.jpg',
-              width: PNFrost.controlSize,
-              height: PNFrost.controlSize,
-              fit: BoxFit.cover,
+          // My Profile's photo (initials once it's removed).
+          child: ListenableBuilder(
+            listenable: frostProfile,
+            builder: (_, _) => FrostAvatar(
+              photo: frostProfile.photo,
+              initials: frostProfile.initials,
+              size: PNFrost.controlSize,
+              ring: false,
             ),
           ),
         ),
@@ -471,7 +495,38 @@ class _Header extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        circle('notification', 'Notifications', onNotifications),
+        // The bell, with the unread count on it.
+        ListenableBuilder(
+          listenable: FrostNoticeStore.instance,
+          builder: (_, _) {
+            final unread = FrostNoticeStore.instance.unread;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                circle('notification', 'Notifications', onNotifications),
+                if (unread > 0)
+                  Positioned(
+                    top: -2,
+                    right: -2,
+                    child: IgnorePointer(
+                      child: Container(
+                        constraints: const BoxConstraints(minWidth: 18),
+                        height: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF4C7DFF),
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: PNFrost.canvas, width: 2),
+                        ),
+                        child: Text('$unread', style: PNFrost.style(10, FontWeight.w700)),
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }
@@ -514,41 +569,51 @@ class _BalancePager extends StatelessWidget {
               itemBuilder: (context, i) {
                 final a = _accounts[i];
                 if (version == FrostHomeVersion.v2) return _accountV2(a);
-                return Column(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    _AccountChip(
-                      mask: a.mask,
-                      name: a.name,
-                      hidden: hidden,
+                // The chip, the label and the amount are one button: a tap
+                // anywhere on them opens Account details. The eye in the
+                // chip keeps its own tap (hide / show).
+                return Align(
+                  alignment: Alignment.topCenter,
+                  // 48 in from the 16pt gutter on each side: 274pt at most.
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16 + 48),
+                    child: PNPressable(
                       onTap: onSwitchAccount,
-                      onToggleHidden: onToggleHidden,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Available Balance',
-                      style: PNFrost.style(16, FontWeight.w500, color: PNFrost.textGrey, height: 19 / 16),
-                    ),
-                    const SizedBox(height: 4),
-                    // 48 in from the 16pt gutter on each side: 274pt at most.
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16 + 48),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          hidden ? '৳ ••••••' : pnTaka(a.balance),
-                          style: PNFrost.style(40, FontWeight.w700, height: 1.2),
-                          // The ৳ comes from another font; without this its line is 4pt taller than Figma's 48.
-                          strutStyle: const StrutStyle(
-                            fontFamily: PNFrost.font,
-                            fontSize: 40,
-                            height: 1.2,
-                            forceStrutHeight: true,
+                      scale: .98,
+                      semanticLabel: '${a.name} account details',
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _AccountChip(
+                            mask: a.mask,
+                            name: a.name,
+                            hidden: hidden,
+                            onToggleHidden: onToggleHidden,
                           ),
-                        ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'Available Balance',
+                            style: PNFrost.style(16, FontWeight.w500, color: PNFrost.textGrey, height: 19 / 16),
+                          ),
+                          const SizedBox(height: 4),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              hidden ? '৳ ••••••' : pnTaka(a.balance),
+                              style: PNFrost.style(40, FontWeight.w700, height: 1.2),
+                              // The ৳ comes from another font; without this its line is 4pt taller than Figma's 48.
+                              strutStyle: const StrutStyle(
+                                fontFamily: PNFrost.font,
+                                fontSize: 40,
+                                height: 1.2,
+                                forceStrutHeight: true,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
+                  ),
                 );
               },
             ),
@@ -591,7 +656,7 @@ extension on _BalancePager {
       children: [
         PNPressable(
           onTap: onSwitchAccount,
-          semanticLabel: '${a.name} account, switch account',
+          semanticLabel: '${a.name} account details',
           child: Text('${a.name} ...$last4', style: PNFrost.style(16, FontWeight.w600, height: 1.25)),
         ),
         const SizedBox(height: 8),
@@ -634,14 +699,12 @@ class _AccountChip extends StatelessWidget {
     required this.mask,
     required this.name,
     required this.hidden,
-    required this.onTap,
     required this.onToggleHidden,
   });
 
   final String mask;
   final String name;
   final bool hidden;
-  final VoidCallback onTap;
   final VoidCallback onToggleHidden;
 
   @override
@@ -653,19 +716,24 @@ class _AccountChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            PNPressable(
-              onTap: onTap,
-              semanticLabel: '$name account, switch account',
-              child: Padding(
-                padding: const EdgeInsets.only(left: 8, right: 4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(mask, style: PNFrost.style(12, FontWeight.w500)),
-                    const SizedBox(width: 6),
-                    Text(name, style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textGrey)),
-                  ],
-                ),
+            // The name part is not a button of its own: the whole balance
+            // block around the chip opens Account details.
+            Padding(
+              padding: const EdgeInsets.only(left: 8, right: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(mask, style: PNFrost.style(12, FontWeight.w500)),
+                  const SizedBox(width: 6),
+                  Text(
+                    name,
+                    style: PNFrost.style(
+                      12,
+                      FontWeight.w400,
+                      color: PNFrost.textGrey,
+                    ),
+                  ),
+                ],
               ),
             ),
             PNPressable(

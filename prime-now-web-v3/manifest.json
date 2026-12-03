@@ -1,0 +1,8 @@
+{
+  "name": "Prime NOW (3rd Version)",
+  "short_name": "Prime NOW 3",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#030303",
+  "theme_color": "#030303"
+}
