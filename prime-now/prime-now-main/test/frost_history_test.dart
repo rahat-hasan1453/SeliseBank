@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prime_now/design_system/design_system.dart';
 import 'package:prime_now/features/history/frost_history_data.dart';
-import 'package:prime_now/features/transfer/frost/frost_flow_shell.dart';
 import 'package:prime_now/features/history/frost_history_page.dart';
 
 void main() {
@@ -37,19 +36,23 @@ void main() {
 
     expect(find.text('Transaction history'), findsOneWidget);
     expect(find.textContaining('Smart Savers'), findsWidgets);
-    expect(find.text('Type'), findsOneWidget);
-    expect(find.text('Method'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget); // search sits in the page, beside Filter
+    expect(find.text('Filter'), findsOneWidget);
+    expect(find.text('DESCO electricity'), findsOneWidget);
 
-    await t.tap(find.text('Type'));
+    await t.tap(find.text('Filter'));
     await t.pumpAndSettle();
-    await t.tap(find.text('DPS').last);
+    for (final label in ['Type', 'Method', 'Money', 'Period']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    await t.tap(find.text('DPS'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Show results'));
     await t.pumpAndSettle();
     expect(find.text('DPS instalment'), findsWidgets);
     expect(find.text('DESCO electricity'), findsNothing);
+    expect(find.text('DPS'), findsOneWidget); // the removable chip under the search row
 
-    expect(find.byType(TextField), findsNothing); // search lives behind the header icon
-    await t.tap(find.byType(FrostHeaderButton));
-    await t.pumpAndSettle();
     await t.enterText(find.byType(TextField), 'zzzz');
     await t.pump(const Duration(milliseconds: 100));
     expect(find.text('No transactions found'), findsOneWidget);
