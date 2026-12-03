@@ -625,8 +625,8 @@ class _DashboardScreenState extends State<DashboardScreen> with TickerProviderSt
   /// Transfer widget entry points. A tapped person opens at "How much?"; the
   /// scan button opens the scanner; the search bar and every "New" open with
   /// the field focused; Favorites / bKash / Nagad / Bank / Wallet
-  /// open "Who are you sending to?" showing only those saved people; the rest
-  /// start at "Who are you sending to?".
+  /// open "Whom are you sending to?" showing only those saved people; the rest
+  /// start at "Whom are you sending to?".
   bool _openTransfer(String? action) {
     final person = action != null && action.startsWith('Send to ') ? action.substring(8) : null;
     final recent = _biz ? null : mockRecentRecipients.where((r) => r.firstName == person).firstOrNull;

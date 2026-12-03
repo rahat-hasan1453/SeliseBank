@@ -609,7 +609,7 @@ class _TransferScreenState extends State<TransferScreen> {
   }
 
   (String, String?) _question(TransferStep s) => switch (s) {
-    TransferStep.who => ('Who are you sending to?', null),
+    TransferStep.who => ('Whom are you sending to?', null),
     TransferStep.bank => _choosingWallet ? ('Which wallet?', null) : ('Which bank?', null),
     TransferStep.verify => ('Is this the right person?', null),
     TransferStep.name => ('What’s their name?', 'As it appears on their ${_flow.payee?.bank} account.'),

@@ -52,6 +52,23 @@ String takaInWords(int n) {
 /// bank's real fee rules.
 int transferFee(int amount) => (amount * 0.01).round();
 
+/// A repeating transfer: how often, from when, until when.
+class FrostSchedule {
+  const FrostSchedule({required this.frequency, required this.start, required this.end});
+
+  final String frequency;
+  final DateTime start;
+  final DateTime end;
+
+  static const _m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /// "Monthly, Jan - Mar".
+  String get summary => '$frequency, ${_m[start.month - 1]} - ${_m[end.month - 1]}';
+
+  /// "27 Jun 2026".
+  static String day(DateTime d) => '${d.day} ${_m[d.month - 1]} ${d.year}';
+}
+
 /// An account or card the money can leave from.
 class FrostAccount {
   const FrostAccount({
@@ -82,7 +99,7 @@ final frostAccounts = [
     no: '8056',
     balance: 345000,
     type: 'Savings',
-    icon: HugeIcons.strokeRoundedPiggyBank,
+    icon: HugeIcons.strokeRoundedBank,
   ),
 ];
 
@@ -92,14 +109,6 @@ final frostCards = [
     no: '8080',
     balance: 12400,
     type: 'Prepaid card*',
-    icon: HugeIcons.strokeRoundedCreditCard,
-    isCard: true,
-  ),
-  FrostAccount(
-    name: 'Master Card',
-    no: '3456',
-    balance: 69800,
-    type: 'Credit card*',
     icon: HugeIcons.strokeRoundedCreditCard,
     isCard: true,
   ),

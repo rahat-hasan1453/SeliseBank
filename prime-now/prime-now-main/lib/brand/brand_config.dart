@@ -89,6 +89,8 @@ class BrandConfig {
 const kBrandApp = 'NCC Always';
 const kBrandBank = 'NCC Always';
 const kBrandLegal = 'NCC Bank PLC';
+/// The bank's short name, for labels like "NCC Bank Accounts".
+const kBrandBankShort = 'NCC Bank';
 // shortcut: a placeholder call-centre number; set the bank's real one before release.
 const kBrandHotline = '16000';
 

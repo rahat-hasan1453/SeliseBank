@@ -379,7 +379,7 @@ void main() {
       await t.tap(entry);
       await _settle(t);
       final reason = '${size.name}: $entry';
-      expect(find.text('Who are you sending to?'), findsOneWidget, reason: reason);
+      expect(find.text('Whom are you sending to?'), findsOneWidget, reason: reason);
       expect(t.widget<TransferScreen>(find.byType(TransferScreen)).filter, filter, reason: reason);
       expect(focused(), focus, reason: reason);
     }

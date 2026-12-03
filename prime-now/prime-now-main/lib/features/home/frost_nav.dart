@@ -6,11 +6,15 @@ import 'dart:ui' as ui show Gradient;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
+import 'frost_cards_tilted.dart' show FrostPillRim;
 import 'frost_nav_glyphs.dart';
+
+part 'frost_search.dart';
 
 /// The Home's bottom navigation, built from the "nav" spec in
 /// mtb-neo-home-v22.html: its layout, Tabler icons, glyphs and animations.
@@ -130,6 +134,7 @@ class _Svc {
     this.sched,
     this.schedIcon = 'calendar-time',
     this.count = 0,
+    this.payees = false,
     this.sec = '',
     this.chips = const [],
     this.actions = const [],
@@ -140,6 +145,7 @@ class _Svc {
   final String? sched;
   final String schedIcon;
   final int count;
+  final bool payees; // a Beneficiaries pill next to History
   final String sec;
   final List<_Chip> chips;
   final List<String> actions; // coming-soon services: search only
@@ -163,6 +169,7 @@ final List<_Svc> _svcs = [
     ],
     sched: 'Scheduled transfers',
     count: 2,
+    payees: true,
     sec: 'Favourites',
     chips: [
       _Chip(
@@ -310,7 +317,7 @@ const _homeCards = {
 
 /// Keys that start a flow after their press animation (160 ms).
 /// The canvas's "NCC Bank Accounts": the brand's own name, never a written one.
-const _ownBankKey = '$kBrandBank Accounts';
+const _ownBankKey = '$kBrandBankShort Accounts';
 
 const _flowKeys = {
   'Own Accounts',
@@ -338,6 +345,15 @@ const _billKeys = {
   'Credit card',
 };
 
+/// The name Home's `onTap` expects for a key: some keys open a flow under another name.
+String _mapAct(String name) => switch (name) {
+  _ownBankKey => 'My bank accounts',
+  kBrandBank => 'Add from own bank',
+  'Another bank' => 'Add from another bank',
+  _ when _billKeys.contains(name) => 'Bill pay:$name',
+  _ => name,
+};
+
 /// Search words that point at a service.
 const _alias = {
   'send money': 0, 'transfer': 0, 'bkash': 0, 'nagad': 0, //
@@ -349,12 +365,24 @@ const _alias = {
   'mastercard': 2,
 };
 
+/// What a search hit is, for the full-page search's filter chips.
+enum _Kind { service, person, bill }
+
 class _Hit {
-  const _Hit(this.si, this.act, this.label, this.sub);
+  const _Hit(
+    this.si,
+    this.act,
+    this.label,
+    this.sub, {
+    this.kind = _Kind.service,
+    this.asset,
+  });
   final int si;
   final String? act;
   final String label;
   final String sub;
+  final _Kind kind;
+  final String? asset; // a person's photo
 }
 
 final List<_Hit> _index = () {
@@ -364,10 +392,30 @@ final List<_Hit> _index = () {
     out.add(_Hit(si, null, s.name, 'Service'));
     if (si < _ok) {
       for (final k in s.keys) {
-        out.add(_Hit(si, k.label, k.label, 'in ${s.name}'));
+        out.add(
+          _Hit(
+            si,
+            k.label,
+            k.label,
+            'in ${s.name}',
+            kind: si == 1 ? _Kind.bill : _Kind.service,
+          ),
+        );
       }
       for (final c in s.chips) {
-        out.add(_Hit(si, c.name, c.name, '${c.sub} · ${s.name}'));
+        final kind = c.asset != null
+            ? _Kind.person
+            : (si == 1 ? _Kind.bill : _Kind.service);
+        out.add(
+          _Hit(
+            si,
+            c.name,
+            c.name,
+            '${c.sub} · ${s.name}',
+            kind: kind,
+            asset: c.asset,
+          ),
+        );
       }
     } else {
       for (final a in s.actions) {
@@ -378,7 +426,7 @@ final List<_Hit> _index = () {
   return out;
 }();
 
-List<_Hit> _find(String t) {
+List<_Hit> _find(String t, {int limit = 7}) {
   final r = _index
       .where(
         (x) =>
@@ -405,7 +453,7 @@ List<_Hit> _find(String t) {
       final d = rank(r[a]) - rank(r[b]);
       return d != 0 ? d : a - b; // stable, like the spec's sort
     });
-  return [for (final i in order.take(7)) r[i]];
+  return [for (final i in order.take(limit)) r[i]];
 }
 
 // ── Icons ───────────────────────────────────────────────────────────────────
@@ -766,13 +814,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
 
   /// The spec's press(): keys dip for 160 ms; flow keys open after the dip.
   void _press(String name, {bool isKey = false}) {
-    final mapped = switch (name) {
-      _ownBankKey => 'My bank accounts',
-      kBrandBank => 'Add from own bank',
-      'Another bank' => 'Add from another bank',
-      _ when _billKeys.contains(name) => 'Bill pay:$name',
-      _ => name,
-    };
+    final mapped = _mapAct(name);
     if (isKey) {
       setState(() => _dn = name);
       _dnT?.cancel();
@@ -1294,7 +1336,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                     for (var k = r; k < r + 4; k++) ...[
                       if (k > r) const SizedBox(width: 6),
                       Expanded(
-                        child: k < s.keys.length ? _keyTile(s.keys[k], compact: true) : const SizedBox(),
+                        child: k < s.keys.length
+                            ? _keyTile(s.keys[k], compact: true)
+                            : const SizedBox(),
                       ),
                     ],
                   ],
@@ -1310,41 +1354,57 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 ],
               )
             else
-            for (var r = 0; r < s.keys.length; r += 2) ...[
-              if (r > 0) const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _keyTile(s.keys[r])),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: r + 1 < s.keys.length
-                        ? _keyTile(s.keys[r + 1])
-                        : const SizedBox(),
-                  ),
-                ],
-              ),
-            ],
+              for (var r = 0; r < s.keys.length; r += 2) ...[
+                if (r > 0) const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: _keyTile(s.keys[r])),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: r + 1 < s.keys.length
+                          ? _keyTile(s.keys[r + 1])
+                          : const SizedBox(),
+                    ),
+                  ],
+                ),
+              ],
           ],
         ),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
-        child: Row(
-          children: [
-            _pillBtn('history', 'History', () => _press('${s.name} history')),
-            if (s.sched != null) ...[
-              const SizedBox(width: 8),
-              Expanded(
-                child: _pillBtn(
-                  s.schedIcon,
-                  s.sched!,
-                  () => _press(s.sched!),
-                  count: s.count,
+        child: s.payees
+            // three pills are a little wider than the sheet: shrink the row to fit, full labels kept
+            ? FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  children: [
+                    _pillBtn('history', 'History', () => _press('${s.name} history')),
+                    const SizedBox(width: 8),
+                    _pillBtn('address-book', 'Beneficiaries', () => _press('Beneficiaries')),
+                    if (s.sched != null) ...[
+                      const SizedBox(width: 8),
+                      _pillBtn(s.schedIcon, s.sched!, () => _press(s.sched!), count: s.count),
+                    ],
+                  ],
                 ),
+              )
+            : Row(
+                children: [
+                  _pillBtn('history', 'History', () => _press('${s.name} history')),
+                  if (s.sched != null) ...[
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _pillBtn(
+                        s.schedIcon,
+                        s.sched!,
+                        () => _press(s.sched!),
+                        count: s.count,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ],
-        ),
       ),
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -1473,7 +1533,12 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 maxLines: compact ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: PNFrost.style(compact ? 12 : 13.5, FontWeight.w500, color: _keyInk, height: compact ? 1.15 : null),
+                style: PNFrost.style(
+                  compact ? 12 : 13.5,
+                  FontWeight.w500,
+                  color: _keyInk,
+                  height: compact ? 1.15 : null,
+                ),
               ),
             ],
           ),

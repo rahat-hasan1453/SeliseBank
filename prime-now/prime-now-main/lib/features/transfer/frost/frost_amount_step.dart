@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../design_system/design_system.dart';
+import 'frost_form.dart';
 import 'frost_send_from_sheet.dart';
 import 'frost_transfer_money.dart';
 
@@ -20,7 +21,17 @@ class FrostAmountStep extends StatefulWidget {
     required this.onFrom,
     required this.onNote,
     this.fee = transferFee,
+    this.exclude,
+    this.schedule,
+    this.onSchedule,
   });
+
+  /// Can't be sent from (Own Accounts: the account the money goes to).
+  final FrostAccount? exclude;
+
+  /// A repeating transfer, if one is set; [onSchedule] gets null when it is removed.
+  final FrostSchedule? schedule;
+  final ValueChanged<FrostSchedule?>? onSchedule;
 
   /// The fee for an amount (differs for other banks and wallets).
   final int Function(int) fee;
@@ -53,7 +64,12 @@ class _FrostAmountStepState extends State<FrostAmountStep> {
 
   Future<void> _pickFrom() async {
     setState(() => _pad = false);
-    final a = await showSendFromSheet(context, need: widget.amount > 0 ? _need : 0, current: widget.from);
+    final a = await showSendFromSheet(
+      context,
+      need: widget.amount > 0 ? _need : 0,
+      current: widget.from,
+      disabled: widget.exclude,
+    );
     if (a != null) widget.onFrom(a);
   }
 
@@ -66,6 +82,19 @@ class _FrostAmountStepState extends State<FrostAmountStep> {
       builder: (_) => _NoteSheet(initial: widget.note),
     );
     if (n != null) widget.onNote(n);
+  }
+
+  Future<void> _editSchedule() async {
+    setState(() => _pad = false);
+    final onSchedule = widget.onSchedule;
+    if (onSchedule == null) return showPNToast(context, 'Scheduling opens here');
+    final s = await showModalBottomSheet<(FrostSchedule?,)>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ScheduleSheet(initial: widget.schedule),
+    );
+    if (s != null) onSchedule(s.$1);
   }
 
   @override
@@ -146,8 +175,9 @@ class _FrostAmountStepState extends State<FrostAmountStep> {
                     Expanded(
                       child: _DashedChip(
                         icon: HugeIcons.strokeRoundedCalendar03,
-                        label: 'Schedule transfer',
-                        onTap: () => showPNToast(context, 'Scheduling opens here'),
+                        label: widget.schedule?.summary ?? 'Schedule transfer',
+                        filled: widget.schedule != null,
+                        onTap: _editSchedule,
                       ),
                     ),
                   ],
@@ -464,6 +494,163 @@ class _NoteSheetState extends State<_NoteSheet> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Schedule transfer: how often, a start and an end date. Pops `(schedule,)`, or `(null,)` to remove it.
+class _ScheduleSheet extends StatefulWidget {
+  const _ScheduleSheet({required this.initial});
+
+  final FrostSchedule? initial;
+
+  @override
+  State<_ScheduleSheet> createState() => _ScheduleSheetState();
+}
+
+class _ScheduleSheetState extends State<_ScheduleSheet> {
+  late String _freq = widget.initial?.frequency ?? 'Monthly';
+  late DateTime? _start = widget.initial?.start, _end = widget.initial?.end;
+
+  bool get _ok => _start != null && _end != null && _end!.isAfter(_start!);
+
+  Future<void> _date(bool start) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final first = start ? today : (_start ?? today).add(const Duration(days: 1));
+    final d = await showDatePicker(
+      context: context,
+      firstDate: first,
+      lastDate: today.add(const Duration(days: 365 * 5)),
+      initialDate: (start ? _start : _end) ?? first,
+      builder: (c, child) => Theme(
+        data: ThemeData.dark().copyWith(
+          colorScheme: const ColorScheme.dark(primary: Color(0xFF9DB8FF), surface: Color(0xFF0F1530)),
+        ),
+        child: child!,
+      ),
+    );
+    if (d == null) return;
+    setState(() {
+      if (start) {
+        _start = d;
+        if (_end != null && !_end!.isAfter(d)) _end = null;
+      } else {
+        _end = d;
+      }
+    });
+  }
+
+  Widget _dateField(String label, DateTime? d, bool start) => Expanded(
+    child: PNPressable(
+      onTap: () => _date(start),
+      semanticLabel: label,
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: const Color(0x14FFFFFF),
+          borderRadius: BorderRadius.circular(25),
+          border: Border.all(color: const Color(0x26FFFFFF)),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted)),
+            const SizedBox(height: 2),
+            Text(
+              d == null ? 'Pick a date' : FrostSchedule.day(d),
+              style: PNFrost.style(14, FontWeight.w600, color: d == null ? const Color(0x66FFFFFF) : PNFrost.text),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return Container(
+      padding: EdgeInsets.fromLTRB(18, 18, 18, 16 + mq.padding.bottom),
+      decoration: const BoxDecoration(
+        color: Color(0xFF0F1530),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        border: Border(top: BorderSide(color: Color(0x26FFFFFF))),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Schedule transfer', style: PNFrost.style(20, FontWeight.w700)),
+          const SizedBox(height: 4),
+          Text(
+            'Automate this transfer on a schedule that fits your needs.',
+            style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textMuted),
+          ),
+          const SizedBox(height: 14),
+          FrostChoice(
+            options: const ['Daily', 'Weekly', 'Monthly'],
+            value: _freq,
+            onPick: (f) => setState(() => _freq = f),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _dateField('Start from', _start, true),
+              const SizedBox(width: 10),
+              _dateField('End on', _end, false),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              if (widget.initial != null) ...[
+                Expanded(
+                  child: PNPressable(
+                    onTap: () => Navigator.of(context).pop((null,)),
+                    semanticLabel: 'Remove schedule',
+                    child: Container(
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0x1FFFFFFF),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Text('Remove', style: PNFrost.style(14, FontWeight.w600)),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+              ],
+              Expanded(
+                child: PNPressable(
+                  onTap: _ok
+                      ? () => Navigator.of(context).pop((FrostSchedule(frequency: _freq, start: _start!, end: _end!),))
+                      : null,
+                  semanticLabel: 'Save schedule',
+                  child: Container(
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: _ok ? PNFrost.text : const Color(0x1FFFFFFF),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Text(
+                      'Save',
+                      style: PNFrost.style(
+                        14,
+                        FontWeight.w700,
+                        color: _ok ? const Color(0xFF0B1230) : const Color(0x66FFFFFF),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

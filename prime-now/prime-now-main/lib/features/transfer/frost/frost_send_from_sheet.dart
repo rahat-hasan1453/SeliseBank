@@ -15,6 +15,7 @@ Future<FrostAccount?> showSendFromSheet(
   String title = 'Send from',
   String? hint,
   String cardsNote = '*Card transfers may have additional fees.',
+  FrostAccount? disabled,
 }) {
   return showGeneralDialog<FrostAccount>(
     context: context,
@@ -22,8 +23,14 @@ Future<FrostAccount?> showSendFromSheet(
     barrierLabel: 'Close',
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 320),
-    pageBuilder: (_, _, _) =>
-        _SendFromSheet(need: need, current: current, title: title, hint: hint, cardsNote: cardsNote),
+    pageBuilder: (_, _, _) => _SendFromSheet(
+      need: need,
+      current: current,
+      title: title,
+      hint: hint,
+      cardsNote: cardsNote,
+      disabled: disabled,
+    ),
     transitionBuilder: (_, a, _, child) {
       final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
       return Stack(
@@ -54,10 +61,14 @@ class _SendFromSheet extends StatefulWidget {
     required this.title,
     required this.hint,
     required this.cardsNote,
+    this.disabled,
   });
 
   final int need;
   final FrostAccount? current;
+
+  /// Listed greyed out and not pickable (Own Accounts: the account it goes to).
+  final FrostAccount? disabled;
 
   /// Other flows (Scan & Pay) word the sheet their own way; the defaults are
   /// Fund Transfer's.
@@ -133,6 +144,7 @@ class _SendFromSheetState extends State<_SendFromSheet> {
                         selected: widget.current?.no == list[i].no,
                         short: widget.need > list[i].balance,
                         onTap: () => Navigator.of(context).pop(list[i]),
+                        disabled: widget.disabled?.no == list[i].no,
                       ),
                     ],
                   ],
@@ -151,7 +163,15 @@ class _SendFromSheetState extends State<_SendFromSheet> {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.account, required this.selected, required this.short, required this.onTap});
+  const _Row({
+    required this.account,
+    required this.selected,
+    required this.short,
+    required this.onTap,
+    this.disabled = false,
+  });
+
+  final bool disabled;
 
   final FrostAccount account;
   final bool selected;
@@ -162,46 +182,47 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PNPressable(
-      onTap: onTap,
-      semanticLabel: account.label,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(color: const Color(0xFF1E2750), borderRadius: BorderRadius.circular(12)),
-              child: Center(
-                child: HugeIcon(icon: account.icon, size: 20, color: const Color(0xFFDCE4FF)),
-              ),
+    final row = Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(color: const Color(0xFF1E2750), borderRadius: BorderRadius.circular(12)),
+            child: Center(
+              child: HugeIcon(icon: account.icon, size: 20, color: const Color(0xFFDCE4FF)),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(account.name, style: PNFrost.style(14.5, FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(
-                    '-${account.no} · ${account.type}',
-                    style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted),
-                  ),
-                ],
-              ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(account.name, style: PNFrost.style(14.5, FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  '-${account.no} · ${account.type}',
+                  style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted),
+                ),
+              ],
             ),
-            Text(
-              '৳${fmtTaka(account.balance)}',
-              style: PNFrost.style(14, FontWeight.w600, color: short ? const Color(0xFFFF8A8A) : PNFrost.text),
-            ),
-            if (selected) ...[
-              const SizedBox(width: 8),
-              const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF9DB8FF)),
-            ],
+          ),
+          Text(
+            '৳${fmtTaka(account.balance)}',
+            style: PNFrost.style(14, FontWeight.w600, color: short ? const Color(0xFFFF8A8A) : PNFrost.text),
+          ),
+          if (selected) ...[
+            const SizedBox(width: 8),
+            const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF9DB8FF)),
           ],
-        ),
+        ],
       ),
+    );
+    return PNPressable(
+      onTap: disabled ? null : onTap,
+      semanticLabel: account.label,
+      child: Opacity(opacity: disabled ? .4 : 1, child: row),
     );
   }
 }

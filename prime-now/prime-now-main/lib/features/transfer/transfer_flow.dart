@@ -284,7 +284,7 @@ class TransferFlow extends ChangeNotifier {
     if (editing == TransferStep.name) editing = null;
   });
 
-  /// "No, edit number": back to "Who are you sending to?" with the number
+  /// "No, edit number": back to "Whom are you sending to?" with the number
   /// still in the field.
   void rejectName() => _set(() {
     draft = group4(payee?.account ?? '');

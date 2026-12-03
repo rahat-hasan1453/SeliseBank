@@ -49,24 +49,47 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('the header Search button opens the services search', (t) async {
+  testWidgets('the header Search opens the full-page search: filter, results, pick, close', (t) async {
+    Future<void> wait([int n = 8]) async {
+      for (var i = 0; i < n; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+    }
+
     await _pump(t);
     expect(find.bySemanticsLabel('Profile'), findsOneWidget);
     expect(find.bySemanticsLabel('Notifications'), findsOneWidget);
     expect(t.testTextInput.isVisible, isFalse);
     await t.tap(find.text('Search'));
-    for (var i = 0; i < 10; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
-    // The panel is open with the search field focused and the keyboard up.
+    await wait();
+    // The bar is focused with the keyboard up; recents and suggestions show first.
     expect(t.testTextInput.isVisible, isTrue);
-    // Back leaves search for the services, with the panel still open.
-    await t.tap(find.bySemanticsLabel('Back to services'));
-    for (var i = 0; i < 6; i++) {
-      await t.pump(const Duration(milliseconds: 100));
-    }
+    expect(find.text('Recent'), findsOneWidget);
+    expect(find.text('Suggested'), findsOneWidget);
+    // Words find matches; a filter keeps only its kind.
+    await t.enterText(find.byType(TextField), 'sonia');
+    await t.pump();
+    expect(find.textContaining('NCC · Fund Transfer', findRichText: true), findsOneWidget);
+    await t.tap(find.text('Bills'));
+    await t.pump();
+    expect(find.textContaining('No match'), findsOneWidget);
+    await t.tap(find.text('All'));
+    await t.enterText(find.byType(TextField), 'fund transfer');
+    await t.pump();
+    // A service opens the nav panel on it.
+    await t.tap(find.text('Service').first);
+    await wait(10);
     expect(t.testTextInput.isVisible, isFalse);
     expect(find.text('Own Accounts'), findsOneWidget);
+    // Close leaves without opening anything.
+    await t.tap(find.bySemanticsLabel('Home'));
+    await wait();
+    await t.tap(find.text('Search'));
+    await wait();
+    await t.tap(find.bySemanticsLabel('Close search'));
+    await wait();
+    expect(find.text('Suggested'), findsNothing);
+    expect(t.testTextInput.isVisible, isFalse);
     expect(t.takeException(), isNull);
   });
 
@@ -244,7 +267,7 @@ void main() {
     await t.tap(find.text('Fund\nTransfer'));
     await settle();
     expect(find.text('Own Accounts'), findsOneWidget);
-    // The header Search goes through the same controller.
+    // The header Search still opens with the keyboard up after the panel was used.
     await t.tap(find.bySemanticsLabel('Home'));
     await settle();
     expect(t.testTextInput.isVisible, isFalse);

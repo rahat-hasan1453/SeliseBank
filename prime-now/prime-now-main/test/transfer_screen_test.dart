@@ -186,7 +186,7 @@ void main() {
 
   testWidgets('favourites: pick Rafi, amount, skip note, slide, PIN, done', (t) async {
     await _pump(t);
-    expect(find.text('Who are you sending to?'), findsOneWidget);
+    expect(find.text('Whom are you sending to?'), findsOneWidget);
     expect(find.text('FAVORITES'), findsOneWidget);
     expect(find.text('RECENT'), findsOneWidget);
     // Rafi is a starred Benny with one account: straight to the amount.
@@ -262,7 +262,7 @@ void main() {
   testWidgets('letters filter people live, highlighted; no match says so', (t) async {
     await _pump(t);
     await _type(t, 'mitu');
-    expect(find.text('Who are you sending to?'), findsNothing); // title collapses
+    expect(find.text('Whom are you sending to?'), findsNothing); // title collapses
     expect(find.text('BENNYS'), findsOneWidget);
     expect(find.textContaining('Mitu', findRichText: true), findsWidgets); // the Benny, and a recent
     expect(find.textContaining('Rafi', findRichText: true), findsNothing);
@@ -342,7 +342,7 @@ void main() {
     await _settle(t);
     expect(find.text('Where should it go?'), findsNothing);
     expect(find.text('Which bank?'), findsNothing);
-    expect(find.text('Who are you sending to?'), findsOneWidget);
+    expect(find.text('Whom are you sending to?'), findsOneWidget);
     final field = t.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, isEmpty);
     expect(field.focusNode!.hasFocus, isTrue);
@@ -548,7 +548,7 @@ void main() {
     // Tapping the To card goes back to Q1 with the field cleared.
     await t.tap(_startsWith('To · typed'));
     await _settle(t);
-    expect(find.text('Who are you sending to?'), findsOneWidget);
+    expect(find.text('Whom are you sending to?'), findsOneWidget);
     expect(t.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
   });
 }

@@ -8,7 +8,7 @@ import 'package:prime_now/features/transfer/transfer_flow.dart';
 import 'package:prime_now/features/transfer/transfer_screen.dart';
 import 'package:prime_now/brand/brand_config.dart';
 
-/// "Who are you sending to?" with a typed number: the Send to card (or the
+/// "Whom are you sending to?" with a typed number: the Send to card (or the
 /// Benny who has it), then "Where should it go?".
 
 Future<void> _pump(WidgetTester t) async {
@@ -127,7 +127,7 @@ void main() {
     await _toChannels(t, '01912345678', '01912 345678');
     await t.tap(_control('Another bank, Enter their account number'));
     await _settle(t);
-    expect(find.text('Who are you sending to?'), findsOneWidget);
+    expect(find.text('Whom are you sending to?'), findsOneWidget);
     final field = t.widget<TextField>(find.byType(TextField));
     expect(field.controller!.text, isEmpty);
     expect(field.focusNode!.hasFocus, isTrue);

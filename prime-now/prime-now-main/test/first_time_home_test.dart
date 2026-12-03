@@ -282,7 +282,7 @@ void main() {
     await _reveal(t, _control('New transfer'));
     await t.tap(_control('New transfer'));
     await _settle(t);
-    expect(find.text('Who are you sending to?'), findsOneWidget);
+    expect(find.text('Whom are you sending to?'), findsOneWidget);
     expect(find.text('Star Bennys you pay often to keep them here.'), findsOneWidget);
     expect(find.text('People you pay will show up here.'), findsOneWidget);
   });

@@ -91,6 +91,8 @@ flutter:
     - assets/home_frost/cards/
     - assets/home_frost/iconsax/
     - assets/transfer_frost/
+    - assets/transfer_frost/banks/
+    - assets/transfer_frost/methods/
     - assets/bill_frost/
 
   # Bundled (SIL OFL) — no runtime font fetching.

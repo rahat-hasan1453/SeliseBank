@@ -222,7 +222,7 @@ void main() {
     expect(find.text('2901 2299 1111 0 isn’t a ${Brand.bank} account. Check the number and try again.'), findsOneWidget);
     await t.tap(find.widgetWithText(PNButton, 'Edit number'));
     await _settle(t);
-    // Back at "Who are you sending to?" with the number in the field (its card shows).
+    // Back at "Whom are you sending to?" with the number in the field (its card shows).
     expect(_all('Send to 2901 2299 1111 0, choose how'), findsOneWidget);
     expect(t.widget<TextField>(find.byType(TextField)).controller!.text, '2901 2299 1111 0');
   });
