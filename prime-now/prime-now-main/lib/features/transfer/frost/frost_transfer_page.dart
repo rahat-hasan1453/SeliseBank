@@ -393,8 +393,11 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
                 _ => frostSaved,
               },
               recent: switch (_mode) {
-                FrostTransferMode.otherBank => frostOtherRecent,
-                FrostTransferMode.wallet => frostWalletPeople(frostWalletRecent, _wallet!.name),
+                FrostTransferMode.otherBank => [for (final b in frostBenes.ofKind(BeneKind.otherBank)) b.person],
+                FrostTransferMode.wallet => [
+                  for (final b in frostBenes.ofKind(BeneKind.wallet))
+                    if (b.person.bank == _wallet!.name) b.person,
+                ],
                 _ => frostRecent,
               },
               otherBanks: _mode == FrostTransferMode.otherBank,
