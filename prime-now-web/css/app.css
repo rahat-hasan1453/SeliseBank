@@ -1,0 +1,144 @@
+/* App shell, shared components */
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--bg);
+}
+.num { font-variant-numeric: tabular-nums; }
+
+/* Device + scroller. The app scrolls inside .app so overlays can cover the device. */
+.device { position: relative; height: 100dvh; overflow: hidden; background: var(--bg); }
+.app {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.app::-webkit-scrollbar { display: none; }
+.statusbar { display: none; }
+
+/* Desktop: show the app inside a phone frame */
+@media (min-width: 600px) {
+  body { display: grid; place-items: center; background: #DCDAD5; padding: 24px; }
+  .device {
+    --safe-top: 54px;
+    --safe-bottom: 20px;
+    width: 390px;
+    height: min(844px, calc(100dvh - 48px));
+    border-radius: 54px;
+    box-shadow: 0 0 0 11px #121212, 0 0 0 12px #3a3a3a, 0 40px 90px rgba(0, 0, 0, .35);
+  }
+  .statusbar {
+    position: absolute; inset: 0 0 auto; z-index: 60; height: 54px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 30px 0 44px; pointer-events: none;
+    font-size: 16px; font-weight: 700; color: var(--ink);
+  }
+  .statusbar__icons { display: flex; align-items: center; gap: 6px; }
+  .statusbar__island {
+    position: absolute; top: 11px; left: 50%; translate: -50% 0;
+    width: 122px; height: 35px; border-radius: 20px; background: #000;
+  }
+}
+
+/* Screen enter */
+.screen { min-height: 100%; animation: screen-in 380ms var(--ease-out) backwards; }
+@keyframes screen-in { from { opacity: 0; transform: translateY(12px); } }
+
+.page {
+  display: flex; flex-direction: column; gap: 22px;
+  padding: 6px 16px calc(40px + var(--safe-bottom));
+}
+
+/* Press feedback */
+.press { transition: transform 160ms var(--ease-out), background-color 200ms; }
+.press:active { transform: scale(.96); }
+
+/* White widget card (reference 1) */
+.widget { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--shadow-card); }
+
+/* Section heading */
+.section-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4px; margin-bottom: 14px;
+}
+.section-title { font-size: 19px; font-weight: 700; letter-spacing: -.015em; }
+.link-btn {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 2px; font-size: 14px; font-weight: 700; color: var(--accent);
+}
+.link-btn .ic { transition: transform 200ms var(--ease-out); }
+.link-btn:hover .ic { transform: translateX(2px); }
+
+/* Round icon button */
+.icon-btn {
+  position: relative; width: 44px; height: 44px; flex: none;
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--surface); box-shadow: var(--shadow-card);
+}
+.badge-dot {
+  position: absolute; top: 10px; right: 11px; width: 8px; height: 8px;
+  border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* Sticky bars (top nav, sub-page bar) */
+.is-scrolled {
+  background: rgba(242, 241, 239, .84);
+  -webkit-backdrop-filter: saturate(1.5) blur(18px);
+  backdrop-filter: saturate(1.5) blur(18px);
+  box-shadow: 0 1px 0 rgba(20, 20, 20, .06);
+}
+
+/* Sub-page bar */
+.subbar {
+  position: sticky; top: 0; z-index: 30;
+  display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px;
+  padding: calc(var(--safe-top) + 6px) 16px 12px;
+  transition: background-color 200ms, box-shadow 200ms;
+}
+.subbar__title { text-align: center; font-size: 17px; font-weight: 700; letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Eye toggle on light surfaces */
+.eye-btn {
+  width: 44px; height: 44px; flex: none; display: grid; place-items: center;
+  border-radius: 50%; background: var(--bg); color: var(--ink);
+}
+
+/* Bottom sheet */
+.overlay { position: absolute; inset: 0; z-index: 100; pointer-events: none; }
+.overlay.is-open { pointer-events: auto; }
+.sheet-backdrop {
+  position: absolute; inset: 0; background: rgba(22, 19, 14, .32);
+  opacity: 0; transition: opacity 300ms ease;
+}
+.overlay.is-open .sheet-backdrop { opacity: 1; }
+.sheet {
+  position: absolute; left: 8px; right: 8px; bottom: calc(8px + var(--safe-bottom));
+  max-height: 82%; overflow-y: auto; outline: none;
+  padding: 8px 12px 14px; border-radius: var(--r-xl); background: var(--surface);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+  transform: translateY(calc(100% + 40px));
+  transition: transform 400ms var(--ease-sheet);
+}
+.overlay.is-open .sheet { transform: none; }
+.sheet__grab { width: 36px; height: 5px; margin: 2px auto 12px; border-radius: 3px; background: #DDDBD6; }
+.sheet__title { padding: 0 8px 10px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+
+/* Toast */
+.toast-root {
+  position: absolute; left: 16px; right: 16px; bottom: calc(28px + var(--safe-bottom));
+  z-index: 200; display: flex; justify-content: center; pointer-events: none;
+}
+.toast {
+  padding: 12px 18px; border-radius: 999px; background: #1A1917; color: #fff;
+  font-size: 14px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+  opacity: 0; transform: translateY(10px) scale(.98);
+  transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+}
+.toast.is-shown { opacity: 1; transform: none; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

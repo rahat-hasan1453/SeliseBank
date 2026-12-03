@@ -1,0 +1,17 @@
+/* Design tokens (3rd Version, dark theme) */
+:root {
+  color-scheme: dark;
+
+  /* Background, picked from the reference screen */
+  --bg: #030303;
+
+  /* Text */
+  --ink: #FFFFFF;
+
+  /* Type */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+
+  /* Safe areas (overridden inside the desktop phone frame) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}

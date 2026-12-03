@@ -18,7 +18,7 @@ const _demoCode = '461084';
 /// Returns true once the hold completes.
 ///
 /// [verb] finishes the prompts ("hold to send"); adding a beneficiary passes
-/// 'save'.
+/// 'save', and Block card passes 'block'.
 Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018••••••26', String verb = 'send'}) {
   return showGeneralDialog<bool>(
     context: context,

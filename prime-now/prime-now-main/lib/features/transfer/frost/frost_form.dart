@@ -298,6 +298,7 @@ class FrostDoneScreen extends StatelessWidget {
     required this.sub,
     required this.rows,
     required this.onDone,
+    this.doneLabel = 'Done',
     this.actions = const [],
     this.extra,
   });
@@ -308,6 +309,9 @@ class FrostDoneScreen extends StatelessWidget {
   final List<(IconData, String, VoidCallback)> actions;
   final Widget? extra;
   final VoidCallback onDone;
+
+  /// The bottom button's text ("Back to Home" for Block card).
+  final String doneLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -418,7 +422,7 @@ class FrostDoneScreen extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(16, 8, 16, 12 + mq.padding.bottom),
-                child: _DoneButton(onTap: onDone),
+                child: _DoneButton(label: doneLabel, onTap: onDone),
               ),
             ],
           ),
@@ -429,19 +433,21 @@ class FrostDoneScreen extends StatelessWidget {
 }
 
 class _DoneButton extends StatelessWidget {
-  const _DoneButton({required this.onTap});
+  const _DoneButton({required this.label, required this.onTap});
+
+  final String label;
 
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => PNPressable(
     onTap: onTap,
-    semanticLabel: 'Done',
+    semanticLabel: label,
     child: Container(
       height: 52,
       alignment: Alignment.center,
       decoration: BoxDecoration(color: PNFrost.text, borderRadius: BorderRadius.circular(26)),
-      child: Text('Done', style: PNFrost.style(15, FontWeight.w700, color: const Color(0xFF0B1230))),
+      child: Text(label, style: PNFrost.style(15, FontWeight.w700, color: const Color(0xFF0B1230))),
     ),
   );
 }

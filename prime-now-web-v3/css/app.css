@@ -1,0 +1,39 @@
+/* App shell */
+html, body { height: 100%; background: var(--bg); }
+body { font-family: var(--font); font-size: 15px; color: var(--ink); }
+
+/* Device. The background sits behind; the app scrolls on top of it. */
+.device { position: relative; height: 100dvh; overflow: hidden; background: var(--bg); }
+.app {
+  position: relative; z-index: 1;
+  height: 100%;
+  overflow-x: hidden; overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.app::-webkit-scrollbar { display: none; }
+.statusbar { display: none; }
+
+/* Desktop: show the app inside a 402 x 874 phone frame (same size as the reference screen) */
+@media (min-width: 600px) {
+  body { display: grid; place-items: center; background: #2B2B2B; padding: 24px; }
+  .device {
+    --safe-top: 54px;
+    --safe-bottom: 20px;
+    width: 402px;
+    height: min(874px, calc(100dvh - 48px));
+    border-radius: 56px;
+    box-shadow: 0 0 0 11px #0A0A0A, 0 0 0 12px #3A3A3A, 0 40px 90px rgba(0, 0, 0, .5);
+  }
+  .statusbar {
+    position: absolute; inset: 0 0 auto; z-index: 60; height: 54px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 30px 0 44px; pointer-events: none;
+    font-size: 16px; font-weight: 600; color: var(--ink);
+  }
+  .statusbar__icons { display: flex; align-items: center; gap: 6px; }
+  .statusbar__island {
+    position: absolute; top: 11px; left: 50%; translate: -50% 0;
+    width: 122px; height: 35px; border-radius: 20px; background: #000;
+  }
+}

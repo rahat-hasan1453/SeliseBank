@@ -539,8 +539,8 @@ class _MyCardsState extends State<_MyCards> {
         balance: widget.balance,
         hidden: widget.hidden,
         onToggleHidden: none,
-        onOpen: none,
-        onInsights: none,
+        onOpen: (_) {},
+        onInsights: (_) {},
         onEdit: none,
       ),
     };
@@ -548,7 +548,8 @@ class _MyCardsState extends State<_MyCards> {
 
   @override
   Widget build(BuildContext context) {
-    void open() => widget.onTap('Card details');
+    // "Card details:1" opens on Home's second card.
+    void open([int card = 0]) => widget.onTap('Card details:$card');
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 280),
       child: switch (_style) {
@@ -560,7 +561,7 @@ class _MyCardsState extends State<_MyCards> {
             hidden: widget.hidden,
             onToggleHidden: widget.onToggleHidden,
             onOpen: open,
-            onInsights: () => widget.onTap('Card insights'),
+            onInsights: () => widget.onTap('Card insights:0'),
             onEdit: _edit,
           ),
         ),
@@ -570,7 +571,8 @@ class _MyCardsState extends State<_MyCards> {
           hidden: widget.hidden,
           onToggleHidden: widget.onToggleHidden,
           onOpen: open,
-          onInsights: () => widget.onTap('Card insights'),
+          // "Card insights:1" opens on Home's second card.
+          onInsights: (i) => widget.onTap('Card insights:$i'),
           onEdit: _edit,
         ),
       },

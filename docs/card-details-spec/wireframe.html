@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Card details wireframe</title>
+<style>
+  /* Lo-fi wireframe: greys only, one accent for annotations. */
+  :root {
+    --canvas: #ECECEC;
+    --frame: #FFFFFF;
+    --ink: #1E1E1E;
+    --ink-2: #5C5C5C;
+    --ink-3: #9A9A9A;
+    --line: #C9C9C9;
+    --fill: #F1F1F1;
+    --fill-2: #DCDCDC;
+    --note: #2F6BFF;
+    --note-bg: #E8EFFF;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--canvas); color: var(--ink); font-family: var(--font); font-size: 14px; line-height: 1.4; padding: 40px 32px 80px; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -.01em; }
+  h2 { font-size: 20px; font-weight: 700; margin: 56px 0 6px; }
+  .lede { color: var(--ink-2); max-width: 760px; margin-top: 8px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .tag { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: var(--frame); border: 1px solid var(--line); color: var(--ink-2); }
+  .sub { color: var(--ink-2); max-width: 760px; margin-bottom: 20px; }
+
+  /* Main frame + notes side by side */
+  .hero { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; margin-top: 32px; }
+  .notes { max-width: 420px; display: grid; gap: 14px; padding-top: 8px; }
+  .notes li { list-style: none; display: grid; grid-template-columns: 26px 1fr; gap: 10px; }
+  .notes b { display: block; font-size: 14px; }
+  .notes p { color: var(--ink-2); font-size: 13px; }
+
+  .pin { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--note); color: #fff; font-size: 12px; font-weight: 700; flex: none; }
+  .pin--on { position: absolute; z-index: 5; box-shadow: 0 0 0 3px var(--frame); }
+
+  /* Phone frame, 402 x 874 like iPhone 17 Pro */
+  .phone { position: relative; width: 402px; height: 874px; background: var(--frame); border-radius: 48px; border: 10px solid var(--ink); overflow: hidden; flex: none; }
+  .phone__status { height: 54px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 36px; font-size: 15px; font-weight: 600; }
+  .phone__island { position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 118px; height: 34px; border-radius: 20px; background: var(--ink); }
+  .phone__bars { display: flex; gap: 5px; }
+  .phone__bars i { width: 16px; height: 10px; border-radius: 3px; background: var(--fill-2); }
+
+  .topbar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 6px 16px 0; }
+  .circle-btn { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; color: var(--ink-2); }
+  .topbar h3 { text-align: center; font-size: 17px; font-weight: 600; }
+
+  /* Card carousel */
+  .carousel { position: relative; margin-top: 22px; height: 236px; }
+  .card { position: absolute; top: 0; width: 342px; aspect-ratio: 304 / 198; border-radius: 18px; border: 1.5px solid var(--ink-3); background:
+      repeating-linear-gradient(135deg, transparent 0 10px, rgba(0,0,0,.035) 10px 11px), var(--fill); }
+  .card--main { left: 20px; }
+  .card--next { left: 374px; opacity: .6; }
+  .card__chip { position: absolute; left: 14px; top: 13px; font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--frame); border: 1px solid var(--line); display: inline-flex; gap: 5px; align-items: center; }
+  .card__chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-2); }
+  .card__net { position: absolute; right: 14px; top: 14px; width: 54px; height: 24px; border: 1.5px dashed var(--ink-3); border-radius: 6px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--ink-2); }
+  .card__num { position: absolute; left: 18px; top: 92px; font-family: var(--mono); font-size: 18px; letter-spacing: .06em; font-weight: 600; }
+  .card__fields { position: absolute; left: 18px; top: 128px; display: flex; gap: 40px; }
+  .card__field small { display: block; font-size: 9px; letter-spacing: .1em; color: var(--ink-2); font-weight: 600; }
+  .card__field span { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+  .card__field--hi span { background: var(--fill-2); padding: 0 4px; border-radius: 4px; }
+  .card__holder { position: absolute; left: 18px; bottom: 18px; font-size: 12px; letter-spacing: .08em; font-weight: 600; color: var(--ink-2); }
+  .card__logo { position: absolute; right: 16px; bottom: 14px; width: 40px; height: 22px; border-radius: 5px; background: var(--fill-2); }
+  .card--faded { opacity: .5; }
+  .card--stopped { filter: grayscale(1); background: repeating-linear-gradient(45deg, transparent 0 6px, rgba(0,0,0,.07) 6px 7px), var(--fill-2); }
+  .dots { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 6px; }
+  .dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--fill-2); }
+  .dots i:first-child { width: 20px; background: var(--ink-2); }
+
+  /* Actions */
+  .actions { display: flex; justify-content: space-evenly; margin: 18px 20px 0; }
+  .act { display: grid; justify-items: center; gap: 7px; width: 84px; text-align: center; }
+  .act__ic { width: 56px; height: 56px; border-radius: 50%; border: 1.5px solid var(--ink-3); background: var(--fill); display: grid; place-items: center; color: var(--ink-2); }
+  .act span { font-size: 12px; font-weight: 500; }
+  .act--off { opacity: .35; }
+
+  .line { margin: 18px 30px 0; display: grid; grid-template-columns: 18px 1fr; gap: 10px; font-size: 13px; color: var(--ink-2); }
+  .line__ic { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ink-3); margin-top: 1px; }
+  .line a { display: block; color: var(--ink); font-weight: 600; text-decoration: underline; margin-top: 6px; }
+  .slot { margin: 18px 20px 0; border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 14px; font-size: 12px; color: var(--ink-3); text-align: center; }
+
+  .details { margin: 18px 20px 0; border: 1.5px solid var(--line); border-radius: 22px; padding: 12px 18px; display: grid; grid-template-columns: 1fr 1px 1fr; gap: 14px; }
+  .details hr { border: 0; background: var(--line); width: 1px; height: 100%; }
+  .details small { display: block; font-size: 12px; color: var(--ink-2); }
+  .details b { font-size: 15px; font-weight: 600; }
+
+  .home-ind { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; width: 134px; height: 5px; border-radius: 3px; background: var(--ink); }
+
+  /* State variants: the same page, cropped to the part that changes */
+  .states { display: grid; grid-template-columns: repeat(auto-fill, minmax(402px, 402px)); gap: 28px; }
+  .state { background: var(--frame); border-radius: 24px; border: 1px solid var(--line); padding: 0 0 22px; overflow: hidden; }
+  .state header { padding: 16px 20px 0; }
+  .state header b { font-size: 15px; }
+  .state header p { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+  .state .carousel { margin-top: 16px; }
+
+  /* Flows */
+  .flows { display: grid; gap: 18px; }
+  .flow { background: var(--frame); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+  .flow > b { font-size: 15px; }
+  .flow > p { font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+  .steps { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 12px; }
+  .step { min-width: 120px; max-width: 200px; border: 1.5px solid var(--ink-3); border-radius: 12px; padding: 8px 10px; font-size: 12px; background: var(--fill); }
+  .step b { display: block; font-size: 12px; margin-bottom: 2px; }
+  .step span { color: var(--ink-2); }
+  .step--opt { border-style: dashed; background: var(--frame); }
+  .step--done { border-color: var(--ink); background: var(--frame); }
+  .arrow { align-self: center; color: var(--ink-3); font-size: 16px; }
+  .alerts { margin-top: 10px; font-size: 12px; color: var(--ink-2); }
+  .alerts b { color: var(--ink); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12px; color: var(--ink-2); margin-top: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 22px; height: 14px; border-radius: 4px; border: 1.5px solid var(--ink-3); background: var(--fill); }
+  .legend i.opt { border-style: dashed; background: var(--frame); }
+  .legend i.done { border-color: var(--ink); background: var(--frame); }
+
+  @media (max-width: 520px) {
+    body { padding: 24px 16px 60px; }
+    .phone { transform-origin: top left; }
+    .states { grid-template-columns: 1fr; }
+    .state { width: 100%; }
+  }
+</style>
+</head>
+<body>
+  <h1>Card details: wireframe</h1>
+  <p class="lede">Opens from the wallet button in the Home card pocket (<code>new-ui</code>). Content comes from the Prime NOW
+    app on <code>main</code>, where these details live in the card that slides out of the pocket
+    (<code>lib/features/card/card_pocket.dart</code>, <code>card_flows.dart</code>, <code>card_state.dart</code>).</p>
+  <div class="meta">
+    <span class="tag">Lo-fi, greys only</span>
+    <span class="tag">402 × 874 (iPhone 17 Pro)</span>
+    <span class="tag">Demo data from main</span>
+  </div>
+
+  <h2>1. Card details page</h2>
+  <div class="hero">
+    <div class="phone" id="hero"></div>
+    <ol class="notes">
+      <li><span class="pin">1</span><div><b>Back</b><p>Returns to Home with the pocket closed. Title "Card details".</p></div></li>
+      <li><span class="pin">2</span><div><b>Card carousel</b><p>Swipe between the user's cards (new-ui shows Debit, Credit, Credit). Everything below follows the selected card. Main has one card, so this is the only part not taken from main.</p></div></li>
+      <li><span class="pin">3</span><div><b>Status chip</b><p>Active · Inactive · Blocked · Cancelled · Suspended. Inactive cards are faded; stopped cards are greyed out.</p></div></li>
+      <li><span class="pin">4</span><div><b>Card face</b><p>Card number, expiry date and CVV are masked until Card Info is on. Holder name as printed (capitals), network mark, bank logo.</p></div></li>
+      <li><span class="pin">5</span><div><b>Actions</b><p>Up to three round buttons. Which ones show depends on the card's status (see section 2). Each opens a flow (section 3).</p></div></li>
+      <li><span class="pin">6</span><div><b>Status line</b><p>Only for some states: arriving, blocked for good, cancelled or suspended. Cancelled and suspended add "Contact support".</p></div></li>
+      <li><span class="pin">7</span><div><b>Card details</b><p>Information, not a button: Card holder name and Date of issue.</p></div></li>
+    </ol>
+  </div>
+
+  <h2>2. Card states</h2>
+  <p class="sub">The same page, cropped to the part that changes. Buttons and lines are copied from main's <code>CardActions</code>.</p>
+  <div class="states" id="states"></div>
+
+  <h2>3. What each button opens</h2>
+  <p class="sub">Each flow is one step-by-step screen with ✕ to close (✕ asks "Stop now?" once something is answered). From main's <code>card_flows.dart</code>.</p>
+  <div class="legend">
+    <span><i></i>Step</span><span><i class="opt"></i>Only in some cases</span><span><i class="done"></i>Done screen</span>
+  </div>
+  <div class="flows" id="flows" style="margin-top:14px"></div>
+
+<script>
+  // Demo data from main (card_state.dart)
+  const CARD = { number: '5293 6051 0158 9621', last4: '9621', expiry: '05/31', cvv: '443', holder: 'MARIAH KHATUN', holderName: 'Mariah Khatun', issued: '09/24', arrives: '12 Oct' };
+
+  const ICON = {
+    back: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    eye: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/></svg>',
+    minus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+    lock: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    zap: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+    plus: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  };
+
+  const act = (icon, label, off = false) => ({ icon, label, off });
+  const STATES = {
+    active:   { name: 'Active', why: 'Default', chip: 'Active', buttons: [act('minus', 'Block'), act('eye', 'Card Info'), act('lock', 'Change PIN')] },
+    revealed: { name: 'Active, Card Info on', why: 'Card Info tapped. Hides again when the page closes.', chip: 'Active', revealed: true, buttons: [act('minus', 'Block'), act('eyeOff', 'Hide Info'), act('lock', 'Change PIN')] },
+    inactive: { name: 'Inactive', why: 'Ordered, not activated yet. Card Info works only with a virtual card.', chip: 'Inactive', faded: true,
+      buttons: [act('minus', 'Block'), act('eye', 'Card Info'), act('zap', 'Activate')],
+      line: `Arriving by ${CARD.arrives}. Got it? Tap Activate and scan the QR on its letter.` },
+    blocked:  { name: 'Blocked (temporary)', why: 'Card Info and Change PIN are off.', chip: 'Blocked', stopped: true,
+      buttons: [act('minus', 'Unblock'), act('eye', 'Card Info', true), act('lock', 'Change PIN', true)] },
+    forGood:  { name: 'Blocked for good', why: 'Permanent block.', chip: 'Blocked', stopped: true,
+      buttons: [act('plus', 'New Card')], line: 'This card is blocked for good. Get a new one anytime.' },
+    cancelled:{ name: 'Cancelled', why: 'Set by the bank. No buttons.', chip: 'Cancelled', stopped: true, buttons: [],
+      line: 'The bank has cancelled this card.', support: true },
+    suspended:{ name: 'Suspended', why: 'Set by the bank. No buttons.', chip: 'Suspended', stopped: true, buttons: [],
+      line: 'The bank has paused this card for now.', support: true },
+  };
+
+  function cardFace(s, cls = 'card--main') {
+    const masked = '•••• •••• •••• ' + CARD.last4;
+    const look = s.stopped ? ' card--stopped' : s.faded ? ' card--faded' : '';
+    return `<div class="card ${cls}${look}">
+      <span class="card__chip">${s.chip}</span>
+      <span class="card__net">VISA</span>
+      <div class="card__num">${s.revealed ? CARD.number : masked}</div>
+      <div class="card__fields">
+        <div class="card__field"><small>EXPIRY DATE</small><span>${s.revealed ? CARD.expiry : '••/••'}</span></div>
+        <div class="card__field${s.revealed ? ' card__field--hi' : ''}"><small>CVV</small><span>${s.revealed ? CARD.cvv : '•••'}</span></div>
+      </div>
+      <div class="card__holder">${CARD.holder}</div>
+      <div class="card__logo"></div>
+    </div>`;
+  }
+
+  const carousel = (s) => `<div class="carousel">${cardFace(s)}${cardFace(STATES.active, 'card--next')}<div class="dots"><i></i><i></i><i></i></div></div>`;
+  const actions = (s) => s.buttons.length ? `<div class="actions">${s.buttons.map(b =>
+    `<div class="act${b.off ? ' act--off' : ''}"><div class="act__ic">${ICON[b.icon]}</div><span>${b.label}</span></div>`).join('')}</div>` : '';
+  const line = (s) => s.line ? `<div class="line"><i class="line__ic"></i><div>${s.line}${s.support ? '<a>Contact support</a>' : ''}</div></div>` : '';
+  const details = () => `<div class="details"><div><small>Card holder name</small><b>${CARD.holderName}</b></div><hr><div><small>Date of issue</small><b>${CARD.issued}</b></div></div>`;
+  const pin = (n, x, y) => `<span class="pin pin--on" style="left:${x}px;top:${y}px">${n}</span>`;
+
+  // 1. Hero page
+  const A = STATES.active;
+  document.getElementById('hero').innerHTML = `
+    <div class="phone__island"></div>
+    <div class="phone__status"><span>9:41</span><span class="phone__bars"><i></i><i></i></span></div>
+    <div class="topbar"><div class="circle-btn">${ICON.back}</div><h3>Card details</h3><div></div></div>
+    ${carousel(A)}
+    ${actions(A)}
+    <div class="slot">Status line: only for some states (section 2)</div>
+    ${details()}
+    <div class="home-ind"></div>
+    ${pin(1, 8, 62)} ${pin(2, 352, 112)} ${pin(3, 8, 118)} ${pin(4, 8, 196)} ${pin(5, 8, 368)} ${pin(6, 8, 458)} ${pin(7, 8, 516)}`;
+
+  // 2. States
+  document.getElementById('states').innerHTML = Object.values(STATES).map(s => `
+    <section class="state">
+      <header><b>${s.name}</b><p>${s.why}</p></header>
+      ${carousel(s)}
+      ${actions(s)}
+      ${line(s)}
+      ${details()}
+    </section>`).join('');
+
+  // 3. Flows (step titles copied from main)
+  const st = (t, d, kind = '') => ({ t, d, kind });
+  const FLOWS = [
+    { name: 'Activate Card', from: 'Activate (inactive card)', steps: [
+      st('Scan QR', 'On the letter that came with the card. Or "Type the code instead": 8 letters and numbers.'),
+      st('Checking your card…', ''),
+      st('Confirm it’s you', 'Your mPIN, then the code we text you.'),
+      st('Set a 4-digit card PIN', 'You’ll use it at ATMs and shops. Avoid 1234 or 1111.'),
+      st('Enter it once more', 'Just to be sure you’ll remember it.'),
+      st('Your card is active', 'Use it at shops and ATMs with your new PIN.', 'done')],
+      alerts: '<b>Alerts:</b> camera off (open phone Settings / type the code) · "This QR isn’t for your card" · "That code doesn’t match your card".' },
+    { name: 'Change Card PIN', from: 'Change PIN (active card)', steps: [
+      st('First, confirm it’s you', 'Your mPIN, then the code we text you. Forgot your PIN? This sets a new one.'),
+      st('Set a new 4-digit card PIN', 'Avoid 1234 or 1111.'),
+      st('Enter it once more', '"Set a different PIN" to start over.'),
+      st('Card PIN changed', 'Use your new PIN at ATMs and shops from now on.', 'done')] },
+    { name: 'Block Card', from: 'Block (active or inactive card)', steps: [
+      st('How do you want to block it?', 'Temporary: unblock anytime. Permanent: blocked for good.'),
+      st('Why are you blocking it?', 'Temporary: Travelling abroad, Misplaced it, Not using it for now, Something else. Permanent: Lost it, It was stolen, It’s damaged, Someone knows my PIN, Something else.'),
+      st('Want a new card?', 'Permanent only. Yes (৳575 re-issue fee) or Not now.', 'opt'),
+      st('Checking your balance…', 'For the ৳575 fee.', 'opt'),
+      st('Card questions', 'Pick your card · Name on card · Where should we send it? · When do you want to start using it?', 'opt'),
+      st('Ready to block', 'Review: tap any answer to change it. "Slide to block".'),
+      st('Card blocked', 'Temporary: unblock anytime. Permanent: "for good". With a new card: "Your new card is on its way".', 'done')],
+      alerts: '<b>Alert:</b> "Not enough for a new card" (Add Money / Continue without a new card).' },
+    { name: 'Unblock Card', from: 'Unblock (temporarily blocked card)', steps: [
+      st('Unblock your card?', 'Shows Blocked: Temporary · since date, and the Reason. Button "Unblock".'),
+      st('Card unblocked', 'It works again at shops, ATMs and online.', 'done')] },
+    { name: 'New Card', from: 'New Card (blocked for good)', steps: [
+      st('Checking your balance…', 'For the ৳575 re-issue fee.'),
+      st('Card questions', 'Pick your card · Name on card · Deliver to · Start using it.'),
+      st('Ready to order', 'Fee line, then "Slide to pay ৳575".'),
+      st('Your new card is on its way', 'Arrives in 2–3 working days. ৳575 taken from your account.', 'done')] },
+    { name: 'Contact support', from: 'Cancelled or suspended card', steps: [
+      st('Contact support', 'Opens the app’s support screen.')] },
+  ];
+  document.getElementById('flows').innerHTML = FLOWS.map(f => `
+    <section class="flow">
+      <b>${f.name}</b><p>From: ${f.from}</p>
+      <div class="steps">${f.steps.map((s, i) => `${i ? '<span class="arrow">→</span>' : ''}<div class="step${s.kind ? ' step--' + s.kind : ''}"><b>${s.t}</b>${s.d ? `<span>${s.d}</span>` : ''}</div>`).join('')}</div>
+      ${f.alerts ? `<p class="alerts">${f.alerts}</p>` : ''}
+    </section>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+/* ---------- Card face (shared by holder, list and details) ---------- */
+.theme-sapphire { --card-bg: radial-gradient(120% 140% at 100% 0%, #4B7BF2 0%, transparent 55%), linear-gradient(135deg, #132C86 0%, #1F4FCF 100%); }
+.theme-noir     { --card-bg: linear-gradient(135deg, #222327 0%, #3A3C42 100%); }
+.theme-rose     { --card-bg: linear-gradient(100deg, #5C1660 0%, #A2245F 48%, #E2455A 100%); }
+.theme-emerald  { --card-bg: radial-gradient(110% 130% at 0% 100%, #2FC08F 0%, transparent 55%), linear-gradient(135deg, #0C4A43 0%, #14876F 100%); }
+
+.cardface {
+  position: relative; width: 100%; aspect-ratio: 1.586;
+  border-radius: 14px; overflow: hidden; color: #fff;
+  background: var(--card-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 -3px 10px -3px rgba(0, 0, 0, .35);
+  container-type: inline-size;
+}
+.cardface::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.theme-sapphire.cardface::before,
+.theme-emerald.cardface::before {
+  background: repeating-radial-gradient(circle at 115% 125%, rgba(255, 255, 255, .07) 0 1px, transparent 1px 16px);
+}
+.theme-noir.cardface::before { /* stripes, like the dark card in the reference */
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .13) 0 2px, transparent 2px 9px);
+  -webkit-mask: linear-gradient(90deg, transparent 52%, #000 60%), linear-gradient(180deg, #000 35%, transparent 70%);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, transparent 52%, #000 60%) intersect, linear-gradient(180deg, #000 35%, transparent 70%);
+}
+.theme-rose.cardface::before { background: radial-gradient(80% 120% at 80% -20%, rgba(255, 255, 255, .18), transparent 60%); }
+
+.cf { position: absolute; inset: 0; padding: 3.1cqi 5cqi 4.4cqi; }
+.cf__head { display: flex; align-items: center; justify-content: space-between; line-height: 1.1; }
+.cf__brand { display: flex; align-items: center; gap: 1.6cqi; font-size: 5cqi; font-weight: 800; letter-spacing: -.02em; }
+.cf__brand img { width: 5.6cqi; height: auto; }
+.cf__product { font-weight: 500; opacity: .85; }
+.cf__kind { font-size: 4.8cqi; font-weight: 700; letter-spacing: -.01em; }
+.cf__chip {
+  position: absolute; left: 5cqi; top: 36%; width: 11.5cqi; height: 8.6cqi; border-radius: 1.8cqi;
+  background:
+    linear-gradient(90deg, transparent 32%, rgba(120, 85, 20, .45) 32% 34%, transparent 34% 66%, rgba(120, 85, 20, .45) 66% 68%, transparent 68%),
+    linear-gradient(180deg, transparent 46%, rgba(120, 85, 20, .45) 46% 54%, transparent 54%),
+    linear-gradient(135deg, #F6DE9A, #C9A24E 55%, #EBCB7C);
+}
+.cf__nfc { position: absolute; left: 19cqi; top: 37%; width: 7cqi; height: 7cqi; opacity: .85; }
+.cf__number { position: absolute; left: 5cqi; bottom: 25%; font-size: 5.2cqi; font-weight: 600; letter-spacing: .14em; }
+.cf__foot { position: absolute; left: 5cqi; right: 5cqi; bottom: 4.4cqi; display: flex; align-items: flex-end; gap: 6cqi; }
+.cf__holder { flex: 1; font-size: 3.4cqi; font-weight: 700; letter-spacing: .1em; }
+.cf__exp { font-size: 3.4cqi; font-weight: 700; letter-spacing: .06em; }
+.cf__exp small { display: block; font-size: 2.4cqi; font-weight: 600; opacity: .7; letter-spacing: .08em; text-transform: uppercase; }
+.net-visa { font-size: 6.4cqi; font-weight: 800; font-style: italic; letter-spacing: -.02em; line-height: .9; }
+.net-mc { width: 12cqi; height: auto; }
+.cardface.is-frozen { filter: grayscale(.85) brightness(.9); }
+.cf__frozen {
+  position: absolute; right: 5cqi; top: 36%;
+  display: inline-flex; align-items: center; gap: 1.4cqi;
+  padding: 1.4cqi 3cqi; border-radius: 999px; font-size: 3.4cqi; font-weight: 700;
+  background: rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+
+/* ---------- Leather card holder (reference 3) ---------- */
+.cards-section { container-type: inline-size; }
+.holder {
+  --P: 30px;                                   /* how much each card behind peeks out */
+  --front: calc((var(--n) - 1) * var(--P));    /* top of the front card */
+  --ch: calc((100cqi - 40px) / 1.586);         /* card height */
+  position: relative;
+  height: calc(var(--front) + var(--ch) + 14px);
+  margin-top: 6px;
+}
+.holder__back {
+  position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--front) + 22px);
+  border-radius: 28px;
+  box-shadow: 0 26px 40px -18px rgba(58, 32, 14, .6), 0 3px 8px rgba(58, 32, 14, .2);
+}
+.holder__back svg, .pocket__skin svg { position: absolute; inset: 0; display: block; }
+
+.hcard {
+  position: absolute; left: 20px; right: 20px; top: 0;
+  display: block; padding: 0; border-radius: 14px; text-align: left;
+  transform: translateY(var(--y, 0px));
+  transition: transform 540ms var(--ease-spring);
+}
+.hcard.is-lifting {
+  transform: translateY(-46px) scale(1.02);
+  transition: transform 280ms var(--ease-out);
+}
+@media (hover: hover) {
+  .hcard:not(.is-front):not(.is-lifting):hover { transform: translateY(calc(var(--y, 0px) - 6px)); }
+}
+
+.holder__pocket {
+  position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--front) + 42px);
+  z-index: 20;
+}
+.pocket__skin { position: absolute; inset: 0; filter: drop-shadow(0 -2px 3px rgba(0, 0, 0, .32)); }
+.pocket__content {
+  position: absolute; left: 22px; right: 18px; bottom: 22px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  color: #fff;
+}
+.pocket__text { min-width: 0; }
+.pocket__label { font-size: 14px; font-weight: 500; color: rgba(255, 238, 224, .78); text-shadow: 0 1px 1px rgba(0, 0, 0, .4); }
+.pocket__amount {
+  margin-top: 2px; font-size: 30px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .45);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.pocket__amount.is-masked { letter-spacing: -.06em; }
+.pocket__card {
+  display: flex; align-items: center; gap: 6px; margin-top: 6px;
+  font-size: 12px; font-weight: 600; color: rgba(255, 238, 224, .62);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: opacity 180ms ease;
+}
+.pocket__swatch { width: 14px; height: 9px; flex: none; border-radius: 2px; background: var(--card-bg); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+.is-swapping { opacity: 0; transform: translateY(6px); }
+.pocket__actions { display: flex; gap: 10px; flex: none; }
+.glass-btn {
+  width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: #fff;
+  background: radial-gradient(120% 120% at 30% 15%, rgba(255, 255, 255, .3), rgba(255, 255, 255, .07) 62%);
+  border: 1px solid rgba(255, 232, 210, .3);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .28), 0 4px 12px rgba(0, 0, 0, .28);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+}
