@@ -17,6 +17,23 @@ Future<void> _pump(WidgetTester t, {FrostHomeVersion version = FrostHomeVersion.
 final _heroAmount = find.text('৳${pnTaka(970800, symbol: false)}');
 
 void main() {
+  testWidgets('intro: header, balance, sheet and nav reveal one after another', (t) async {
+    t.view.physicalSize = const Size(402, 874) * 3;
+    t.view.devicePixelRatio = 3;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(theme: PNTheme.dark(), home: const HomeFrost(intro: true)));
+    double alpha(Finder f) =>
+        t.widget<FadeTransition>(find.ancestor(of: f, matching: find.byType(FadeTransition)).first).opacity.value;
+    final header = find.text('Search'), sheet = find.byType(FrostSections);
+    expect(alpha(header), 0);
+    await t.pump(const Duration(milliseconds: 250)); // the pause before it starts
+    await t.pump(const Duration(milliseconds: 500));
+    expect(alpha(header), greaterThan(alpha(sheet))); // the header leads, the sheet follows
+    await t.pump(const Duration(milliseconds: 1600));
+    expect(alpha(header), 1);
+    expect(alpha(sheet), 1);
+  });
+
   testWidgets('the dark Home shows the hero, the balance and the sheet', (t) async {
     await _pump(t);
     expect(find.byType(PNAmbient), findsOneWidget);

@@ -43,7 +43,7 @@ class BrandConfig {
   /// The colour family the app opens in.
   final PNSkin skin;
 
-  /// The neutral demo brand: what the app shows until a bank's own is set.
+  /// The app's own brand: NCC Always.
   static const demo = BrandConfig(
     id: 'demo',
     appName: kBrandApp,
@@ -86,9 +86,10 @@ class BrandConfig {
 /// The demo brand's names as compile-time constants, for copy that must be
 /// const (sample data, enum labels). These don't follow a live brand switch;
 /// everything else reads [Brand].
-const kBrandApp = 'SELISE Bank';
-const kBrandBank = 'SELISE Bank';
-const kBrandLegal = 'SELISE Bank PLC';
+const kBrandApp = 'NCC Always';
+const kBrandBank = 'NCC Always';
+const kBrandLegal = 'NCC Bank PLC';
+// shortcut: a placeholder call-centre number; set the bank's real one before release.
 const kBrandHotline = '16000';
 
 /// The brand in effect. Set through `AppSettings.brand`, which also rebuilds

@@ -69,15 +69,7 @@ class FrostFlowShell extends StatelessWidget {
               if (trail.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                  child: SizedBox(
-                    height: 32,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: trail.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 6),
-                      itemBuilder: (_, i) => trail[i],
-                    ),
-                  ),
+                  child: _Trail(trail),
                 ),
               Expanded(child: child),
               if (cta != null)
@@ -97,6 +89,58 @@ class FrostFlowShell extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The chips in a row that scrolls; the question now up is kept in view
+/// (long trails, like account opening's, run off the screen).
+class _Trail extends StatefulWidget {
+  const _Trail(this.chips);
+
+  final List<FrostTrailChip> chips;
+
+  @override
+  State<_Trail> createState() => _TrailState();
+}
+
+class _TrailState extends State<_Trail> {
+  final _now = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _reveal();
+  }
+
+  @override
+  void didUpdateWidget(_Trail old) {
+    super.didUpdateWidget(old);
+    _reveal();
+  }
+
+  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    final c = _now.currentContext;
+    if (c != null && c.mounted) {
+      Scrollable.ensureVisible(c, alignment: 0.5, duration: const Duration(milliseconds: 260), curve: Curves.easeOutCubic);
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 32,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      // Clamped, so centring the first chips can't pull the row past its start.
+      physics: const ClampingScrollPhysics(),
+      child: Row(
+        children: [
+          for (final (i, chip) in widget.chips.indexed) ...[
+            if (i > 0) const SizedBox(width: 6),
+            chip.now ? KeyedSubtree(key: _now, child: chip) : chip,
+          ],
+        ],
+      ),
+    ),
+  );
 }
 
 /// The blue light at the top, fading into the canvas.

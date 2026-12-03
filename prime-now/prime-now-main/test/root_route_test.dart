@@ -12,7 +12,7 @@ void main() {
     nav.pop();
     nav.pop();
     await t.pump(const Duration(seconds: 1));
-    expect(find.text('Banking that moves with you.'), findsOneWidget);
+    expect(find.text('Banking, always with you'), findsOneWidget);
     expect(nav.canPop(), isFalse);
   });
 }

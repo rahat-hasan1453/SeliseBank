@@ -78,6 +78,7 @@ flutter:
 
   assets:
     - assets/brand/
+    - assets/brand/ncc/
     - assets/illustrations/
     - assets/dashboard/
     - assets/card/
