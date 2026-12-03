@@ -174,7 +174,7 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(const PrimeNowApp());
     await _settle(t);
-    expect(find.text('Banking that moves with you.'), findsOneWidget);
+    expect(find.text('Banking, always with you'), findsOneWidget);
     expect(find.byType(DashboardScreen), findsNothing);
     await t.pumpWidget(const SizedBox());
     await t.pumpWidget(const PrimeNowApp(onboarding: false));
@@ -185,7 +185,7 @@ void main() {
   testWidgets('sign-up: name, number, username, mPIN with misses, Face ID, then Home', (t) async {
     final f = _flow();
     await _pump(t, f);
-    await _tap(t, _control('Get started'));
+    await _tap(t, _control('Create account'));
     expect(find.text('What should we call you?'), findsOneWidget);
     await _answer(t, 'Mariah');
     expect(find.text('Nice to meet you, Mariah. What’s your mobile number?'), findsOneWidget);
@@ -587,7 +587,7 @@ void main() {
     await _settle(t);
     expect(find.text('Who is this phone’s owner? Then replay from the Welcome screen.'), findsOneWidget);
     await _tap(t, _control('Restart onboarding instead'));
-    expect(find.text('Banking that moves with you.'), findsOneWidget);
+    expect(find.text('Banking, always with you'), findsOneWidget);
     expect(f.stage, HomeStage.zero);
     await _settle(t, 30);
   });
@@ -805,7 +805,7 @@ void main() {
   testWidgets('Close on sign-up asks before leaving', (t) async {
     final f = _flow();
     await _pump(t, f);
-    await _tap(t, _control('Get started'));
+    await _tap(t, _control('Create account'));
     await _answer(t, 'Mariah');
     await _tap(t, _control('Close'));
     expect(find.text('Leave sign-up?'), findsOneWidget);
@@ -814,7 +814,7 @@ void main() {
     expect(find.text('Nice to meet you, Mariah. What’s your mobile number?'), findsOneWidget);
     await _tap(t, _control('Close'));
     await _tap(t, _control('Leave'));
-    expect(find.text('Banking that moves with you.'), findsOneWidget);
+    expect(find.text('Banking, always with you'), findsOneWidget);
     expect(f.callName, isEmpty);
   });
 
@@ -822,8 +822,7 @@ void main() {
     Finder flatPrimary() => find.byWidgetPredicate((w) => w is FlowChip && w.primary);
     final f = _flow();
     await _pump(t, f);
-    expect(find.widgetWithText(PNButton, 'Get started'), findsOneWidget);
-    await _tap(t, _control('Get started'));
+    await _tap(t, _control('Create account'));
     expect(find.widgetWithText(PNButton, 'Continue'), findsOneWidget);
     expect(flatPrimary(), findsNothing);
     final o = _signedUp()..screen = ObScreen.intro;
@@ -868,7 +867,7 @@ void main() {
     await _settle(t);
     expect(find.text('Who is this phone’s owner? Then replay from the Welcome screen.'), findsOneWidget);
     await _tap(t, _control('Restart onboarding instead'));
-    expect(find.text('Banking that moves with you.'), findsOneWidget);
+    expect(find.text('Banking, always with you'), findsOneWidget);
     expect(f.callName, isEmpty);
     expect(f.stage, HomeStage.zero);
     await _settle(t, 30);

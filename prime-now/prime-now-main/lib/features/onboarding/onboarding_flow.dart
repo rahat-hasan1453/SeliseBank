@@ -15,14 +15,15 @@ import 'onboarding_data.dart';
 import 'onboarding_ui.dart';
 import 'opening_screen.dart';
 import 'signup_screen.dart';
+import 'welcome_login.dart';
 import '../dashboard/data/latest_release.dart' show latestAccount;
 import '../../brand/brand_config.dart';
 
-/// Everything before Home. Behind "Get started": the login, Home at stage 0,
+/// Everything before Home. Behind "Create account": the login, Home at stage 0,
 /// opening the account, Home at stage 1, ordering the card, then the real
-/// Home. Behind "I already have an account": logging in, as a customer new to
-/// this phone or an old-app customer updating how they log in; a remembered
-/// phone opens on its greeting. One [Onboarding] holds it all. Press and hold
+/// Home. Behind "Log in": the login page, then Home, or for an old-app
+/// customer updating how they log in, the update; a remembered phone opens on
+/// its greeting. One [Onboarding] holds it all. Press and hold
 /// the logo (Welcome, the greeting, any Home) for the Demo sheet.
 class OnboardingFlow extends StatefulWidget {
   const OnboardingFlow({super.key, this.flow});
@@ -174,15 +175,19 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     }
   }
 
-  /// "I already have an account": what this phone's owner needs.
-  void _haveAccount() {
-    switch (_f.owner) {
-      case PhoneOwner.migrate:
-        _updateIntro();
-      case PhoneOwner.fresh:
-        _f.go(ObScreen.login);
-      default:
-        _f.go(ObScreen.returning);
+  /// "Create account" (and Register): sign-up from its first question.
+  void _signUp() {
+    _f.signStep = SignStep.name;
+    _f.go(ObScreen.signup);
+  }
+
+  /// The login page's Log In or Face ID. Welcome only shows when the phone
+  /// remembers no one: an old-app customer updates how they log in first.
+  void _logIn() {
+    if (_f.owner == PhoneOwner.migrate) {
+      _updateIntro();
+    } else {
+      _f.loggedIn();
     }
   }
 
@@ -224,7 +229,17 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     listenable: _f,
     builder: (context, _) => AnimatedSwitcher(
       duration: PNMotion.base,
-      child: _f.screen == ObScreen.home ? _home() : ObPage(key: const ValueKey('onboarding'), child: _screen()),
+      child: switch (_f.screen) {
+        ObScreen.home => _home(),
+        // Full-bleed: the pillar landing, and the login page it slides up off.
+        ObScreen.welcome => WelcomeLogin(
+          key: const ValueKey('welcome'),
+          onCreate: _signUp,
+          onLogIn: _logIn,
+          onLogoHold: _demo,
+        ),
+        _ => ObPage(key: const ValueKey('onboarding'), child: _screen()),
+      },
     ),
   );
 
@@ -290,10 +305,9 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     child: KeyedSubtree(
       key: ValueKey(_f.screen),
       child: switch (_f.screen) {
-        ObScreen.welcome => _Welcome(flow: _f, onLogoHold: _demo, onHaveAccount: _haveAccount),
+        ObScreen.welcome || ObScreen.home => const SizedBox.shrink(),
         ObScreen.signup => SignupView(flow: _f),
         ObScreen.hello => _Hello(flow: _f),
-        ObScreen.home => const SizedBox.shrink(),
         ObScreen.intro => OpeningIntro(flow: _f),
         ObScreen.opening => OpeningView(flow: _f),
         ObScreen.opened => _Opened(flow: _f),
@@ -321,30 +335,6 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
         ),
       },
     ),
-  );
-}
-
-class _Welcome extends StatelessWidget {
-  const _Welcome({required this.flow, required this.onLogoHold, required this.onHaveAccount});
-  final Onboarding flow;
-  final VoidCallback onLogoHold;
-  final VoidCallback onHaveAccount;
-
-  @override
-  Widget build(BuildContext context) => ObMoment(
-    top: ObLogo(width: 96, onHold: onLogoHold),
-    gap: 26,
-    title: 'Welcome to',
-    accent: '${Brand.app}',
-    text: 'Banking that moves with you.',
-    button: 'Get started',
-    onButton: () {
-      flow.signStep = SignStep.name;
-      flow.go(ObScreen.signup);
-    },
-    secondary: 'I already have an account',
-    onSecondary: onHaveAccount,
-    topGap: 130,
   );
 }
 

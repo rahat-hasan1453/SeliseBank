@@ -82,10 +82,32 @@ void main() {
     expect(greetingFor(DateTime(2026, 1, 1, 19)), 'Good evening');
   });
 
-  testWidgets('A · new to this phone: username, a check, mPIN, the Face ID offer, Home', (t) async {
+  testWidgets('Welcome: Log in reveals the login page; Log In opens Home', (t) async {
     final f = _flow(PhoneOwner.fresh);
     await _pump(t, f);
-    await _tap(t, _control('I already have an account'));
+    expect(find.text('Banking, always with you'), findsOneWidget);
+    await _tap(t, _control('Log in'));
+    expect(find.text('Welcome to'), findsOneWidget);
+    expect(find.text(Brand.app), findsOneWidget);
+    await t.enterText(find.byType(TextField).first, 'mariah.k'); // fails unless the page took focus
+    await _tap(t, _control('Log In'));
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(f.owner, PhoneOwner.pin);
+  });
+
+  testWidgets('Welcome: Back slides the landing down again; Register signs up', (t) async {
+    final f = _flow(PhoneOwner.fresh);
+    await _pump(t, f);
+    await _tap(t, _control('Log in'));
+    await _tap(t, _control('Back'));
+    await _tap(t, _control('Log in'));
+    await _tap(t, _control('Register'));
+    expect(find.text('What should we call you?'), findsOneWidget);
+  });
+
+  testWidgets('A · new to this phone: username, a check, mPIN, the Face ID offer, Home', (t) async {
+    final f = _flow(PhoneOwner.fresh)..screen = ObScreen.login;
+    await _pump(t, f);
     expect(find.text('What’s your username?'), findsOneWidget);
     expect(find.text('The one you created when you joined ${Brand.app}.'), findsOneWidget);
     expect(_glass('Close'), findsOneWidget);
@@ -111,7 +133,8 @@ void main() {
   testWidgets('C · old-app customer: intro, How it works, the update with mismatches, Home', (t) async {
     final f = _flow(PhoneOwner.migrate);
     await _pump(t, f);
-    await _tap(t, _control('I already have an account'));
+    await _tap(t, _control('Log in'));
+    await _tap(t, _control('Log In'));
     expect(find.textContaining('Same account.', findRichText: true), findsOneWidget);
     expect(find.textContaining('same app and the same account'), findsOneWidget);
     expect(find.textContaining('new app'), findsNothing);
@@ -188,7 +211,7 @@ void main() {
     expect(find.text('Pick your new username'), findsOneWidget);
     await _tap(t, _glass('Close'));
     await _tap(t, _control('Leave'));
-    expect(find.text('Banking that moves with you.'), findsOneWidget);
+    expect(find.text('Banking, always with you'), findsOneWidget);
     expect(f.owner, PhoneOwner.migrate);
     expect(f.loginUsername, isEmpty);
   });
@@ -327,7 +350,7 @@ void main() {
     // From the greeting too.
     await _holdLogo(t);
     await _tap(t, _startsWith('A ${Brand.app} customer, new to this phone'));
-    expect(find.text('Banking that moves with you.'), findsOneWidget);
+    expect(find.text('Banking, always with you'), findsOneWidget);
     expect(f.owner, PhoneOwner.fresh);
     await _settle(t, 30);
   });

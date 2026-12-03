@@ -141,10 +141,20 @@ class FrostField extends StatelessWidget {
     this.prefix,
     this.trailing,
     this.autofocus = false,
+    this.obscure = false,
+    this.focusNode,
+    this.caps = TextCapitalization.none,
+    this.formatters = const [],
   });
 
   final String label;
   final TextEditingController controller;
+  final bool obscure;
+  final FocusNode? focusNode;
+  final TextCapitalization caps;
+
+  /// Extra input filters, after [digits] and [maxLength].
+  final List<TextInputFormatter> formatters;
   final String? hint;
   final bool digits;
   final int? maxLength;
@@ -169,11 +179,15 @@ class FrostField extends StatelessWidget {
                 controller: controller,
                 onChanged: onChanged,
                 autofocus: autofocus,
+                focusNode: focusNode,
+                obscureText: obscure,
+                textCapitalization: caps,
                 cursorColor: PNFrost.text,
                 keyboardType: digits ? TextInputType.number : TextInputType.text,
                 inputFormatters: [
                   if (digits) FilteringTextInputFormatter.digitsOnly,
                   if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+                  ...formatters,
                 ],
                 style: PNFrost.style(16, FontWeight.w600),
                 decoration: InputDecoration(

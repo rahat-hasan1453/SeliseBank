@@ -8,19 +8,35 @@ import 'features/home/home_skeleton.dart';
 import 'features/home/home_frost.dart';
 import 'features/home/home_hybrid.dart';
 import 'features/onboarding/onboarding_flow.dart';
+import 'features/onboarding/welcome_login.dart';
+import 'features/splash/app_splash.dart';
 import 'gallery/gallery_app.dart';
 import 'gallery/widget_lab.dart';
 import 'brand/brand_config.dart';
 
 class PrimeNowApp extends StatefulWidget {
   /// Dark is the default Prime NOW theme.
-  const PrimeNowApp({super.key, this.themeMode = ThemeMode.dark, this.onboarding = true});
+  const PrimeNowApp({
+    super.key,
+    this.themeMode = ThemeMode.dark,
+    this.onboarding = true,
+    this.splash = false,
+    this.welcome = false,
+  });
 
   final ThemeMode themeMode;
 
   /// Starts on the onboarding demo's Welcome screen, which ends on Home.
   /// False opens Home directly (tests).
   final bool onboarding;
+
+  /// Plays the launch animation ([AppSplash]) before the first screen. Off
+  /// by default so tests and the demo build open straight in.
+  final bool splash;
+
+  /// Opens the frost Home behind Welcome (the pillar landing and its login
+  /// page): Log In goes in. Off by default so tests open Home directly.
+  final bool welcome;
 
   @override
   State<PrimeNowApp> createState() => _PrimeNowAppState();
@@ -72,15 +88,18 @@ class _PrimeNowAppState extends State<PrimeNowApp> {
             '/widget-lab' => MaterialPageRoute<void>(settings: s, builder: (_) => const WidgetLab()),
             _ => RootRoute<void>(
               settings: s,
-              builder: (_) => FeatureFlags.layout == AppLayout.frost
-                  ? const HomeFrost()
-                  : FeatureFlags.layout == AppLayout.skeleton
-                  ? const HomeSkeleton()
-                  : FeatureFlags.layout == AppLayout.hybrid
-                  ? const HomeHybrid()
-                  : widget.onboarding
-                  ? const OnboardingFlow()
-                  : const DashboardScreen(),
+              builder: (_) {
+                final home = FeatureFlags.layout == AppLayout.frost
+                    ? (widget.welcome ? WelcomeGate(home: (intro) => HomeFrost(intro: intro)) : const HomeFrost())
+                    : FeatureFlags.layout == AppLayout.skeleton
+                    ? const HomeSkeleton()
+                    : FeatureFlags.layout == AppLayout.hybrid
+                    ? const HomeHybrid()
+                    : widget.onboarding
+                    ? const OnboardingFlow()
+                    : const DashboardScreen();
+                return widget.splash ? AppSplash(child: home) : home;
+              },
             ),
           },
         ),
