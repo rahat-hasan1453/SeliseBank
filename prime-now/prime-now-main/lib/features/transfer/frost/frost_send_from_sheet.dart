@@ -72,9 +72,46 @@ class _SendFromSheet extends StatefulWidget {
 class _SendFromSheetState extends State<_SendFromSheet> {
   late bool _cards = widget.current?.isCard ?? false;
 
+  Widget _block(BuildContext context, List<FrostAccount> list, bool isCards) {
+    final note = widget.cardsNote;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: const Color(0x14FFFFFF),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x1FFFFFFF)),
+          ),
+          child: Column(
+            children: [
+              for (var i = 0; i < list.length; i++) ...[
+                if (i > 0) const Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)),
+                _Row(
+                  account: list[i],
+                  selected: widget.current?.no == list[i].no,
+                  short: widget.need > list[i].balance,
+                  onTap: () => Navigator.of(context).pop(list[i]),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (note.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          // Kept (invisible) on Accounts so both tabs are the same height.
+          Opacity(
+            opacity: isCards ? 1 : 0,
+            child: Text(note, style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted)),
+          ),
+        ],
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final list = _cards ? frostCards : frostAccounts;
     final bottom = MediaQuery.of(context).padding.bottom;
     return Align(
       alignment: Alignment.bottomCenter,
@@ -118,30 +155,15 @@ class _SendFromSheetState extends State<_SendFromSheet> {
                 onChanged: (i) => setState(() => _cards = i == 1),
               ),
               const SizedBox(height: 14),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0x14FFFFFF),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0x1FFFFFFF)),
-                ),
-                child: Column(
-                  children: [
-                    for (var i = 0; i < list.length; i++) ...[
-                      if (i > 0) const Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)),
-                      _Row(
-                        account: list[i],
-                        selected: widget.current?.no == list[i].no,
-                        short: widget.need > list[i].balance,
-                        onTap: () => Navigator.of(context).pop(list[i]),
-                      ),
-                    ],
-                  ],
-                ),
+              // Both tabs are laid out and the taller one sets the height, so the
+              // sheet never jumps when you switch between Accounts and Cards.
+              IndexedStack(
+                alignment: Alignment.topCenter,
+                index: _cards ? 1 : 0,
+                children: [
+                  for (final isCards in const [false, true]) _block(context, isCards ? frostCards : frostAccounts, isCards),
+                ],
               ),
-              if (_cards) ...[
-                const SizedBox(height: 12),
-                Text(widget.cardsNote, style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted)),
-              ],
             ],
           ),
         ),
