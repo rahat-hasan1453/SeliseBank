@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
 import '../account/frost/frost_account_details_page.dart';
 import '../addmoney/frost/frost_add_data.dart';
@@ -217,16 +218,17 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
       case 'Home':
         setState(() => _scanTab = false);
       case 'Fund Transfer':
-      case 'My bank accounts':
         FrostTransferPage.open(context);
       case 'Beneficiaries':
         FrostBenePage.open(context);
+      case 'My bank accounts':
+        FrostTransferPage.open(context, title: '$kBrandBankShort accounts');
       case 'Own Accounts':
-        FrostTransferPage.open(context, title: 'Own accounts');
+        FrostTransferPage.open(context, title: 'Own accounts', mode: FrostTransferMode.ownAccounts);
       case 'Other Banks':
-        FrostTransferPage.open(context, title: 'Fund transfer', mode: FrostTransferMode.otherBank);
+        FrostTransferPage.open(context, title: 'Other banks', mode: FrostTransferMode.otherBank);
       case 'MFS Wallets':
-        FrostTransferPage.open(context, title: 'Fund transfer', mode: FrostTransferMode.wallet);
+        FrostTransferPage.open(context, title: 'MFS wallets', mode: FrostTransferMode.wallet);
       case 'My Number':
         FrostRechargePage.open(context, start: FrostRechargeStart.myNumber);
       case 'Enter Number':
@@ -291,7 +293,12 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
                             child: Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: _Header(
-                                onSearch: _nav.openSearch,
+                                onSearch: (from) => FrostSearchPage.open(
+                                  context,
+                                  from: from,
+                                  onTap: _open,
+                                  onService: _nav.openService,
+                                ),
                                 onProfile: () => FrostProfilePage.open(context),
                                 onNotifications: () => FrostNotificationsPage.open(context),
                               ),
@@ -445,7 +452,8 @@ const _headerFill = Color(0x1FFFFFFF);
 class _Header extends StatelessWidget {
   const _Header({required this.onSearch, required this.onProfile, required this.onNotifications});
 
-  final VoidCallback onSearch;
+  /// Opens the full-page search; given the bar's place on screen, which the search bar flies from.
+  final ValueChanged<Rect> onSearch;
   final VoidCallback onProfile;
   final VoidCallback onNotifications;
 
@@ -472,7 +480,7 @@ class _Header extends StatelessWidget {
       ),
     );
 
-    // Profile photo | search bar (opens the services search) | bell.
+    // Profile photo | search bar (opens the full-page search) | bell.
     return Row(
       children: [
         PNPressable(
@@ -491,27 +499,32 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: PNPressable(
-            onTap: onSearch,
-            semanticLabel: 'Search',
-            child: SizedBox(
-              height: PNFrost.controlSize,
-              child: _ControlSurface(
-                radius: BorderRadius.circular(PNFrost.controlSize / 2),
-                fill: _headerFill,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Row(
-                    children: [
-                      SvgPicture.asset(
-                        'assets/home_frost/iconsax/search-normal.svg',
-                        width: 20,
-                        height: 20,
-                        colorFilter: const ColorFilter.mode(PNFrost.textSoft, BlendMode.srcIn),
-                      ),
-                      const SizedBox(width: 8),
-                      Text('Search', style: PNFrost.style(14, FontWeight.w400, color: PNFrost.textSoft)),
-                    ],
+          child: Builder(
+            builder: (context) => PNPressable(
+              onTap: () {
+                final box = context.findRenderObject()! as RenderBox;
+                onSearch(box.localToGlobal(Offset.zero) & box.size);
+              },
+              semanticLabel: 'Search',
+              child: SizedBox(
+                height: PNFrost.controlSize,
+                child: _ControlSurface(
+                  radius: BorderRadius.circular(PNFrost.controlSize / 2),
+                  fill: _headerFill,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: Row(
+                      children: [
+                        SvgPicture.asset(
+                          'assets/home_frost/iconsax/search-normal.svg',
+                          width: 20,
+                          height: 20,
+                          colorFilter: const ColorFilter.mode(PNFrost.textSoft, BlendMode.srcIn),
+                        ),
+                        const SizedBox(width: 8),
+                        Text('Search', style: PNFrost.style(14, FontWeight.w400, color: PNFrost.textSoft)),
+                      ],
+                    ),
                   ),
                 ),
               ),

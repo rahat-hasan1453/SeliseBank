@@ -253,7 +253,7 @@ void main() {
       await host(t, const TransferScreen());
       await tap(t, circle('New transfer'));
       await tap(t, control('Back'));
-      expect(find.text('Who are you sending to?'), findsOneWidget);
+      expect(find.text('Whom are you sending to?'), findsOneWidget);
     });
 
     testWidgets('Another bank stays pinned; Which bank? leaves out ${Brand.bank} and ${Brand.app}', (t) async {

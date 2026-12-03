@@ -20,7 +20,7 @@ import '../../brand/brand_config.dart';
 
 const transferMatch = Color(0xFFA6E88A);
 
-/// "Who are you sending to?": favourites and recent people above one smart
+/// "Whom are you sending to?": favourites and recent people above one smart
 /// field docked at the bottom. What's typed decides what it means: letters
 /// search people by name or bank, a few digits match their last 4, and
 /// 10–16 digits offer "Send to account number". A mobile number (01…, 8801…
@@ -334,7 +334,7 @@ class _WhoStepState extends State<WhoStep> {
                     : Padding(
                         padding: const EdgeInsets.only(bottom: 18),
                         child: Text(
-                          _newMode ? 'New transfer' : 'Who are you sending to?',
+                          _newMode ? 'New transfer' : 'Whom are you sending to?',
                           style: PNTypography.title.copyWith(color: c.textPrimary, fontSize: 24, height: 1.2),
                         ),
                       ),

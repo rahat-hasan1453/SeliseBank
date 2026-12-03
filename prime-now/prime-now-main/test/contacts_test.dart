@@ -172,7 +172,7 @@ void main() {
     expect(find.text('Farhan Kabir'), findsOneWidget);
     expect(find.text('BRAC Bank •• 5001'), findsOneWidget);
     expect(find.textContaining('Last ৳'), findsNothing); // nothing sent before
-    expect(find.text('Who are you sending to?'), findsNothing);
+    expect(find.text('Whom are you sending to?'), findsNothing);
   });
 
   testWidgets('a ${Brand.bank} account opens Transfer at How much?', (t) async {
@@ -481,7 +481,7 @@ void main() {
     await _settle(t);
     expect(find.text('Which account?'), findsOneWidget);
     expect(find.text('Farhan’s saved accounts. To pay someone else, close and pick them.'), findsOneWidget);
-    expect(find.text('Who are you sending to?'), findsNothing);
+    expect(find.text('Whom are you sending to?'), findsNothing);
     // Only what Transfer can pay: Prime NOW, other bank and wallet accounts.
     expect(_all('BRAC Bank, 1501 1037 3410 5001 · Gulshan branch, selected'), findsOneWidget);
     expect(_all('${Brand.bank}, 2118'), findsNothing); // Farhan has no ${Brand.bank} account
@@ -533,7 +533,7 @@ void main() {
     await _settle(t);
     expect(find.text('How much?'), findsOneWidget);
     expect(find.text('Which account?'), findsNothing);
-    expect(find.text('Who are you sending to?'), findsNothing);
+    expect(find.text('Whom are you sending to?'), findsNothing);
   });
 
   testWidgets('Top Up and Pay Bill from a contact: locked with one, Which account? with more, amount kept', (t) async {

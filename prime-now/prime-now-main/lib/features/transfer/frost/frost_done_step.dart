@@ -203,6 +203,8 @@ class _FrostDoneStepState extends State<FrostDoneStep> {
                         _Action(icon: HugeIcons.strokeRoundedRepeat, label: 'Repeat', onTap: widget.onRepeat),
                       ],
                     ),
+                    // Only someone not saved yet (a typed account number) is offered to save.
+                    if (!frostSaved.any((p) => p.account == widget.to.account)) ...[
                     const SizedBox(height: 18),
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -254,6 +256,7 @@ class _FrostDoneStepState extends State<FrostDoneStep> {
                         ],
                       ),
                     ),
+                    ],
                   ],
                 ),
               ),

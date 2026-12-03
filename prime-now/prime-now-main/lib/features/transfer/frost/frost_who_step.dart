@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../brand/brand_config.dart';
@@ -9,14 +10,35 @@ import '../../beneficiary/frost_bene_page.dart';
 import '../qr_scanner.dart';
 import 'frost_transfer_data.dart';
 
-/// Step 1 · "Who are you sending to?" (Figma 07 / 08).
+/// Step 1 · "Whom are you sending to?" (Figma 07 / 08).
 ///
-/// A search field (name or account number) with a QR button, the "Account
-/// found" card once a number resolves, Recent faces and Saved beneficiaries.
+/// A search field (name or account number) with a QR button, Recent faces and
+/// Saved beneficiaries. No match offers to add a new beneficiary (Figma 488:4517).
 class FrostWhoStep extends StatefulWidget {
-  const FrostWhoStep({super.key, required this.onPick});
+  const FrostWhoStep({
+    super.key,
+    required this.onPick,
+    required this.onAdd,
+    this.saved,
+    this.recent,
+    this.otherBanks = false,
+    this.mobile = false,
+  });
 
   final ValueChanged<FrostPerson> onPick;
+
+  /// Other banks: their people, longer numbers, any bank's.
+  final List<FrostPerson>? saved, recent;
+
+  List<FrostPerson> get savedList => saved ?? frostSaved;
+  List<FrostPerson> get recentList => recent ?? frostRecent;
+  final bool otherBanks;
+
+  /// MFS: wallet (mobile) numbers, 11 digits.
+  final bool mobile;
+
+  /// "Add" a new beneficiary, with what was typed.
+  final ValueChanged<String> onAdd;
 
   @override
   State<FrostWhoStep> createState() => _FrostWhoStepState();
@@ -43,23 +65,42 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
 
   @override
   Widget build(BuildContext context) {
-    final found = lookupAccount(_q);
     final digits = _q.replaceAll(RegExp(r'\D'), '');
-    // A full number is a lookup, not a filter: the list stays whole (Figma 08).
-    final saved = digits.length >= 10 ? frostSaved : filterSaved(_q);
+    // While searching, only the results show; no match offers to add them.
+    final searching = _q.trim().isNotEmpty;
+    final saved = filterSaved(_q, widget.savedList);
+    final maxDigits = widget.mobile ? 11 : widget.otherBanks ? kOtherAccountMaxDigits : kOwnAccountMaxDigits;
     return ListView(
       padding: EdgeInsets.fromLTRB(16, 18, 16, 24 + MediaQuery.of(context).padding.bottom),
       children: [
-        Text('Who are you sending to?', style: PNFrost.style(24, FontWeight.w700)),
+        Text('Whom are you sending to?', style: PNFrost.style(24, FontWeight.w700)),
         const SizedBox(height: 18),
-        _SearchField(controller: _field, onChanged: (v) => setState(() => _q = v), onScan: _scan),
-        if (found != null) ...[
-          const SizedBox(height: 14),
-          _FoundCard(person: found, onTap: () => widget.onPick(found)),
-        ] else if (digits.length >= 10) ...[
-          const SizedBox(height: 14),
-          const _NotFound(),
+        _SearchField(
+          controller: _field,
+          onChanged: (v) => setState(() => _q = v),
+          onScan: _scan,
+          maxDigits: maxDigits,
+          mobile: widget.mobile,
+        ),
+        if (searching) ...[
+          if (digits.isNotEmpty && digits.length < (widget.mobile ? 11 : 10)) ...[
+            const SizedBox(height: 14),
+            _DigitsHint(
+              count: digits.length,
+              max: maxDigits,
+              bank: widget.otherBanks ? null : kBrandBankShort,
+              mobile: widget.mobile,
+            ),
+          ],
+          const SizedBox(height: 22),
+          if (saved.isNotEmpty) ...[
+            const _Label('Results'),
+            const SizedBox(height: 10),
+            _SavedList(people: saved, onPick: widget.onPick),
+          ] else
+            _AddBeneficiary(query: _q.trim(), onAdd: () => widget.onAdd(_q.trim())),
         ],
+        if (!searching) ...[
         const SizedBox(height: 22),
         const _Label('Recent'),
         const SizedBox(height: 10),
@@ -67,9 +108,9 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
           height: 82,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: frostRecent.length,
+            itemCount: widget.recentList.length,
             separatorBuilder: (_, _) => const SizedBox(width: 18),
-            itemBuilder: (_, i) => _RecentFace(person: frostRecent[i], onTap: () => widget.onPick(frostRecent[i])),
+            itemBuilder: (_, i) => _RecentFace(person: widget.recentList[i], onTap: () => widget.onPick(widget.recentList[i])),
           ),
         ),
         const SizedBox(height: 18),
@@ -91,13 +132,8 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
           ],
         ),
         const SizedBox(height: 10),
-        if (saved.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 18),
-            child: Text('No saved match', style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textMuted)),
-          )
-        else
-          _SavedList(people: saved, onPick: widget.onPick),
+        _SavedList(people: widget.savedList, onPick: widget.onPick),
+        ],
       ],
     );
   }
@@ -114,11 +150,19 @@ class _Label extends StatelessWidget {
 }
 
 class _SearchField extends StatelessWidget {
-  const _SearchField({required this.controller, required this.onChanged, required this.onScan});
+  const _SearchField({
+    required this.controller,
+    required this.onChanged,
+    required this.onScan,
+    required this.maxDigits,
+    this.mobile = false,
+  });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onScan;
+  final int maxDigits;
+  final bool mobile;
 
   @override
   Widget build(BuildContext context) {
@@ -142,13 +186,14 @@ class _SearchField extends StatelessWidget {
                 child: TextField(
                   controller: controller,
                   onChanged: onChanged,
+                  inputFormatters: [_AccountNumberFormatter(maxDigits, mobile: mobile)],
                   cursorColor: PNFrost.text,
                   keyboardType: TextInputType.text,
                   style: PNFrost.style(15, FontWeight.w500),
                   decoration: InputDecoration(
                     isCollapsed: true,
                     border: InputBorder.none,
-                    hintText: 'Name or account number',
+                    hintText: mobile ? 'Name or mobile number' : 'Name or account number',
                     hintStyle: PNFrost.style(15, FontWeight.w400, color: const Color(0x66FFFFFF)),
                   ),
                 ),
@@ -258,7 +303,7 @@ class _SavedList extends StatelessWidget {
                           Text(people[i].name, style: PNFrost.style(15, FontWeight.w600)),
                           const SizedBox(height: 2),
                           Text(
-                            'A/C ${people[i].accountLabel} · ${Brand.bank}',
+                            '${people[i].wallet ? '' : 'A/C '}${people[i].accountLabel} · ${people[i].bankName}',
                             style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted),
                           ),
                         ],
@@ -276,76 +321,107 @@ class _SavedList extends StatelessWidget {
   }
 }
 
-/// Figma 08: the number resolved to someone; tap to carry on.
-class _FoundCard extends StatelessWidget {
-  const _FoundCard({required this.person, required this.onTap});
+/// Typing a number: how long it should be, and how far along it is.
+class _DigitsHint extends StatelessWidget {
+  const _DigitsHint({required this.count, required this.max, this.bank, this.mobile = false});
 
-  final FrostPerson person;
-  final VoidCallback onTap;
+  final int count, max;
+  final bool mobile;
 
-  static const _green = Color(0xFF4FD18B);
+  /// Null for any bank.
+  final String? bank;
 
   @override
   Widget build(BuildContext context) {
-    return PNPressable(
-      onTap: onTap,
-      semanticLabel: 'Account found: ${person.name}',
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
-        decoration: BoxDecoration(
-          color: const Color(0x1A4FD18B),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(0x664FD18B)),
+    return Row(
+      children: [
+        const Icon(Icons.info_outline_rounded, size: 16, color: PNFrost.textMuted),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            mobile
+                ? 'Mobile numbers have $max digits'
+                : '${bank == null ? 'Account' : '$bank account'} numbers have 10 to $max digits',
+            style: PNFrost.style(12.5, FontWeight.w400, color: PNFrost.textMuted),
+          ),
         ),
-        child: Row(
-          children: [
-            FrostAvatar(person: person, size: 44),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(person.name, style: PNFrost.style(15, FontWeight.w700)),
-                  const SizedBox(height: 3),
-                  Row(
-                    children: [
-                      const Icon(Icons.check_circle_rounded, size: 13, color: _green),
-                      const SizedBox(width: 5),
-                      Text('Account found · ${Brand.bank}', style: PNFrost.style(12, FontWeight.w500, color: _green)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const HugeIcon(icon: HugeIcons.strokeRoundedArrowRight02, size: 20, color: Color(0xFFBFD0FF)),
-          ],
-        ),
-      ),
+        Text('$count/$max', style: PNFrost.style(12.5, FontWeight.w600, color: PNFrost.textSoft)),
+      ],
     );
   }
 }
 
-class _NotFound extends StatelessWidget {
-  const _NotFound();
+/// A number groups in fours as it's typed ("2901 2230 0044 10") and stops at
+/// the longest account number; a name passes through untouched.
+class _AccountNumberFormatter extends TextInputFormatter {
+  const _AccountNumberFormatter(this.max, {this.mobile = false});
+
+  final int max;
+
+  /// Mobile numbers group as "01766 527499".
+  final bool mobile;
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue old, TextEditingValue value) {
+    final raw = value.text.replaceAll(' ', '');
+    if (raw.isEmpty || !RegExp(r'^\d+$').hasMatch(raw)) return value;
+    final d = raw.length > max ? raw.substring(0, max) : raw;
+    final text = mobile ? (d.length > 5 ? '${d.substring(0, 5)} ${d.substring(5)}' : d) : groupDigits(d);
+    // shortcut: the cursor goes to the end; fine while numbers are typed left to right.
+    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+}
+
+/// No match: "Would you like to add "X" as a new beneficiary?" with an Add button.
+class _AddBeneficiary extends StatelessWidget {
+  const _AddBeneficiary({required this.query, required this.onAdd});
+
+  final String query;
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
+    final soft = PNFrost.style(13, FontWeight.w400, color: PNFrost.textSoft, height: 1.4);
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
       decoration: BoxDecoration(
         color: const Color(0x14FFFFFF),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0x26FFFFFF)),
       ),
-      child: Row(
+      child: Column(
         children: [
-          const Icon(Icons.info_outline_rounded, size: 18, color: PNFrost.textMuted),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              'No ${Brand.bank} account with that number',
-              style: PNFrost.style(13, FontWeight.w500, color: PNFrost.textSoft),
+          Text.rich(
+            TextSpan(
+              style: soft,
+              children: [
+                const TextSpan(text: 'No beneficiaries found. Would you like to add '),
+                TextSpan(text: '“$query”', style: soft.copyWith(fontWeight: FontWeight.w700, color: PNFrost.text)),
+                const TextSpan(text: ' as a new beneficiary?'),
+              ],
             ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 14),
+          Semantics(
+            container: true, // its own button, not merged into the message
+            child: PNPressable(
+            onTap: onAdd,
+            semanticLabel: 'Add as a new beneficiary',
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(color: PNFrost.text, borderRadius: BorderRadius.circular(17)),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add_rounded, size: 16, color: Color(0xFF0B1230)),
+                  const SizedBox(width: 6),
+                  Text('Add', style: PNFrost.style(14, FontWeight.w600, color: const Color(0xFF0B1230))),
+                ],
+              ),
+            ),
+          ),
           ),
         ],
       ),

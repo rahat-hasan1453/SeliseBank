@@ -18,7 +18,11 @@ class FrostReviewStep extends StatelessWidget {
     this.fee,
     this.speed,
     this.onSpeed,
+    this.schedule,
   });
+
+  /// "Monthly, Jan - Mar" when the transfer repeats.
+  final String? schedule;
 
   /// Overrides [FrostPerson.fee] (BEFTN to another bank is free).
   final int? fee;
@@ -98,6 +102,7 @@ class FrostReviewStep extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                     ],
+                    if (schedule != null) ...[_Line('Schedule', schedule!), const SizedBox(height: 10)],
                     _Line('Fee', fee == 0 ? 'Free' : '৳${fmtTaka(fee)}'),
                     const SizedBox(height: 10),
                     _Line('Total', '৳${fmtTaka(amount + fee)}'),
