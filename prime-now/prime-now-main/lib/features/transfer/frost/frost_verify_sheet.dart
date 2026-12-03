@@ -16,14 +16,17 @@ const _demoCode = '461084';
 /// "Confirm it's you" (Figma 15 / 16): a dummy SMS lands, its code fills the
 /// six boxes by itself, the ring unlocks and holding it for a second sends.
 /// Returns true once the hold completes.
-Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018••••••26'}) {
+///
+/// [verb] finishes the prompts ("hold to send"); adding a beneficiary passes
+/// 'save'.
+Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018••••••26', String verb = 'send'}) {
   return showGeneralDialog<bool>(
     context: context,
     barrierDismissible: true,
     barrierLabel: 'Close',
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 320),
-    pageBuilder: (_, _, _) => _VerifySheet(phone: phone),
+    pageBuilder: (_, _, _) => _VerifySheet(phone: phone, verb: verb),
     transitionBuilder: (_, a, _, child) {
       final c = CurvedAnimation(parent: a, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
       return Stack(
@@ -37,7 +40,10 @@ Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018•
               ),
             ),
           ),
-          SlideTransition(position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(c), child: child),
+          SlideTransition(
+            position: Tween(begin: const Offset(0, 1), end: Offset.zero).animate(c),
+            child: child,
+          ),
         ],
       );
     },
@@ -45,9 +51,10 @@ Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018•
 }
 
 class _VerifySheet extends StatefulWidget {
-  const _VerifySheet({required this.phone});
+  const _VerifySheet({required this.phone, required this.verb});
 
   final String phone;
+  final String verb;
 
   @override
   State<_VerifySheet> createState() => _VerifySheetState();
@@ -123,7 +130,9 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
     try {
       final a = LocalAuthentication();
       // No enrolled biometrics (the simulator): the demo just verifies.
-      ok = await a.canCheckBiometrics ? await a.authenticate(localizedReason: 'Confirm your transfer', biometricOnly: true) : true;
+      ok = await a.canCheckBiometrics
+          ? await a.authenticate(localizedReason: 'Confirm your transfer', biometricOnly: true)
+          : true;
     } catch (_) {
       ok = false;
     }
@@ -199,7 +208,7 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                   Text("Confirm it's you", style: PNFrost.style(22, FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
-                    'Enter the code sent to ${widget.phone}, then hold to send.',
+                    'Enter the code sent to ${widget.phone}, then hold to ${widget.verb}.',
                     style: PNFrost.style(12.5, FontWeight.w400, color: PNFrost.textMuted),
                   ),
                   const SizedBox(height: 16),
@@ -207,7 +216,9 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                     children: [
                       for (var i = 0; i < 6; i++) ...[
                         if (i > 0) const SizedBox(width: 7),
-                        Expanded(child: _Box(char: i < _filled ? _demoCode[i] : '', done: _verified)),
+                        Expanded(
+                          child: _Box(char: i < _filled ? _demoCode[i] : '', done: _verified),
+                        ),
                       ],
                     ],
                   ),
@@ -241,7 +252,7 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                           child: Semantics(
                             button: true,
                             enabled: _verified,
-                            label: 'Hold to send',
+                            label: 'Hold to ${widget.verb}',
                             child: AnimatedOpacity(
                               duration: const Duration(milliseconds: 250),
                               opacity: _verified ? 1 : 0.4,
@@ -262,11 +273,23 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                                             shape: BoxShape.circle,
                                             color: const Color(0xFF26346F),
                                             boxShadow: _verified
-                                                ? const [BoxShadow(color: Color(0x669DB8FF), blurRadius: 26, spreadRadius: -6)]
+                                                ? const [
+                                                    BoxShadow(
+                                                      color: Color(0x669DB8FF),
+                                                      blurRadius: 26,
+                                                      spreadRadius: -6,
+                                                    ),
+                                                  ]
                                                 : null,
                                           ),
-                                          child: const Center(
-                                            child: HugeIcon(icon: HugeIcons.strokeRoundedSent, size: 26, color: _blue),
+                                          child: Center(
+                                            child: HugeIcon(
+                                              icon: widget.verb == 'send'
+                                                  ? HugeIcons.strokeRoundedSent
+                                                  : HugeIcons.strokeRoundedUserAdd01,
+                                              size: 26,
+                                              color: _blue,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -282,11 +305,15 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                           animation: _hold,
                           builder: (_, _) => Text(
                             !_verified
-                                ? 'Verify to send'
+                                ? 'Verify to ${widget.verb}'
                                 : _hold.value > 0 && _hold.value < 1
                                 ? 'Keep holding…'
-                                : 'Hold to send',
-                            style: PNFrost.style(14, FontWeight.w700, color: _verified ? PNFrost.text : PNFrost.textMuted),
+                                : 'Hold to ${widget.verb}',
+                            style: PNFrost.style(
+                              14,
+                              FontWeight.w700,
+                              color: _verified ? PNFrost.text : PNFrost.textMuted,
+                            ),
                           ),
                         ),
                       ],
@@ -344,9 +371,7 @@ class _Box extends StatelessWidget {
   Widget build(BuildContext context) {
     final filled = char.isNotEmpty;
     final border = done ? const Color(0xFF7BE89A) : (filled ? const Color(0xFF9DB8FF) : const Color(0x1FFFFFFF));
-    final fill = done
-        ? const Color(0x2422C55E)
-        : (filled ? const Color(0x249DB8FF) : const Color(0x12FFFFFF));
+    final fill = done ? const Color(0x2422C55E) : (filled ? const Color(0x249DB8FF) : const Color(0x12FFFFFF));
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       height: 50,

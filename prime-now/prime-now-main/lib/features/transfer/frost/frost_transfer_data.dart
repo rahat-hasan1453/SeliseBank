@@ -1,5 +1,6 @@
 import '../../../brand/brand_config.dart';
 import '../account_directory.dart';
+import '../../beneficiary/frost_bene_data.dart';
 import 'frost_transfer_money.dart';
 
 /// A person the user can send to in "My bank accounts" (demo data until the
@@ -13,7 +14,12 @@ class FrostPerson {
     this.starred = false,
     this.bank,
     this.wallet = false,
+    this.card = false,
+    this.branch,
   });
+
+  /// Other bank accounts: "Gulshan Avenue · Routing 060261726".
+  final String? branch;
 
   /// Another bank or a wallet (bKash…); null is our own bank.
   final String? bank;
@@ -21,10 +27,17 @@ class FrostPerson {
   /// [account] is a wallet's mobile number.
   final bool wallet;
 
+  /// [account] is a card number (a card beneficiary; sent over NPSB).
+  final bool card;
+
   String get bankName => bank ?? Brand.bank;
 
   /// Wallets are free, other banks go by NPSB (৳10), our own bank by [transferFee].
-  int fee(int amount) => wallet ? 0 : bank != null ? (amount > 0 ? 10 : 0) : transferFee(amount);
+  int fee(int amount) => wallet
+      ? 0
+      : bank != null
+      ? (amount > 0 ? 10 : 0)
+      : transferFee(amount);
 
   final String name;
   final String short;
@@ -38,8 +51,11 @@ class FrostPerson {
 
   String get initials => name.split(' ').take(2).map((p) => p[0]).join().toUpperCase();
 
-  String get accountLabel =>
-      wallet && account.length == 11 ? '${account.substring(0, 5)} ${account.substring(5)}' : groupDigits(account);
+  String get accountLabel => card
+      ? '•••• ${account.substring(account.length - 4)}'
+      : wallet && account.length == 11
+      ? '${account.substring(0, 5)} ${account.substring(5)}'
+      : groupDigits(account);
 }
 
 /// "1021 4467 0912" style grouping: runs of four from the left.
@@ -52,24 +68,14 @@ String groupDigits(String d) {
   return b.toString();
 }
 
-const _p = 'assets/transfer_frost/';
-
-const frostSaved = [
-  FrostPerson(name: 'Sonia Khan', short: 'Sonia', account: '102144670912', photo: '${_p}sk.jpg', starred: true),
-  FrostPerson(
-    name: 'Minhaz Chowdhury',
-    short: 'Minhaz',
-    account: '214033987710',
-    photo: '${_p}mc.jpg',
-    starred: true,
-  ),
-  FrostPerson(name: 'Mostofa Ahmed', short: 'Mostofa', account: '32451231238', photo: '${_p}rh.jpg'),
-];
+/// Saved beneficiaries in our own bank: the beneficiary store's, so adding
+/// or removing one shows up here at once.
+List<FrostPerson> get frostSaved => [for (final b in frostBenes.ofKind(BeneKind.own)) b.person];
 
 /// Recent: the saved people, then someone not saved yet.
-const frostRecent = [
+List<FrostPerson> get frostRecent => [
   ...frostSaved,
-  FrostPerson(name: 'Shafiq Rahman', short: 'Shafiq', account: '3221448870'),
+  const FrostPerson(name: 'Shafiq Rahman', short: 'Shafiq', account: '3221448870'),
 ];
 
 /// Resolves what was typed in the field to a person, or null.

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:hugeicons/hugeicons.dart';
 
 import '../../../design_system/design_system.dart';
+import 'frost_bank_directory.dart';
 import 'frost_form.dart';
 import 'frost_transfer_data.dart';
 
@@ -53,21 +56,11 @@ const frostWallets = [
   FrostInst('UPay', 'UP', Color(0xFF3949AB)),
 ];
 
-const frostBranches = [
-  'Gulshan Avenue · Routing 060261726',
-  'Motijheel · Routing 060272841',
-  'Dhanmondi · Routing 060260437',
-  'Uttara · Routing 060264359',
-];
-
 /// Demo wallet contacts.
-const frostWalletContacts = [
-  ('Shuvo Ahmed', '01911334455'),
-  ('Nabila Islam', '01712889001'),
-  ('Ammu', '01819456120'),
-];
+const frostWalletContacts = [('Shuvo Ahmed', '01911334455'), ('Nabila Islam', '01712889001'), ('Ammu', '01819456120')];
 
-/// "Which bank?": search, popular grid, then A–Z.
+/// "Which bank?": search, the user's four banks, then A–Z in letter groups
+/// with a scrubber down the right edge.
 class FrostBankPickStep extends StatefulWidget {
   const FrostBankPickStep({super.key, required this.onPick});
 
@@ -79,6 +72,8 @@ class FrostBankPickStep extends StatefulWidget {
 
 class _FrostBankPickStepState extends State<FrostBankPickStep> {
   final _q = TextEditingController();
+  final _keys = <String, GlobalKey>{};
+  String? _letter;
 
   @override
   void dispose() {
@@ -86,50 +81,438 @@ class _FrostBankPickStepState extends State<FrostBankPickStep> {
     super.dispose();
   }
 
+  static String _first(FrostInst b) => b.name[0].toUpperCase();
+
+  bool _match(FrostInst b, String q) {
+    if (RegExp(r'^\d+$').hasMatch(q)) {
+      final code = frostBankCode(b);
+      return q.length <= 3 ? code.startsWith(q) : q.startsWith(code);
+    }
+    return b.name.toLowerCase().contains(q) || b.label.toLowerCase().contains(q);
+  }
+
+  void _jump(String l, {bool animate = true}) {
+    if (l == _letter) return;
+    final ctx = _keys[l]?.currentContext;
+    if (ctx == null) return;
+    HapticFeedback.selectionClick();
+    setState(() => _letter = l);
+    Scrollable.ensureVisible(
+      ctx,
+      duration: animate ? const Duration(milliseconds: 220) : Duration.zero,
+      curve: Curves.easeOutCubic,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final q = _q.text.trim().toLowerCase();
-    final all = [...frostAllBanks]..sort((a, b) => a.name.compareTo(b.name));
-    final hits = all.where((b) => b.name.toLowerCase().contains(q) || b.label.toLowerCase().contains(q)).toList();
-    return ListView(
-      padding: EdgeInsets.fromLTRB(16, 18, 16, 24 + MediaQuery.of(context).padding.bottom),
+    final all = [...frostAllBanks]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+    final hits = all.where((b) => _match(b, q)).toList();
+    final groups = <String, List<FrostInst>>{};
+    for (final b in all) {
+      groups.putIfAbsent(_first(b), () => []).add(b);
+    }
+    for (final l in groups.keys) {
+      _keys.putIfAbsent(l, GlobalKey.new);
+    }
+    final top = frostBankShortcuts();
+    final browsing = q.isEmpty;
+    final bottom = 24 + MediaQuery.of(context).padding.bottom;
+
+    // Expand: a short result list must still start at the top (the flow's
+    // AnimatedSwitcher centres whatever is smaller than the screen).
+    return Stack(
+      fit: StackFit.expand,
       children: [
-        const FrostH1('Which bank?'),
-        const SizedBox(height: 16),
-        FrostField(
-          label: 'Search',
-          controller: _q,
-          hint: 'Bank name or routing number',
-          onChanged: (_) => setState(() {}),
+        SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: EdgeInsets.fromLTRB(16, 18, browsing ? 30 : 16, bottom),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const FrostH1('Which bank?'),
+              const SizedBox(height: 16),
+              FrostSearch(
+                controller: _q,
+                hint: 'Bank name or routing number',
+                onChanged: (_) => setState(() => _letter = null),
+              ),
+              if (browsing) ...[
+                const SizedBox(height: 22),
+                FrostLabel(top.yours ? 'Your banks' : 'Popular'),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final b in top.banks)
+                      Expanded(
+                        child: _Tile(inst: b, onTap: () => widget.onPick(b)),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                const FrostLabel('All banks'),
+                const SizedBox(height: 2),
+                for (final e in groups.entries)
+                  Padding(
+                    key: _keys[e.key],
+                    padding: const EdgeInsets.only(top: 10),
+                    child: _BankGroup(banks: e.value, onPick: widget.onPick),
+                  ),
+              ] else if (hits.isEmpty)
+                _NoBank(query: _q.text.trim())
+              else ...[
+                const SizedBox(height: 22),
+                FrostLabel('${hits.length} found'),
+                const SizedBox(height: 10),
+                _BankGroup(banks: hits, onPick: widget.onPick, query: q),
+              ],
+            ],
+          ),
         ),
-        if (q.isEmpty) ...[
-          const SizedBox(height: 20),
-          const FrostLabel('Popular'),
-          const SizedBox(height: 10),
-          GridView.count(
-            crossAxisCount: 4,
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 12,
-            childAspectRatio: 0.95,
-            children: [for (final b in frostPopularBanks) _Tile(inst: b, onTap: () => widget.onPick(b))],
+        if (browsing)
+          Positioned(
+            top: 0,
+            bottom: 0,
+            right: 2,
+            child: Center(
+              child: _Scrubber(letters: groups.keys.toList(), active: _letter, onLetter: _jump),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The A–Z rail: tap a letter, or drag along it.
+class _Scrubber extends StatelessWidget {
+  const _Scrubber({required this.letters, required this.active, required this.onLetter});
+
+  final List<String> letters;
+  final String? active;
+  final void Function(String l, {bool animate}) onLetter;
+
+  static const _h = 19.0;
+
+  void _at(double dy, {bool animate = false}) {
+    final i = (dy / _h).floor().clamp(0, letters.length - 1);
+    onLetter(letters[i], animate: animate);
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Jump to letter',
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (d) => _at(d.localPosition.dy - 6, animate: true),
+      onVerticalDragStart: (d) => _at(d.localPosition.dy - 6),
+      onVerticalDragUpdate: (d) => _at(d.localPosition.dy - 6),
+      child: Container(
+        width: 24,
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        decoration: BoxDecoration(
+          color: const Color(0x0FFFFFFF),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0x14FFFFFF)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final l in letters)
+              SizedBox(
+                height: _h,
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 140),
+                    width: 18,
+                    height: 18,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: l == active ? const Color(0x33FFFFFF) : const Color(0x00FFFFFF),
+                    ),
+                    child: Text(
+                      l,
+                      style: PNFrost.style(
+                        10.5,
+                        FontWeight.w700,
+                        color: l == active ? PNFrost.text : PNFrost.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Banks as one glass card of rows.
+class _BankGroup extends StatelessWidget {
+  const _BankGroup({required this.banks, required this.onPick, this.query = ''});
+
+  final List<FrostInst> banks;
+  final ValueChanged<FrostInst> onPick;
+  final String query;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: PNFrost.cardBase,
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: const Color(0x1FFFFFFF)),
+    ),
+    child: Column(
+      children: [
+        for (var i = 0; i < banks.length; i++) ...[
+          if (i > 0) const Divider(height: 1, thickness: 1, indent: 62, color: Color(0x14FFFFFF)),
+          PNPressable(
+            onTap: () => onPick(banks[i]),
+            semanticLabel: banks[i].name,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              child: Row(
+                children: [
+                  FrostMono(banks[i].mono, banks[i].color, size: 36),
+                  const SizedBox(width: 12),
+                  Expanded(child: _Highlight(banks[i].name, query, style: PNFrost.style(15, FontWeight.w600))),
+                  const Icon(Icons.chevron_right_rounded, size: 20, color: PNFrost.textMuted),
+                ],
+              ),
+            ),
           ),
         ],
-        const SizedBox(height: 18),
-        FrostLabel(q.isEmpty ? 'All banks' : '${hits.length} found'),
-        const SizedBox(height: 10),
-        for (final b in hits) ...[
-          FrostOption(title: b.name, leading: FrostMono(b.mono, b.color, size: 36), onTap: () => widget.onPick(b)),
+      ],
+    ),
+  );
+}
+
+/// [text] with the part that matches [query] in full white, the rest softer.
+class _Highlight extends StatelessWidget {
+  const _Highlight(this.text, this.query, {required this.style});
+
+  final String text;
+  final String query;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final i = query.isEmpty ? -1 : text.toLowerCase().indexOf(query.toLowerCase());
+    if (i < 0) return Text(text, style: style, maxLines: 1, overflow: TextOverflow.ellipsis);
+    final soft = style.copyWith(color: PNFrost.textSoft, fontWeight: FontWeight.w500);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: text.substring(0, i), style: soft),
+          TextSpan(text: text.substring(i, i + query.length), style: style),
+          TextSpan(text: text.substring(i + query.length), style: soft),
+        ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
+class _NoBank extends StatelessWidget {
+  const _NoBank({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(24, 48, 24, 0),
+    child: Column(
+      children: [
+        const HugeIcon(icon: HugeIcons.strokeRoundedBank, size: 34, color: PNFrost.textMuted),
+        const SizedBox(height: 12),
+        Text('No bank found', style: PNFrost.style(17, FontWeight.w700)),
+        const SizedBox(height: 6),
+        Text(
+          'Nothing matches “$query”. Check the spelling, or type the routing number from their cheque book.',
+          textAlign: TextAlign.center,
+          style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textMuted),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The branch, typed: suggestions show up as the user types (name or
+/// routing number); no list to scroll. Editing a picked branch clears it.
+class FrostBranchField extends StatefulWidget {
+  const FrostBranchField({super.key, required this.bank, required this.value, required this.onChanged});
+
+  final FrostInst bank;
+  final FrostBranch? value;
+  final ValueChanged<FrostBranch?> onChanged;
+
+  @override
+  State<FrostBranchField> createState() => _FrostBranchFieldState();
+}
+
+class _FrostBranchFieldState extends State<FrostBranchField> {
+  late final _c = TextEditingController(text: widget.value?.name ?? '');
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _pick(FrostBranch b) {
+    _c.text = b.name;
+    widget.onChanged(b);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final picked = widget.value;
+    final q = _c.text.trim();
+    final hits = picked == null ? frostBranchSuggestions(widget.bank, q) : const <FrostBranch>[];
+    final note = PNFrost.style(12, FontWeight.w400, color: PNFrost.textMuted);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FrostField(
+          label: 'Branch',
+          controller: _c,
+          focusNode: _focus,
+          hint: 'Start typing, e.g. Gulshan',
+          caps: TextCapitalization.words,
+          action: TextInputAction.done,
+          onSubmitted: (_) {
+            if (picked == null && hits.isNotEmpty) _pick(hits.first);
+          },
+          trailing: picked != null
+              ? const Icon(Icons.check_circle_rounded, size: 20, color: Color(0xFF6FD39A))
+              : const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, size: 18, color: PNFrost.textMuted),
+          onChanged: (_) {
+            if (widget.value != null) widget.onChanged(null);
+            setState(() {});
+          },
+        ),
+        if (picked != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+            child: Text('Routing ${picked.routing}', style: note),
+          )
+        else if (q.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+            child: Text('Type the branch name or its routing number', style: note),
+          )
+        else if (hits.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+            child: Text('No ${widget.bank.label} branch matches “$q”', style: note),
+          )
+        else ...[
           const SizedBox(height: 8),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: PNFrost.cardBase,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0x1FFFFFFF)),
+            ),
+            child: Column(
+              children: [
+                for (var i = 0; i < hits.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, thickness: 1, indent: 46, color: Color(0x14FFFFFF)),
+                  PNPressable(
+                    onTap: () => _pick(hits[i]),
+                    semanticLabel: '${hits[i].name} branch',
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      child: Row(
+                        children: [
+                          const HugeIcon(icon: HugeIcons.strokeRoundedLocation01, size: 18, color: PNFrost.textSoft),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _Highlight(hits[i].name, q, style: PNFrost.style(14.5, FontWeight.w600)),
+                                const SizedBox(height: 1),
+                                Text('Routing ${hits[i].routing}', style: note),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ],
     );
   }
 }
 
-/// "Their account details": account number, branch, beneficiary name.
-class FrostAccountDetailsStep extends StatelessWidget {
+/// The account number, locked until a branch is picked.
+class FrostAccountField extends StatelessWidget {
+  const FrostAccountField({
+    super.key,
+    required this.controller,
+    required this.enabled,
+    required this.onChanged,
+    this.focusNode,
+  });
+
+  final TextEditingController controller;
+  final bool enabled;
+  final VoidCallback onChanged;
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = controller.text.length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        FrostField(
+          label: 'Account number',
+          controller: controller,
+          focusNode: focusNode,
+          enabled: enabled,
+          digits: true,
+          maxLength: 16,
+          hint: enabled ? 'e.g. 15010099007126' : 'Pick the branch first',
+          trailing: enabled
+              ? null
+              : const HugeIcon(icon: HugeIcons.strokeRoundedSquareLock02, size: 18, color: PNFrost.textMuted),
+          onChanged: (_) => onChanged(),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+          child: Text(
+            !enabled
+                ? 'Opens once the branch is set'
+                : n > 0 && n < 10
+                ? '${10 - n} more digits'
+                : '10–16 digits',
+            style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textMuted),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Focus [node] once the field it belongs to has been enabled (next frame).
+void frostFocusNext(FocusNode node) => WidgetsBinding.instance.addPostFrameCallback((_) => node.requestFocus());
+
+/// "Their account details": bank, branch (typed), account number (opens once
+/// the branch is set), then the beneficiary's name.
+class FrostAccountDetailsStep extends StatefulWidget {
   const FrostAccountDetailsStep({
     super.key,
     required this.bank,
@@ -144,82 +527,66 @@ class FrostAccountDetailsStep extends StatelessWidget {
   final FrostInst bank;
   final TextEditingController account;
   final TextEditingController name;
-  final String branch;
-  final ValueChanged<String> onBranch;
+  final FrostBranch? branch;
+  final ValueChanged<FrostBranch?> onBranch;
   final VoidCallback onChanged;
   final VoidCallback onChangeBank;
 
-  Future<void> _pickBranch(BuildContext context) async {
-    final b = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: const Color(0xFF0E1533),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Branch', style: PNFrost.style(18, FontWeight.w700)),
-              const SizedBox(height: 12),
-              for (final x in frostBranches) ...[
-                FrostOption(title: x, selected: x == branch, onTap: () => Navigator.pop(c, x)),
-                const SizedBox(height: 8),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-    if (b != null) onBranch(b);
+  @override
+  State<FrostAccountDetailsStep> createState() => _FrostAccountDetailsStepState();
+}
+
+class _FrostAccountDetailsStepState extends State<FrostAccountDetailsStep> {
+  final _acctFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _acctFocus.dispose();
+    super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) {
-    final n = account.text.length;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-      children: [
-        FrostH1('Their account details', sub: 'As it appears on their ${bank.name} account.'),
-        const SizedBox(height: 16),
-        FrostOption(
-          title: bank.name,
-          sub: 'Tap to change bank',
-          leading: FrostMono(bank.mono, bank.color, size: 36),
-          onTap: onChangeBank,
-        ),
-        const SizedBox(height: 10),
-        FrostField(
-          label: 'Account number',
-          controller: account,
-          digits: true,
-          maxLength: 16,
-          hint: 'e.g. 15010099007126',
-          onChanged: (_) => onChanged(),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
-          child: Text(
-            n > 0 && n < 10 ? '${10 - n} more digits' : '10–16 digits',
-            style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textMuted),
-          ),
-        ),
-        const SizedBox(height: 10),
-        FrostOption(
-          title: branch,
-          sub: 'Branch',
-          leading: const Icon(Icons.place_outlined, size: 20, color: PNFrost.textSoft),
-          trailing: const Icon(Icons.expand_more_rounded, size: 20, color: PNFrost.textMuted),
-          onTap: () => _pickBranch(context),
-        ),
-        const SizedBox(height: 10),
-        FrostField(label: 'Beneficiary name', controller: name, hint: 'Full name', onChanged: (_) => onChanged()),
-        const SizedBox(height: 12),
-        const FrostWarn('Check the name with them. Other banks can’t confirm it before you send.'),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => ListView(
+    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+    padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+    children: [
+      FrostH1('Their account details', sub: 'As it appears on their ${widget.bank.name} account.'),
+      const SizedBox(height: 16),
+      FrostOption(
+        title: widget.bank.name,
+        sub: 'Tap to change bank',
+        leading: FrostMono(widget.bank.mono, widget.bank.color, size: 36),
+        onTap: widget.onChangeBank,
+      ),
+      const SizedBox(height: 10),
+      FrostBranchField(
+        key: ValueKey(widget.bank.name),
+        bank: widget.bank,
+        value: widget.branch,
+        onChanged: (b) {
+          widget.onBranch(b);
+          if (b != null && widget.account.text.isEmpty) frostFocusNext(_acctFocus);
+        },
+      ),
+      const SizedBox(height: 10),
+      FrostAccountField(
+        controller: widget.account,
+        focusNode: _acctFocus,
+        enabled: widget.branch != null,
+        onChanged: widget.onChanged,
+      ),
+      const SizedBox(height: 10),
+      FrostField(
+        label: 'Beneficiary name',
+        controller: widget.name,
+        hint: 'Full name',
+        caps: TextCapitalization.words,
+        onChanged: (_) => widget.onChanged(),
+      ),
+      const SizedBox(height: 12),
+      const FrostWarn('Check the name with them. Other banks can’t confirm it before you send.'),
+    ],
+  );
 }
 
 /// "Which wallet?": nine MFS wallets.
@@ -255,7 +622,12 @@ class FrostWalletPickStep extends StatelessWidget {
                   children: [
                     FrostMono(w.mono, w.color, size: 42),
                     const SizedBox(height: 8),
-                    Text(w.name, style: PNFrost.style(12.5, FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(
+                      w.name,
+                      style: PNFrost.style(12.5, FontWeight.w600),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
                 ),
               ),
@@ -331,6 +703,7 @@ class FrostWalletNumberStep extends StatelessWidget {
   );
 }
 
+/// One of "Your banks": the logo badge and the bank's name.
 class _Tile extends StatelessWidget {
   const _Tile({required this.inst, required this.onTap});
 
@@ -343,9 +716,15 @@ class _Tile extends StatelessWidget {
     semanticLabel: inst.name,
     child: Column(
       children: [
-        FrostMono(inst.mono, inst.color, size: 48),
-        const SizedBox(height: 6),
-        Text(inst.label, style: PNFrost.style(12, FontWeight.w600)),
+        FrostMono(inst.mono, inst.color, size: 52),
+        const SizedBox(height: 8),
+        Text(
+          inst.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+          style: PNFrost.style(12.5, FontWeight.w600),
+        ),
       ],
     ),
   );
