@@ -19,9 +19,17 @@ class FrostFlowShell extends StatelessWidget {
     this.trail = const [],
     this.closes = false,
     this.cta,
+    this.center,
+    this.trailing,
   });
 
   final String title;
+
+  /// Replaces the centred title (a search field, say).
+  final Widget? center;
+
+  /// A round button on the right of the header, like [FrostHeaderButton].
+  final Widget? trailing;
 
   /// Back arrow, or a ✕ when [closes] (the first step).
   final VoidCallback onLeading;
@@ -53,7 +61,10 @@ class FrostFlowShell extends StatelessWidget {
                   alignment: Alignment.center,
                   fit: StackFit.expand,
                   children: [
-                    Center(child: Text(title, style: PNFrost.style(15, FontWeight.w600))),
+                    if (center != null)
+                      Padding(padding: const EdgeInsets.fromLTRB(60, 4, 60, 4), child: center)
+                    else
+                      Center(child: Text(title, style: PNFrost.style(15, FontWeight.w600))),
                     Positioned(
                       left: 16,
                       top: 4,
@@ -63,6 +74,7 @@ class FrostFlowShell extends StatelessWidget {
                         onTap: onLeading,
                       ),
                     ),
+                    if (trailing != null) Positioned(right: 16, top: 4, child: trailing!),
                   ],
                 ),
               ),
@@ -172,8 +184,13 @@ class _Glow extends StatelessWidget {
   }
 }
 
+/// The round glass button used in the header (back, close, search).
+class FrostHeaderButton extends _RoundButton {
+  const FrostHeaderButton({super.key, required super.icon, required super.label, required super.onTap});
+}
+
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.label, required this.onTap});
+  const _RoundButton({super.key, required this.icon, required this.label, required this.onTap});
 
   final List<List<dynamic>> icon;
   final String label;

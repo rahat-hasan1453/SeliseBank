@@ -10,6 +10,8 @@ import '../../design_system/design_system.dart';
 import '../addmoney/frost/frost_add_data.dart';
 import '../addmoney/frost/frost_add_page.dart';
 import '../bills/frost/frost_bill_page.dart';
+import '../history/frost_history_data.dart';
+import '../history/frost_history_page.dart';
 import '../scan/frost/frost_scan_page.dart';
 import '../topup/frost/frost_recharge_page.dart';
 import '../transfer/frost/frost_transfer_page.dart';
@@ -167,7 +169,26 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
       FrostBillPage.open(context, category: name.substring(9));
       return;
     }
+    // "<Service> history" from the More panel opens the common history page,
+    // already filtered to that service.
+    if (name.endsWith(' history')) {
+      final svc = name.substring(0, name.length - 8);
+      final type = switch (svc) {
+        'Fund Transfer' => HType.transfer,
+        'Payments' => HType.payment,
+        'Add money' => HType.addMoney,
+        'Top up' => HType.topUp,
+        'Card payment' => HType.card,
+        'FDR' => HType.fdr,
+        'DPS' => HType.dps,
+        _ => null,
+      };
+      FrostHistoryPage.open(context, type: type, period: HPeriod.d30);
+      return;
+    }
     switch (name) {
+      case 'Income vs Expense':
+        FrostHistoryPage.open(context, period: HPeriod.thisMonth);
       case 'Scan & Pay':
         setState(() => _scanTab = true);
       case 'Home':
