@@ -3,8 +3,11 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../../design_system/design_system.dart';
+import '../../beneficiary/frost_bene_data.dart';
+import 'frost_other_steps.dart';
 import 'frost_transfer_data.dart';
 import 'frost_transfer_money.dart';
+import 'frost_verify_sheet.dart';
 import 'frost_who_step.dart';
 
 /// Step 5 · Done (Figma 17): the money has gone. A full screen of its own,
@@ -39,7 +42,54 @@ class FrostDoneStep extends StatefulWidget {
 }
 
 class _FrostDoneStepState extends State<FrostDoneStep> {
-  late bool _fav = widget.to.starred;
+  /// Saved already? Then the box stars them; if not, it saves them as a
+  /// beneficiary (after a code, like any new beneficiary).
+  late FrostBene? _bene = frostBenes.forPerson(widget.to);
+  late final bool _wasSaved = _bene != null;
+
+  bool get _fav => _wasSaved ? _bene?.fav ?? false : _bene != null;
+
+  Future<void> _toggle() async {
+    final b = _bene;
+    if (_wasSaved) {
+      if (b == null) return;
+      final n = b.copyWith(fav: !b.fav);
+      frostBenes.update(n);
+      setState(() => _bene = n);
+      return;
+    }
+    if (b != null) {
+      frostBenes.remove(b);
+      setState(() => _bene = null);
+      return;
+    }
+    final ok = await showFrostVerifySheet(context, verb: 'save');
+    if (ok != true || !mounted) return;
+    final p = widget.to;
+    final kind = p.card
+        ? BeneKind.card
+        : p.wallet
+        ? BeneKind.wallet
+        : p.bank != null
+        ? BeneKind.otherBank
+        : BeneKind.own;
+    final inst = p.bank == null ? null : [...frostAllBanks, ...frostWallets].where((x) => x.name == p.bank).firstOrNull;
+    setState(
+      () => _bene = frostBenes.add(
+        FrostBene(
+          id: 'new',
+          kind: kind,
+          name: p.name,
+          number: p.account,
+          photo: p.photo,
+          inst: inst,
+          branch: kind == BeneKind.otherBank ? p.branch : null,
+          cardType: kind == BeneKind.card ? 'Debit' : null,
+        ),
+      ),
+    );
+    showPNToast(context, '${p.short} saved to beneficiaries');
+  }
 
   String get _stamp {
     const m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -170,20 +220,22 @@ class _FrostDoneStepState extends State<FrostDoneStep> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Save ${widget.to.short} to favourites',
+                                  _wasSaved
+                                      ? 'Add ${widget.to.short} to favourites'
+                                      : 'Save ${widget.to.short} as a beneficiary',
                                   style: PNFrost.style(13.5, FontWeight.w600),
                                 ),
                                 const SizedBox(height: 1),
                                 Text(
-                                  'Send again in one tap next time',
+                                  _wasSaved ? 'Show them first next time' : 'Send again in one tap next time',
                                   style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted),
                                 ),
                               ],
                             ),
                           ),
                           PNPressable(
-                            onTap: () => setState(() => _fav = !_fav),
-                            semanticLabel: 'Save to favourites',
+                            onTap: _toggle,
+                            semanticLabel: _wasSaved ? 'Add to favourites' : 'Save as a beneficiary',
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 180),
                               width: 26,
@@ -196,9 +248,7 @@ class _FrostDoneStepState extends State<FrostDoneStep> {
                                   width: 1.5,
                                 ),
                               ),
-                              child: _fav
-                                  ? const Icon(Icons.check_rounded, size: 18, color: Color(0xFF0A1440))
-                                  : null,
+                              child: _fav ? const Icon(Icons.check_rounded, size: 18, color: Color(0xFF0A1440)) : null,
                             ),
                           ),
                         ],
@@ -239,12 +289,16 @@ class _Row extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 11),
-      decoration: BoxDecoration(border: top ? const Border(top: BorderSide(color: Color(0x14FFFFFF))) : null),
+      decoration: BoxDecoration(
+        border: top ? const Border(top: BorderSide(color: Color(0x14FFFFFF))) : null,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: PNFrost.style(12.5, FontWeight.w400, color: PNFrost.textMuted)),
-          Flexible(child: Text(value, style: PNFrost.style(12.5, FontWeight.w600), textAlign: TextAlign.right)),
+          Flexible(
+            child: Text(value, style: PNFrost.style(12.5, FontWeight.w600), textAlign: TextAlign.right),
+          ),
         ],
       ),
     );
@@ -273,7 +327,9 @@ class _Action extends StatelessWidget {
               color: const Color(0x14FFFFFF),
               border: Border.all(color: const Color(0x26FFFFFF)),
             ),
-            child: Center(child: HugeIcon(icon: icon, size: 19, color: PNFrost.text)),
+            child: Center(
+              child: HugeIcon(icon: icon, size: 19, color: PNFrost.text),
+            ),
           ),
           const SizedBox(height: 6),
           Text(label, style: PNFrost.style(11.5, FontWeight.w500, color: PNFrost.textSoft)),

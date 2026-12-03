@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../../brand/brand_config.dart';
 import '../../../design_system/design_system.dart';
+import '../../beneficiary/frost_bene_page.dart';
 import '../qr_scanner.dart';
 import 'frost_transfer_data.dart';
 
@@ -34,7 +35,9 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
   Future<void> _scan() async {
     final q = await showQrScanner(context);
     if (q == null || !mounted) return;
-    final p = lookupAccount(q.account) ?? FrostPerson(name: q.name ?? q.account, short: q.name?.split(' ').first ?? '', account: q.account);
+    final p =
+        lookupAccount(q.account) ??
+        FrostPerson(name: q.name ?? q.account, short: q.name?.split(' ').first ?? '', account: q.account);
     widget.onPick(p);
   }
 
@@ -49,11 +52,7 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
       children: [
         Text('Who are you sending to?', style: PNFrost.style(24, FontWeight.w700)),
         const SizedBox(height: 18),
-        _SearchField(
-          controller: _field,
-          onChanged: (v) => setState(() => _q = v),
-          onScan: _scan,
-        ),
+        _SearchField(controller: _field, onChanged: (v) => setState(() => _q = v), onScan: _scan),
         if (found != null) ...[
           const SizedBox(height: 14),
           _FoundCard(person: found, onTap: () => widget.onPick(found)),
@@ -74,7 +73,23 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
           ),
         ),
         const SizedBox(height: 18),
-        const _Label('Saved beneficiaries'),
+        Row(
+          children: [
+            const _Label('Saved beneficiaries'),
+            const Spacer(),
+            PNPressable(
+              onTap: () async {
+                await FrostBenePage.open(context);
+                if (mounted) setState(() {});
+              },
+              semanticLabel: 'Manage beneficiaries',
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Text('Manage', style: PNFrost.style(12.5, FontWeight.w600, color: const Color(0xFF9DB8FF))),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 10),
         if (saved.isEmpty)
           Padding(
@@ -175,7 +190,10 @@ class FrostAvatar extends StatelessWidget {
       child: person.photo != null
           ? Image.asset(person.photo!, fit: BoxFit.cover, filterQuality: FilterQuality.high)
           : Center(
-              child: Text(person.initials, style: PNFrost.style(size * 0.3, FontWeight.w600, color: const Color(0xFFDCE4FF))),
+              child: Text(
+                person.initials,
+                style: PNFrost.style(size * 0.3, FontWeight.w600, color: const Color(0xFFDCE4FF)),
+              ),
             ),
     );
   }

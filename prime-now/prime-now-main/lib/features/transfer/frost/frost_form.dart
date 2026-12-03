@@ -1,5 +1,8 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hugeicons/hugeicons.dart';
 import 'package:lottie/lottie.dart';
 
 import '../../../design_system/design_system.dart';
@@ -145,9 +148,17 @@ class FrostField extends StatelessWidget {
     this.focusNode,
     this.caps = TextCapitalization.none,
     this.formatters = const [],
+    this.enabled = true,
+    this.action,
+    this.onSubmitted,
   });
 
   final String label;
+
+  /// Off: dimmed and can't be typed in (e.g. account number before a branch).
+  final bool enabled;
+  final TextInputAction? action;
+  final ValueChanged<String>? onSubmitted;
   final TextEditingController controller;
   final bool obscure;
   final FocusNode? focusNode;
@@ -164,44 +175,51 @@ class FrostField extends StatelessWidget {
   final bool autofocus;
 
   @override
-  Widget build(BuildContext context) => FrostCard(
-    padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-    child: Row(
-      children: [
-        if (prefix != null) ...[prefix!, const SizedBox(width: 10)],
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: PNFrost.style(11.5, FontWeight.w500, color: PNFrost.textMuted)),
-              const SizedBox(height: 4),
-              TextField(
-                controller: controller,
-                onChanged: onChanged,
-                autofocus: autofocus,
-                focusNode: focusNode,
-                obscureText: obscure,
-                textCapitalization: caps,
-                cursorColor: PNFrost.text,
-                keyboardType: digits ? TextInputType.number : TextInputType.text,
-                inputFormatters: [
-                  if (digits) FilteringTextInputFormatter.digitsOnly,
-                  if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
-                  ...formatters,
-                ],
-                style: PNFrost.style(16, FontWeight.w600),
-                decoration: InputDecoration(
-                  isCollapsed: true,
-                  border: InputBorder.none,
-                  hintText: hint,
-                  hintStyle: PNFrost.style(16, FontWeight.w400, color: const Color(0x55FFFFFF)),
+  Widget build(BuildContext context) => AnimatedOpacity(
+    duration: const Duration(milliseconds: 180),
+    opacity: enabled ? 1 : 0.4,
+    child: FrostCard(
+      padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+      child: Row(
+        children: [
+          if (prefix != null) ...[prefix!, const SizedBox(width: 10)],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: PNFrost.style(11.5, FontWeight.w500, color: PNFrost.textMuted)),
+                const SizedBox(height: 4),
+                TextField(
+                  controller: controller,
+                  onChanged: onChanged,
+                  onSubmitted: onSubmitted,
+                  textInputAction: action,
+                  enabled: enabled,
+                  autofocus: autofocus,
+                  focusNode: focusNode,
+                  obscureText: obscure,
+                  textCapitalization: caps,
+                  cursorColor: PNFrost.text,
+                  keyboardType: digits ? TextInputType.number : TextInputType.text,
+                  inputFormatters: [
+                    if (digits) FilteringTextInputFormatter.digitsOnly,
+                    if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+                    ...formatters,
+                  ],
+                  style: PNFrost.style(16, FontWeight.w600),
+                  decoration: InputDecoration(
+                    isCollapsed: true,
+                    border: InputBorder.none,
+                    hintText: hint,
+                    hintStyle: PNFrost.style(16, FontWeight.w400, color: const Color(0x55FFFFFF)),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        ?trailing,
-      ],
+          ?trailing,
+        ],
+      ),
     ),
   );
 }
@@ -221,7 +239,9 @@ class FrostWarn extends StatelessWidget {
       children: [
         const Icon(Icons.warning_amber_rounded, size: 18, color: Color(0xFFF5B14C)),
         const SizedBox(width: 10),
-        Expanded(child: Text(text, style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textSoft))),
+        Expanded(
+          child: Text(text, style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textSoft)),
+        ),
       ],
     ),
   );
@@ -251,7 +271,10 @@ class FrostChoice extends StatelessWidget {
               borderRadius: BorderRadius.circular(19),
               border: Border.all(color: o == value ? const Color(0xFF9DB8FF) : const Color(0x1FFFFFFF)),
             ),
-            child: Text(o, style: PNFrost.style(13.5, FontWeight.w600, color: o == value ? const Color(0xFFDCE4FF) : PNFrost.text)),
+            child: Text(
+              o,
+              style: PNFrost.style(13.5, FontWeight.w600, color: o == value ? const Color(0xFFDCE4FF) : PNFrost.text),
+            ),
           ),
         ),
     ],
@@ -300,10 +323,7 @@ class FrostDoneScreen extends StatelessWidget {
             height: 380,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: Alignment(0, -0.6),
-                  colors: [Color(0x663CC765), Color(0x00040716)],
-                ),
+                gradient: RadialGradient(center: Alignment(0, -0.6), colors: [Color(0x663CC765), Color(0x00040716)]),
               ),
             ),
           ),
@@ -440,5 +460,63 @@ class FrostToggleRow extends StatelessWidget {
     title: title,
     sub: sub,
     trailing: Switch.adaptive(value: value, onChanged: onChanged, activeTrackColor: const Color(0xFF4C7DFF)),
+  );
+}
+
+/// The glass search pill (Beneficiaries, Which bank?).
+class FrostSearch extends StatelessWidget {
+  const FrostSearch({super.key, required this.controller, required this.hint, required this.onChanged});
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(26),
+    child: BackdropFilter(
+      filter: ui.ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+      child: Container(
+        height: 52,
+        padding: const EdgeInsets.only(left: 16, right: 12),
+        decoration: BoxDecoration(
+          color: const Color(0x14FFFFFF),
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(color: const Color(0x26FFFFFF)),
+        ),
+        child: Row(
+          children: [
+            const HugeIcon(icon: HugeIcons.strokeRoundedSearch01, size: 18, color: PNFrost.textMuted),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: controller,
+                onChanged: onChanged,
+                autocorrect: false,
+                enableSuggestions: false,
+                style: PNFrost.style(15, FontWeight.w500),
+                cursorColor: PNFrost.text,
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  border: InputBorder.none,
+                  hintText: hint,
+                  hintStyle: PNFrost.style(15, FontWeight.w400, color: const Color(0x66FFFFFF)),
+                ),
+              ),
+            ),
+            if (controller.text.isNotEmpty)
+              PNPressable(
+                onTap: () {
+                  controller.clear();
+                  onChanged('');
+                },
+                semanticLabel: 'Clear search',
+                child: const Icon(Icons.close_rounded, size: 18, color: PNFrost.textMuted),
+              ),
+          ],
+        ),
+      ),
+    ),
   );
 }

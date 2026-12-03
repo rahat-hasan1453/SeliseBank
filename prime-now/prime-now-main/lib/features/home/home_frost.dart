@@ -9,6 +9,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../design_system/design_system.dart';
 import '../addmoney/frost/frost_add_data.dart';
 import '../addmoney/frost/frost_add_page.dart';
+import '../beneficiary/frost_bene_page.dart';
 import '../bills/frost/frost_bill_page.dart';
 import '../history/frost_history_data.dart';
 import '../history/frost_history_page.dart';
@@ -196,6 +197,8 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
       case 'Fund Transfer':
       case 'My bank accounts':
         FrostTransferPage.open(context);
+      case 'Beneficiaries':
+        FrostBenePage.open(context);
       case 'Own Accounts':
         FrostTransferPage.open(context, title: 'Own accounts');
       case 'Other Banks':

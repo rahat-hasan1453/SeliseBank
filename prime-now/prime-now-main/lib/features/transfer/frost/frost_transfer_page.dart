@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design_system/design_system.dart';
 import 'frost_amount_step.dart';
+import 'frost_bank_directory.dart';
 import 'frost_done_step.dart';
 import 'frost_flow_shell.dart';
 import 'frost_form.dart';
@@ -23,23 +24,28 @@ enum _Step { bank, details, wallet, number, who, amount, review, done }
 /// Other bank: Bank → Account details → How much → Review → Verify → Done.
 /// Wallet: Wallet → Number → How much → Review → Verify → Done.
 class FrostTransferPage extends StatefulWidget {
-  const FrostTransferPage({super.key, this.title = 'My bank accounts', this.mode = FrostTransferMode.own});
+  const FrostTransferPage({super.key, this.title = 'My bank accounts', this.mode = FrostTransferMode.own, this.to});
 
   final String title;
   final FrostTransferMode mode;
+
+  /// A saved beneficiary: the flow starts at How much?, and their chip at
+  /// the head of the trail goes back to where they were picked.
+  final FrostPerson? to;
 
   /// Opens the flow over the current screen.
   static Future<void> open(
     BuildContext context, {
     String title = 'My bank accounts',
     FrostTransferMode mode = FrostTransferMode.own,
+    FrostPerson? to,
   }) {
     return Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
         opaque: true,
         transitionDuration: const Duration(milliseconds: 380),
         reverseTransitionDuration: const Duration(milliseconds: 260),
-        pageBuilder: (_, _, _) => FrostTransferPage(title: title, mode: mode),
+        pageBuilder: (_, _, _) => FrostTransferPage(title: title, mode: mode, to: to),
         transitionsBuilder: (_, a, _, child) {
           final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
           return FadeTransition(
@@ -61,10 +67,10 @@ class FrostTransferPage extends StatefulWidget {
 class _FrostTransferPageState extends State<FrostTransferPage> {
   late FrostTransferMode _mode = widget.mode;
   late _Step _step = _path.first;
-  FrostPerson? _to;
+  late FrostPerson? _to = widget.to;
   FrostInst? _bank, _wallet;
   final _acct = TextEditingController(), _name = TextEditingController(), _number = TextEditingController();
-  String _branch = frostBranches.first;
+  FrostBranch? _branch;
   bool _beftn = false;
   int _amount = 0;
   FrostAccount? _from;
@@ -72,17 +78,19 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   String _ref = '';
   DateTime _when = DateTime.now();
 
-  List<_Step> get _path => switch (_mode) {
-    FrostTransferMode.own => const [_Step.who, _Step.amount, _Step.review],
-    FrostTransferMode.otherBank => const [_Step.bank, _Step.details, _Step.amount, _Step.review],
-    FrostTransferMode.wallet => const [_Step.wallet, _Step.number, _Step.amount, _Step.review],
-  };
+  List<_Step> get _path => widget.to != null
+      ? const [_Step.amount, _Step.review]
+      : switch (_mode) {
+          FrostTransferMode.own => const [_Step.who, _Step.amount, _Step.review],
+          FrostTransferMode.otherBank => const [_Step.bank, _Step.details, _Step.amount, _Step.review],
+          FrostTransferMode.wallet => const [_Step.wallet, _Step.number, _Step.amount, _Step.review],
+        };
 
   int _fee(int amount) =>
       _beftn && _mode == FrostTransferMode.otherBank ? 0 : (_to?.fee(amount) ?? transferFee(amount));
   int get _need => _amount + _fee(_amount);
   bool get _canReview => _amount > 0 && _from != null && _need <= _from!.balance;
-  bool get _detailsOk => _acct.text.length >= 10 && _name.text.trim().isNotEmpty;
+  bool get _detailsOk => _branch != null && _acct.text.length >= 10 && _name.text.trim().isNotEmpty;
   bool get _numberOk => RegExp(r'^01[3-9]\d{8}$').hasMatch(_number.text);
 
   @override
@@ -179,11 +187,13 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
         leading: FrostMono(_wallet!.mono, _wallet!.color, size: 22),
         onTap: () => _go(s),
       ),
-      _Step.details || _Step.number => FrostTrailChip(
-        label: '··${to!.account.substring(to.account.length - 4)}',
+      _Step.details ||
+      _Step.number => FrostTrailChip(label: '··${to!.account.substring(to.account.length - 4)}', onTap: () => _go(s)),
+      _Step.who => FrostTrailChip(
+        label: to!.short,
+        leading: FrostAvatar(person: to, size: 22),
         onTap: () => _go(s),
       ),
-      _Step.who => FrostTrailChip(label: to!.short, leading: FrostAvatar(person: to, size: 22), onTap: () => _go(s)),
       _ => FrostTrailChip(label: '৳${fmtTaka(_amount)}', onTap: () => _go(s)),
     };
   }
@@ -226,6 +236,12 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
         closes: i == 0,
         onLeading: _back,
         trail: [
+          if (widget.to != null)
+            FrostTrailChip(
+              label: widget.to!.short,
+              leading: FrostAvatar(person: widget.to!, size: 22),
+              onTap: () => Navigator.of(context).pop(),
+            ),
           for (final s in path.take(i)) _doneChip(s),
           FrostTrailChip.now(label: _nowLabel(_step)),
           for (final s in path.skip(i + 1)) FrostTrailChip.next(label: _nextLabel(s)),
@@ -237,7 +253,15 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
             enabled: _detailsOk,
             onTap: () {
               final n = _name.text.trim();
-              _toAmount(FrostPerson(name: n, short: n.split(' ').first, account: _acct.text, bank: _bank!.name));
+              _toAmount(
+                FrostPerson(
+                  name: n,
+                  short: n.split(' ').first,
+                  account: _acct.text,
+                  bank: _bank!.name,
+                  branch: _branch!.text,
+                ),
+              );
             },
           ),
           _Step.number => FrostCta(
@@ -261,6 +285,10 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
             _Step.bank => FrostBankPickStep(
               key: const ValueKey('bank'),
               onPick: (b) {
+                if (b != _bank) {
+                  _branch = null;
+                  _acct.clear();
+                }
                 _bank = b;
                 _go(_Step.details);
               },

@@ -20,12 +20,7 @@ import 'frost_nav_glyphs.dart';
 /// oval arc of icons is shown on the sheet; drag the arc (or tap an icon) to
 /// turn it. Search flows out of More.
 class FrostNav extends StatefulWidget {
-  const FrostNav({
-    super.key,
-    required this.onTap,
-    this.controller,
-    this.scanActive = false,
-  });
+  const FrostNav({super.key, required this.onTap, this.controller, this.scanActive = false});
 
   /// Taps on things that don't navigate yet.
   final ValueChanged<String> onTap;
@@ -57,9 +52,7 @@ class FrostNavController {
 // ── Spec values (mtb-neo-home-v22.html) ─────────────────────────────────────
 
 const _ok = 4; // services 0–3 are live; the rest show "coming soon"
-const _rx = 170.0,
-    _ry = 92.0,
-    _cy = 136.0; // the oval arc (Figma ellipse 340×184)
+const _rx = 170.0, _ry = 92.0, _cy = 136.0; // the oval arc (Figma ellipse 340×184)
 const _step = .5; // radians per slot
 const _px = _rx * _step; // drag distance per slot
 const _panelMax = 402.0;
@@ -104,15 +97,7 @@ class _Key {
 }
 
 class _Chip {
-  const _Chip(
-    this.label,
-    this.name,
-    this.sub, {
-    this.asset,
-    this.icon,
-    this.trailing,
-    this.amount = false,
-  });
+  const _Chip(this.label, this.name, this.sub, {this.asset, this.icon, this.trailing, this.amount = false});
   final String label; // shown on the chip
   final String name; // what tapping it opens
   final String sub; // subtitle in search
@@ -128,6 +113,7 @@ class _Svc {
     this.color, {
     this.keys = const [],
     this.sched,
+    this.manage,
     this.schedIcon = 'calendar-time',
     this.count = 0,
     this.sec = '',
@@ -138,6 +124,9 @@ class _Svc {
   final String color; // hex
   final List<_Key> keys;
   final String? sched;
+
+  /// A pill between History and [sched] (Fund Transfer's "Beneficiaries").
+  final String? manage;
   final String schedIcon;
   final int count;
   final String sec;
@@ -162,45 +151,16 @@ final List<_Svc> _svcs = [
       _Key('wallet', 'MFS Wallets'),
     ],
     sched: 'Scheduled transfers',
+    manage: 'Beneficiaries',
     count: 2,
     sec: 'Favourites',
     chips: [
-      _Chip(
-        'Sonia',
-        'Sonia Khan',
-        'NCC',
-        asset: _avSK,
-        trailing: 'building-bank',
-      ),
-      _Chip(
-        'Minhaz',
-        'Minhaz Chowdhury',
-        'bKash',
-        asset: _avMC,
-        trailing: 'wallet',
-      ),
-      _Chip(
-        'Sarah',
-        'Sarah Thompson',
-        'City Bank',
-        asset: _avST,
-        trailing: 'building-community',
-      ),
+      _Chip('Sonia', 'Sonia Khan', 'NCC', asset: _avSK, trailing: 'building-bank'),
+      _Chip('Minhaz', 'Minhaz Chowdhury', 'bKash', asset: _avMC, trailing: 'wallet'),
+      _Chip('Sarah', 'Sarah Thompson', 'City Bank', asset: _avST, trailing: 'building-community'),
       _Chip('Emily', 'Emily Zhang', 'Nagad', asset: _avEZ, trailing: 'wallet'),
-      _Chip(
-        'Savings',
-        'My Savings',
-        'Own account',
-        icon: 'building-bank',
-        trailing: 'arrows-left-right',
-      ),
-      _Chip(
-        'Rafi',
-        'Rafi Hasan',
-        'NCC',
-        asset: _avRH,
-        trailing: 'building-bank',
-      ),
+      _Chip('Savings', 'My Savings', 'Own account', icon: 'building-bank', trailing: 'arrows-left-right'),
+      _Chip('Rafi', 'Rafi Hasan', 'NCC', asset: _avRH, trailing: 'building-bank'),
     ],
   ),
   const _Svc(
@@ -230,10 +190,7 @@ final List<_Svc> _svcs = [
   _Svc(
     'Add Money',
     '#2EB84F',
-    keys: const [
-      _Key('building-bank', kBrandBank),
-      _Key('brand-visa', 'Another bank'),
-    ],
+    keys: const [_Key('building-bank', kBrandBank), _Key('brand-visa', 'Another bank')],
     sched: 'Saved cards',
     schedIcon: 'brand-visa',
     sec: 'Quick amounts',
@@ -245,68 +202,26 @@ final List<_Svc> _svcs = [
   const _Svc(
     'Recharge',
     '#F08A24',
-    keys: [
-      _Key('user', 'My Number'),
-      _Key('dialpad', 'Enter Number'),
-      _Key('address-book', 'Contacts'),
-    ],
+    keys: [_Key('user', 'My Number'), _Key('dialpad', 'Enter Number'), _Key('address-book', 'Contacts')],
     sched: 'Scheduled recharges',
     sec: 'Recent numbers',
     chips: [
-      _Chip(
-        'Sonia',
-        'Sonia Khan',
-        'Recent number',
-        asset: _avSK,
-        trailing: 'device-mobile',
-      ),
-      _Chip(
-        'Minhaz',
-        'Minhaz Chowdhury',
-        'Recent number',
-        asset: _avMC,
-        trailing: 'device-mobile',
-      ),
-      _Chip(
-        'Sarah',
-        'Sarah Thompson',
-        'Recent number',
-        asset: _avST,
-        trailing: 'device-mobile',
-      ),
-      _Chip(
-        'Emily',
-        'Emily Zhang',
-        'Recent number',
-        asset: _avEZ,
-        trailing: 'device-mobile',
-      ),
+      _Chip('Sonia', 'Sonia Khan', 'Recent number', asset: _avSK, trailing: 'device-mobile'),
+      _Chip('Minhaz', 'Minhaz Chowdhury', 'Recent number', asset: _avMC, trailing: 'device-mobile'),
+      _Chip('Sarah', 'Sarah Thompson', 'Recent number', asset: _avST, trailing: 'device-mobile'),
+      _Chip('Emily', 'Emily Zhang', 'Recent number', asset: _avEZ, trailing: 'device-mobile'),
     ],
   ),
-  const _Svc(
-    'Cards',
-    '#4A5070',
-    actions: ['Pay card bill', 'Freeze card', 'Set limits'],
-  ),
+  const _Svc('Cards', '#4A5070', actions: ['Pay card bill', 'Freeze card', 'Set limits']),
   const _Svc('FDR', '#4A5070', actions: ['Open FDR', 'My FDRs', 'FDR rates']),
   const _Svc('DPS', '#4A5070', actions: ['Open DPS', 'My DPS', 'Installments']),
   const _Svc('Loan', '#4A5070', actions: ['Apply', 'My loans', 'Pay EMI']),
-  const _Svc(
-    'Statements',
-    '#4A5070',
-    actions: ['This month', 'Tax certificate'],
-  ),
+  const _Svc('Statements', '#4A5070', actions: ['This month', 'Tax certificate']),
   const _Svc('Cheque', '#4A5070', actions: ['Request book', 'Stop cheque']),
 ];
 
 /// Home cards open the panel on these services.
-const _homeCards = {
-  'Fund Transfer': 0,
-  'Payments': 1,
-  'Add money': 2,
-  'Top up': 3,
-  'Card payment': 4,
-};
+const _homeCards = {'Fund Transfer': 0, 'Payments': 1, 'Add money': 2, 'Top up': 3, 'Card payment': 4};
 
 /// Keys that start a flow after their press animation (160 ms).
 /// The canvas's "NCC Bank Accounts": the brand's own name, never a written one.
@@ -327,16 +242,7 @@ const _flowKeys = {
 };
 
 /// Bill keys open the biller list on their own category.
-const _billKeys = {
-  'Electricity',
-  'Gas',
-  'Water',
-  'Internet & TV',
-  'Phone',
-  'Education',
-  'Insurance',
-  'Credit card',
-};
+const _billKeys = {'Electricity', 'Gas', 'Water', 'Internet & TV', 'Phone', 'Education', 'Insurance', 'Credit card'};
 
 /// Search words that point at a service.
 const _alias = {
@@ -380,26 +286,14 @@ final List<_Hit> _index = () {
 
 List<_Hit> _find(String t) {
   final r = _index
-      .where(
-        (x) =>
-            x.label.toLowerCase().contains(t) ||
-            (x.sub.toLowerCase().contains(t) && x.act != null),
-      )
+      .where((x) => x.label.toLowerCase().contains(t) || (x.sub.toLowerCase().contains(t) && x.act != null))
       .toList();
   for (final e in _alias.entries) {
     if (e.key.contains(t) && !r.any((x) => x.si == e.value && x.act == null)) {
-      r.add(
-        _Hit(
-          e.value,
-          null,
-          _svcs[e.value].name,
-          'Service · matches “${e.key}”',
-        ),
-      );
+      r.add(_Hit(e.value, null, _svcs[e.value].name, 'Service · matches “${e.key}”'));
     }
   }
-  int rank(_Hit x) =>
-      (x.si >= _ok ? 2 : 0) + (x.label.toLowerCase().startsWith(t) ? 0 : 1);
+  int rank(_Hit x) => (x.si >= _ok ? 2 : 0) + (x.label.toLowerCase().startsWith(t) ? 0 : 1);
   final order = List.generate(r.length, (i) => i)
     ..sort((a, b) {
       final d = rank(r[a]) - rank(r[b]);
@@ -476,11 +370,7 @@ String _arcSvg(int i, String k) {
     _ => 'fill="none" stroke="$k"',
   };
   final g = frostArcGlyphs[i];
-  return _svg(
-    'stroke-linecap="butt" stroke-linejoin="round" stroke-width="1.8"',
-    [g[0], g[2], g[1]],
-    attr,
-  );
+  return _svg('stroke-linecap="butt" stroke-linejoin="round" stroke-width="1.8"', [g[0], g[2], g[1]], attr);
 }
 
 /// A "glow" glyph in the service colour (search rows and the fly).
@@ -491,11 +381,7 @@ String _glyphSvg(int i, String c) {
     _ => 'fill="none" stroke="#060810" stroke-opacity="0.78" stroke-width="2"',
   };
   final g = frostGlyphs[i];
-  return _svg('stroke-linecap="round" stroke-linejoin="round"', [
-    g[0],
-    g[2],
-    g[1],
-  ], attr);
+  return _svg('stroke-linecap="round" stroke-linejoin="round"', [g[0], g[2], g[1]], attr);
 }
 
 String _svg(String group, List<String> parts, String Function(Match) attr) {
@@ -542,8 +428,7 @@ List<double> _dimMatrix(double t) {
   ];
 }
 
-TextStyle _labelStyle(Color c) =>
-    PNFrost.style(15, FontWeight.w600, color: c, tracking: -.1);
+TextStyle _labelStyle(Color c) => PNFrost.style(15, FontWeight.w600, color: c, tracking: -.1);
 
 double _textW(String s, TextStyle style) => (TextPainter(
   text: TextSpan(text: s, style: style),
@@ -557,8 +442,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   bool _sheetOn = false; // laid out until the close fade ends
   /// How far the panel is expanded, 0 (compact) to 1 (full). Drags move it
   /// with the finger; on release it springs to the nearer end.
-  late final AnimationController _ext = AnimationController(vsync: this)
-    ..addListener(() => setState(() {}));
+  late final AnimationController _ext = AnimationController(vsync: this)..addListener(() => setState(() {}));
   bool get _full => _ext.value > .5;
   static const _grow = 830.0 - 568.0; // full minus compact panel height
 
@@ -664,8 +548,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
 
   double _clamp(double v) => v.clamp(0.0, _ok - 1.0);
 
-  double _rubber(double p) =>
-      p < 0 ? p * .3 : (p > _ok - 1 ? _ok - 1 + (p - _ok + 1) * .3 : p);
+  double _rubber(double p) => p < 0 ? p * .3 : (p > _ok - 1 ? _ok - 1 + (p - _ok + 1) * .3 : p);
 
   void _settle([double k = .12]) {
     _target = _clamp(_target.roundToDouble());
@@ -790,12 +673,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   void _doHit(String act) {
     final ctx = _itemKeys[act]?.currentContext;
     if (ctx == null) return;
-    Scrollable.ensureVisible(
-      ctx,
-      alignment: .5,
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeInOut,
-    );
+    Scrollable.ensureVisible(ctx, alignment: .5, duration: const Duration(milliseconds: 350), curve: Curves.easeInOut);
     _later(250, () {
       setState(() => _hit = act);
       _hitCtl.forward(from: 0);
@@ -822,17 +700,12 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     final nav = _navKey.currentContext?.findRenderObject() as RenderBox?;
     final icon = iconKey.currentContext?.findRenderObject() as RenderBox?;
     if (nav != null && icon != null) {
-      final from =
-          nav.globalToLocal(icon.localToGlobal(Offset.zero)) & icon.size;
+      final from = nav.globalToLocal(icon.localToGlobal(Offset.zero)) & icon.size;
       final arcTop = 350.0 + _grow * _ext.value;
       setState(() {
         _flySi = r.si;
         _flyFrom = from;
-        _flyTo = Rect.fromCenter(
-          center: Offset(nav.size.width / 2, arcTop + _cy - _ry),
-          width: 56,
-          height: 56,
-        );
+        _flyTo = Rect.fromCenter(center: Offset(nav.size.width / 2, arcTop + _cy - _ry), width: 56, height: 56);
         _hideTile = r.si;
       });
       _flyCtl.forward(from: 0);
@@ -886,14 +759,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   // ── Build ─────────────────────────────────────────────────────────────────
 
   /// The spec's fit(): 16 + 96 + 28 + 30 + 22 + 6 + the active label.
-  double _pillWidth() =>
-      16 +
-      96 +
-      28 +
-      30 +
-      22 +
-      6 +
-      _textW(_page == 'scan' ? 'Scan' : 'Home', _labelStyle(_ink));
+  double _pillWidth() => 16 + 96 + 28 + 30 + 22 + 6 + _textW(_page == 'scan' ? 'Scan' : 'Home', _labelStyle(_ink));
 
   @override
   Widget build(BuildContext context) {
@@ -925,11 +791,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                     duration: const Duration(milliseconds: 600),
                     curve: _cHeight,
                     child: child,
-                    builder: (_, nh, child) => SizedBox(
-                      width: math.max(0, nw),
-                      height: math.max(0, nh + _grow * _ext.value),
-                      child: child,
-                    ),
+                    builder: (_, nh, child) =>
+                        SizedBox(width: math.max(0, nw), height: math.max(0, nh + _grow * _ext.value), child: child),
                   ),
                 ),
               ),
@@ -950,10 +813,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         onTap: () => _setOpen(false),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-          child: const ColoredBox(
-            color: Color(0x8C02040E),
-            child: SizedBox.expand(),
-          ),
+          child: const ColoredBox(color: Color(0x8C02040E), child: SizedBox.expand()),
         ),
       ),
     ),
@@ -981,9 +841,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             borderRadius: r,
             boxShadow: [
               BoxShadow(
-                color: _open
-                    ? const Color(0x8C000000)
-                    : const Color(0x00000000),
+                color: _open ? const Color(0x8C000000) : const Color(0x00000000),
                 blurRadius: 34,
                 offset: const Offset(0, 14),
               ),
@@ -993,10 +851,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         ),
       ),
       child: BackdropFilter(
-        filter: ImageFilter.blur(
-          sigmaX: _open ? 44 : 0,
-          sigmaY: _open ? 44 : 0,
-        ),
+        filter: ImageFilter.blur(sigmaX: _open ? 44 : 0, sigmaY: _open ? 44 : 0),
         child: Stack(
           key: _navKey,
           clipBehavior: Clip.none,
@@ -1032,25 +887,14 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 child: const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [
-                        Colors.transparent,
-                        Color(0x2EFFFFFF),
-                        Color(0x2EFFFFFF),
-                        Colors.transparent,
-                      ],
+                      colors: [Colors.transparent, Color(0x2EFFFFFF), Color(0x2EFFFFFF), Colors.transparent],
                       stops: [0, .3, .7, 1],
                     ),
                   ),
                 ),
               ),
             ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: _open ? 31 : 0,
-              height: 60,
-              child: _bar(),
-            ),
+            Positioned(left: 0, right: 0, bottom: _open ? 31 : 0, height: 60, child: _bar()),
             if (_flySi != null) _fly(),
           ],
         ),
@@ -1099,8 +943,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             child: _Tr(
               on: _searching,
               ms: 200,
-              builder: (_, o, child) =>
-                  Opacity(opacity: (1 - o).clamp(0.0, 1.0), child: child),
+              builder: (_, o, child) => Opacity(opacity: (1 - o).clamp(0.0, 1.0), child: child),
               child: _Tr(
                 on: _searching,
                 ms: 300,
@@ -1111,20 +954,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 ),
                 child: Stack(
                   children: [
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      height: hd,
-                      child: _header(s),
-                    ),
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      top: hd,
-                      bottom: 0,
-                      child: _body(s),
-                    ),
+                    Positioned(left: 0, right: 0, top: 0, height: hd, child: _header(s)),
+                    Positioned(left: 0, right: 0, top: hd, bottom: 0, child: _body(s)),
                   ],
                 ),
               ),
@@ -1144,8 +975,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
               ms: 250,
               delay: 80,
               outMs: 180,
-              builder: (_, o, child) =>
-                  Opacity(opacity: o.clamp(0.0, 1.0), child: child),
+              builder: (_, o, child) => Opacity(opacity: o.clamp(0.0, 1.0), child: child),
               child: _Tr(
                 on: _searching,
                 ms: 450,
@@ -1153,10 +983,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 curve: _cSrp,
                 outMs: 300,
                 outCurve: _ease,
-                builder: (_, t, child) => Transform.translate(
-                  offset: Offset(0, 14 * (1 - t)),
-                  child: child,
-                ),
+                builder: (_, t, child) => Transform.translate(offset: Offset(0, 14 * (1 - t)), child: child),
                 child: _search(),
               ),
             ),
@@ -1213,10 +1040,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
               margin: const EdgeInsets.only(top: 8),
               width: 36,
               height: 4,
-              decoration: BoxDecoration(
-                color: const Color(0x40FFFFFF),
-                borderRadius: BorderRadius.circular(2),
-              ),
+              decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(2)),
             ),
           ),
           Align(
@@ -1236,9 +1060,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     final full = _ext.value >= 1;
     return GestureDetector(
       onVerticalDragUpdate: full ? null : _dragExt,
-      onVerticalDragEnd: full
-          ? null
-          : (d) => _settleExt(d.primaryVelocity ?? 0),
+      onVerticalDragEnd: full ? null : (d) => _settleExt(d.primaryVelocity ?? 0),
       child: NotificationListener<ScrollUpdateNotification>(
         onNotification: (n) {
           if (n.dragDetails != null && full && n.metrics.pixels < -40) {
@@ -1260,13 +1082,11 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     child: _Tr(
       on: !_swap,
       ms: 150,
-      builder: (_, o, child) =>
-          Opacity(opacity: o.clamp(0.0, 1.0), child: child),
+      builder: (_, o, child) => Opacity(opacity: o.clamp(0.0, 1.0), child: child),
       child: _Tr(
         on: !_swap,
         ms: 200,
-        builder: (_, t, child) =>
-            Transform.translate(offset: Offset(0, 6 * (1 - t)), child: child),
+        builder: (_, t, child) => Transform.translate(offset: Offset(0, 6 * (1 - t)), child: child),
         child: _servicePanel(s),
       ),
     ),
@@ -1278,10 +1098,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       Container(
         margin: const EdgeInsets.fromLTRB(12, 14, 12, 0),
         padding: const EdgeInsets.all(7),
-        decoration: BoxDecoration(
-          color: _sheetFill,
-          borderRadius: BorderRadius.circular(22),
-        ),
+        decoration: BoxDecoration(color: _sheetFill, borderRadius: BorderRadius.circular(22)),
         child: Column(
           children: [
             // Three keys sit in one row, more than four in rows of four;
@@ -1293,9 +1110,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                   children: [
                     for (var k = r; k < r + 4; k++) ...[
                       if (k > r) const SizedBox(width: 6),
-                      Expanded(
-                        child: k < s.keys.length ? _keyTile(s.keys[k], compact: true) : const SizedBox(),
-                      ),
+                      Expanded(child: k < s.keys.length ? _keyTile(s.keys[k], compact: true) : const SizedBox()),
                     ],
                   ],
                 ),
@@ -1310,20 +1125,16 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 ],
               )
             else
-            for (var r = 0; r < s.keys.length; r += 2) ...[
-              if (r > 0) const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(child: _keyTile(s.keys[r])),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: r + 1 < s.keys.length
-                        ? _keyTile(s.keys[r + 1])
-                        : const SizedBox(),
-                  ),
-                ],
-              ),
-            ],
+              for (var r = 0; r < s.keys.length; r += 2) ...[
+                if (r > 0) const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(child: _keyTile(s.keys[r])),
+                    const SizedBox(width: 8),
+                    Expanded(child: r + 1 < s.keys.length ? _keyTile(s.keys[r + 1]) : const SizedBox()),
+                  ],
+                ),
+              ],
           ],
         ),
       ),
@@ -1331,16 +1142,15 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
         child: Row(
           children: [
-            _pillBtn('history', 'History', () => _press('${s.name} history')),
+            _pillBtn('history', 'History', () => _press('${s.name} history'), tight: s.manage != null),
+            if (s.manage != null) ...[
+              const SizedBox(width: 6),
+              _pillBtn('address-book', s.manage!, () => _press(s.manage!), tight: true),
+            ],
             if (s.sched != null) ...[
-              const SizedBox(width: 8),
+              SizedBox(width: s.manage != null ? 6 : 8),
               Expanded(
-                child: _pillBtn(
-                  s.schedIcon,
-                  s.sched!,
-                  () => _press(s.sched!),
-                  count: s.count,
-                ),
+                child: _pillBtn(s.schedIcon, s.sched!, () => _press(s.sched!), count: s.count, tight: s.manage != null),
               ),
             ],
           ],
@@ -1351,20 +1161,10 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              s.sec,
-              style: PNFrost.style(
-                12,
-                FontWeight.w400,
-                color: const Color(0x80FFFFFF),
-              ),
-            ),
+            Text(s.sec, style: PNFrost.style(12, FontWeight.w400, color: const Color(0x80FFFFFF))),
             GestureDetector(
               onTap: () => _press('All ${s.sec.toLowerCase()}'),
-              child: Text(
-                'See all',
-                style: PNFrost.style(12, FontWeight.w600, color: _blue),
-              ),
+              child: Text('See all', style: PNFrost.style(12, FontWeight.w600, color: _blue)),
             ),
           ],
         ),
@@ -1374,10 +1174,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         child: Wrap(
           spacing: 8,
           runSpacing: 8,
-          children: [
-            for (final c in s.chips) _chip(c),
-            _addChip('Add to ${s.sec.toLowerCase()}'),
-          ],
+          children: [for (final c in s.chips) _chip(c), _addChip('Add to ${s.sec.toLowerCase()}')],
         ),
       ),
     ],
@@ -1409,12 +1206,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           child: DecoratedBox(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
-              boxShadow: [
-                BoxShadow(
-                  color: ring > 0 ? Colors.white : Colors.transparent,
-                  spreadRadius: ring,
-                ),
-              ],
+              boxShadow: [BoxShadow(color: ring > 0 ? Colors.white : Colors.transparent, spreadRadius: ring)],
             ),
             child: child,
           ),
@@ -1438,10 +1230,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           height: compact ? 80 : 88,
           padding: compact ? const EdgeInsets.symmetric(horizontal: 4) : null,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: _keyFill,
-            borderRadius: BorderRadius.circular(15),
-          ),
+          decoration: BoxDecoration(color: _keyFill, borderRadius: BorderRadius.circular(15)),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1459,11 +1248,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                           child: _Ti(k.icon, size: 22, color: _blue),
                         ),
                       ),
-                    _Ti(
-                      k.icon,
-                      size: 22,
-                      color: Color.lerp(_keyInk, _blue, t)!,
-                    ),
+                    _Ti(k.icon, size: 22, color: Color.lerp(_keyInk, _blue, t)!),
                   ],
                 ),
               ),
@@ -1473,7 +1258,12 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 maxLines: compact ? 2 : 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: PNFrost.style(compact ? 12 : 13.5, FontWeight.w500, color: _keyInk, height: compact ? 1.15 : null),
+                style: PNFrost.style(
+                  compact ? 12 : 13.5,
+                  FontWeight.w500,
+                  color: _keyInk,
+                  height: compact ? 1.15 : null,
+                ),
               ),
             ],
           ),
@@ -1487,11 +1277,13 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     String label,
     VoidCallback onTap, {
     int count = 0,
+    // Three pills in a row (Fund Transfer): smaller, so all three labels fit.
+    bool tight = false,
   }) => GestureDetector(
     onTap: onTap,
     child: Container(
       height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: EdgeInsets.only(left: tight ? 9 : 14, right: tight ? (count > 0 ? 6 : 10) : 14),
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: const Color(0x0FFFFFFF),
@@ -1501,34 +1293,24 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Ti(icon, size: 16, color: const Color(0xE0FFFFFF)),
-          const SizedBox(width: 6),
+          _Ti(icon, size: tight ? 15 : 16, color: const Color(0xE0FFFFFF)),
+          SizedBox(width: tight ? 5 : 6),
           Flexible(
             child: Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: PNFrost.style(
-                12.5,
-                FontWeight.w500,
-                color: const Color(0xE0FFFFFF),
-              ),
+              style: PNFrost.style(tight ? 11.5 : 12.5, FontWeight.w500, color: const Color(0xE0FFFFFF)),
             ),
           ),
           if (count > 0) ...[
-            const SizedBox(width: 2),
+            SizedBox(width: tight ? 4 : 2),
             Container(
               constraints: const BoxConstraints(minWidth: 18),
               height: 18,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: _blue,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Text(
-                '$count',
-                style: PNFrost.style(10.5, FontWeight.w700, color: _ink),
-              ),
+              decoration: BoxDecoration(color: _blue, borderRadius: BorderRadius.circular(9)),
+              child: Text('$count', style: PNFrost.style(10.5, FontWeight.w700, color: _ink)),
             ),
           ],
         ],
@@ -1548,10 +1330,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         child: Container(
           height: 44,
           constraints: const BoxConstraints(minWidth: 44),
-          padding: EdgeInsets.only(
-            left: c.amount ? 16 : 6,
-            right: c.amount ? 16 : 14,
-          ),
+          padding: EdgeInsets.only(left: c.amount ? 16 : 6, right: c.amount ? 16 : 14),
           decoration: BoxDecoration(
             color: const Color(0x0FFFFFFF),
             borderRadius: BorderRadius.circular(22),
@@ -1561,14 +1340,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (!c.amount) ...[_avatar(c), const SizedBox(width: 8)],
-              Text(
-                c.label,
-                style: PNFrost.style(
-                  14,
-                  FontWeight.w600,
-                  color: const Color(0xE6FFFFFF),
-                ),
-              ),
+              Text(c.label, style: PNFrost.style(14, FontWeight.w600, color: const Color(0xE6FFFFFF))),
               if (c.trailing != null) ...[
                 const SizedBox(width: 6),
                 _Ti(c.trailing!, size: 15, color: const Color(0x73FFFFFF)),
@@ -1585,10 +1357,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     height: 32,
     clipBehavior: Clip.antiAlias,
     alignment: Alignment.center,
-    decoration: const BoxDecoration(
-      color: Color(0xFF2A3360),
-      shape: BoxShape.circle,
-    ),
+    decoration: const BoxDecoration(color: Color(0xFF2A3360), shape: BoxShape.circle),
     child: c.asset != null
         ? Image.asset(c.asset!, fit: BoxFit.cover, width: 32, height: 32)
         : _Ti(c.icon!, size: 16, color: const Color(0xFFDCE6FF)),
@@ -1609,14 +1378,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             children: [
               const _Ti('plus', size: 15, color: Color(0xA6FFFFFF)),
               const SizedBox(width: 6),
-              Text(
-                'Add',
-                style: PNFrost.style(
-                  14,
-                  FontWeight.w500,
-                  color: const Color(0xA6FFFFFF),
-                ),
-              ),
+              Text('Add', style: PNFrost.style(14, FontWeight.w500, color: const Color(0xA6FFFFFF))),
             ],
           ),
         ),
@@ -1659,10 +1421,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                   height: 2 * f * h,
                   child: ClipOval(
                     child: BackdropFilter(
-                      filter: ImageFilter.blur(
-                        sigmaX: blur * k,
-                        sigmaY: blur * k,
-                      ),
+                      filter: ImageFilter.blur(sigmaX: blur * k, sigmaY: blur * k),
                       child: const SizedBox.expand(),
                     ),
                   ),
@@ -1693,10 +1452,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           height: 60,
           child: Transform.rotate(
             angle: th,
-            child: Transform.scale(
-              scale: sc,
-              child: _tile(i, a < .5 && i < _ok, sc, op),
-            ),
+            child: Transform.scale(scale: sc, child: _tile(i, a < .5 && i < _ok, sc, op)),
           ),
         ),
       );
@@ -1747,9 +1503,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         return SizedBox.square(
           dimension: size,
           child: CustomPaint(
-            painter: _TileGlow(
-              _c(s.color).withValues(alpha: t.clamp(0.0, 1.0) * op),
-            ),
+            painter: _TileGlow(_c(s.color).withValues(alpha: t.clamp(0.0, 1.0) * op)),
             child: ClipOval(
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
@@ -1768,15 +1522,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                           child: Opacity(
                             opacity: locked ? 0 : .1 + .25 * t.clamp(0.0, 1.0),
                             child: ImageFiltered(
-                              imageFilter: ImageFilter.blur(
-                                sigmaX: 12,
-                                sigmaY: 12,
-                              ),
+                              imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                               child: DecoratedBox(
-                                decoration: ShapeDecoration(
-                                  color: _c(k),
-                                  shape: const OvalBorder(),
-                                ),
+                                decoration: ShapeDecoration(color: _c(k), shape: const OvalBorder()),
                               ),
                             ),
                           ),
@@ -1792,15 +1540,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                               decoration: BoxDecoration(
                                 color: const Color(0xFF2A3050),
                                 shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: const Color(0x33FFFFFF),
-                                ),
+                                border: Border.all(color: const Color(0x33FFFFFF)),
                               ),
-                              child: const _Ti(
-                                'lock',
-                                size: 9,
-                                color: Color(0xB3FFFFFF),
-                              ),
+                              child: const _Ti('lock', size: 9, color: Color(0xB3FFFFFF)),
                             ),
                           ),
                       ],
@@ -1824,15 +1566,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           if (_fxShake) {
             const xs = [0.0, -4.0, 4.0, -4.0, 4.0, 0.0];
             final p = t * 5, j = p.floor().clamp(0, 4);
-            return Transform.translate(
-              offset: Offset(lerpDouble(xs[j], xs[j + 1], p - j)!, 0),
-              child: child,
-            );
+            return Transform.translate(offset: Offset(lerpDouble(xs[j], xs[j + 1], p - j)!, 0), child: child);
           }
-          return Transform.scale(
-            scale: .7 + .3 * _cPop.transform(t),
-            child: child,
-          );
+          return Transform.scale(scale: .7 + .3 * _cPop.transform(t), child: child);
         },
       );
     }
@@ -1855,21 +1591,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 ms: 300,
                 builder: (_, t, child) => Opacity(
                   opacity: (.85 + .15 * t).clamp(0.0, 1.0) * op,
-                  child: ColorFiltered(
-                    colorFilter: ColorFilter.matrix(
-                      _dimMatrix(t.clamp(0.0, 1.0)),
-                    ),
-                    child: child,
-                  ),
+                  child: ColorFiltered(colorFilter: ColorFilter.matrix(_dimMatrix(t.clamp(0.0, 1.0))), child: child),
                 ),
-                child: Transform.scale(
-                  scale: 1 / sc,
-                  child: SvgPicture.string(
-                    _arcSvg(i, k),
-                    width: 28,
-                    height: 28,
-                  ),
-                ),
+                child: Transform.scale(scale: 1 / sc, child: SvgPicture.string(_arcSvg(i, k), width: 28, height: 28)),
               ),
             ],
           ),
@@ -1899,13 +1623,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
               color: const Color(0xF2283055),
               borderRadius: BorderRadius.circular(lerpDouble(12, 19, e)!),
               border: Border.all(color: const Color(0x33FFFFFF)),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x80000000),
-                  blurRadius: 24,
-                  offset: Offset(0, 10),
-                ),
-              ],
+              boxShadow: const [BoxShadow(color: Color(0x80000000), blurRadius: 24, offset: Offset(0, 10))],
             ),
             child: _glow(_flySi!, 28),
           ),
@@ -1975,20 +1693,10 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     final tint = ColorFilter.mode(c, BlendMode.srcIn);
     return Stack(
       children: [
-        SvgPicture.string(
-          _swSvg(paths, filled: false),
-          width: 22,
-          height: 22,
-          colorFilter: tint,
-        ),
+        SvgPicture.string(_swSvg(paths, filled: false), width: 22, height: 22, colorFilter: tint),
         Opacity(
           opacity: fill.clamp(0.0, 1.0),
-          child: SvgPicture.string(
-            _swSvg(paths, filled: true),
-            width: 22,
-            height: 22,
-            colorFilter: tint,
-          ),
+          child: SvgPicture.string(_swSvg(paths, filled: true), width: 22, height: 22, colorFilter: tint),
         ),
       ],
     );
@@ -2034,12 +1742,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                     SizedBox(
                       width: 22,
                       height: 22,
-                      child: _Tr(
-                        on: active,
-                        ms: 250,
-                        builder: (_, f, _) =>
-                            icon(Color.lerp(_offInk, _ink, c)!, f),
-                      ),
+                      child: _Tr(on: active, ms: 250, builder: (_, f, _) => icon(Color.lerp(_offInk, _ink, c)!, f)),
                     ),
                     _Tr(
                       on: active,
@@ -2069,9 +1772,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                                       label,
                                       maxLines: 1,
                                       softWrap: false,
-                                      style: _labelStyle(
-                                        Color.lerp(_offInk, _ink, c)!,
-                                      ),
+                                      style: _labelStyle(Color.lerp(_offInk, _ink, c)!),
                                     ),
                                   ),
                                 ),
@@ -2165,10 +1866,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                                   width: 52,
                                   height: 52,
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: bubble,
-                                  ),
+                                  decoration: BoxDecoration(shape: BoxShape.circle, color: bubble),
                                   child: _Ti('search', size: 21, color: ink),
                                 ),
                               ),
@@ -2255,11 +1953,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             style: PNFrost.style(14, FontWeight.w400),
             decoration: InputDecoration.collapsed(
               hintText: 'Search services, people, bills',
-              hintStyle: PNFrost.style(
-                14,
-                FontWeight.w400,
-                color: const Color(0x66FFFFFF),
-              ),
+              hintStyle: PNFrost.style(14, FontWeight.w400, color: const Color(0x66FFFFFF)),
             ),
           ),
         ),
@@ -2275,10 +1969,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
               width: 26,
               height: 26,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: Color(0x1FFFFFFF),
-                shape: BoxShape.circle,
-              ),
+              decoration: const BoxDecoration(color: Color(0x1FFFFFFF), shape: BoxShape.circle),
               child: const _Ti('x', size: 14),
             ),
           ),
@@ -2292,32 +1983,18 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'What do you want to do?',
-          style: PNFrost.style(15, FontWeight.w600),
-        ),
+        Text('What do you want to do?', style: PNFrost.style(15, FontWeight.w600)),
         const SizedBox(height: 4),
         Text(
           'Search a service, a person or a bill, such as “Sonia”, “electricity” or “VISA”.',
-          style: PNFrost.style(
-            12.5,
-            FontWeight.w400,
-            color: const Color(0x8CFFFFFF),
-            height: 1.45,
-          ),
+          style: PNFrost.style(12.5, FontWeight.w400, color: const Color(0x8CFFFFFF), height: 1.45),
         ),
         const SizedBox(height: 14),
         Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
-            for (final s in [
-              'Sonia',
-              'Electricity',
-              'VISA',
-              'Data packs',
-              'bKash',
-            ])
+            for (final s in ['Sonia', 'Electricity', 'VISA', 'Data packs', 'bKash'])
               GestureDetector(
                 onTap: () {
                   _q.text = s;
@@ -2325,23 +2002,13 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                   _qFocus.requestFocus();
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color: const Color(0x12FFFFFF),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: const Color(0x1AFFFFFF)),
                   ),
-                  child: Text(
-                    s,
-                    style: PNFrost.style(
-                      12.5,
-                      FontWeight.w400,
-                      color: const Color(0xE0FFFFFF),
-                    ),
-                  ),
+                  child: Text(s, style: PNFrost.style(12.5, FontWeight.w400, color: const Color(0xE0FFFFFF))),
                 ),
               ),
           ],
@@ -2357,11 +2024,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         padding: const EdgeInsets.fromLTRB(4, 14, 4, 0),
         child: Text(
           'No match for “${_q.text}”. Try another word.',
-          style: PNFrost.style(
-            12.5,
-            FontWeight.w400,
-            color: const Color(0x80FFFFFF),
-          ),
+          style: PNFrost.style(12.5, FontWeight.w400, color: const Color(0x80FFFFFF)),
         ),
       );
     }
@@ -2378,10 +2041,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             delay: i * 35,
             builder: (_, t, child) => Opacity(
               opacity: t.clamp(0.0, 1.0),
-              child: Transform.translate(
-                offset: Offset(0, 6 * (1 - t)),
-                child: child,
-              ),
+              child: Transform.translate(offset: Offset(0, 6 * (1 - t)), child: child),
             ),
             child: _row(rs[i], q, _rowKeys[i]),
           ),
@@ -2415,28 +2075,16 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text.rich(
-                    _highlight(r.label, q, dis),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  Text.rich(_highlight(r.label, q, dis), maxLines: 1, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 1),
                   Text(
                     dis ? 'Coming soon' : r.sub,
-                    style: PNFrost.style(
-                      11.5,
-                      FontWeight.w400,
-                      color: const Color(0x73FFFFFF),
-                    ),
+                    style: PNFrost.style(11.5, FontWeight.w400, color: const Color(0x73FFFFFF)),
                   ),
                 ],
               ),
             ),
-            _Ti(
-              dis ? 'lock' : 'arrow-up-right',
-              size: 16,
-              color: const Color(0x66FFFFFF),
-            ),
+            _Ti(dis ? 'lock' : 'arrow-up-right', size: 16, color: const Color(0x66FFFFFF)),
           ],
         ),
       ),
@@ -2444,11 +2092,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   }
 
   TextSpan _highlight(String label, String q, bool dis) {
-    final base = PNFrost.style(
-      13.5,
-      FontWeight.w400,
-      color: dis ? const Color(0x66FFFFFF) : const Color(0xCCFFFFFF),
-    );
+    final base = PNFrost.style(13.5, FontWeight.w400, color: dis ? const Color(0x66FFFFFF) : const Color(0xCCFFFFFF));
     final i = label.toLowerCase().indexOf(q);
     if (q.isEmpty || i < 0) return TextSpan(text: label, style: base);
     return TextSpan(
@@ -2456,10 +2100,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
         TextSpan(text: label.substring(0, i), style: base),
         TextSpan(
           text: label.substring(i, i + q.length),
-          style: base.copyWith(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-          ),
+          style: base.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
         ),
         TextSpan(text: label.substring(i + q.length), style: base),
       ],
@@ -2529,9 +2170,7 @@ class _TrState extends State<_Tr> with SingleTickerProviderStateMixin {
     final on = widget.on;
     void go() => _c.animateTo(
       on ? 1 : 0,
-      duration: Duration(
-        milliseconds: on ? widget.ms : (widget.outMs ?? widget.ms),
-      ),
+      duration: Duration(milliseconds: on ? widget.ms : (widget.outMs ?? widget.ms)),
       curve: on ? widget.curve : (widget.outCurve ?? widget.curve),
     );
     final delay = on ? widget.delay : widget.outDelay;
@@ -2590,13 +2229,7 @@ class _PressState extends State<_Press> {
 // ── Painters ────────────────────────────────────────────────────────────────
 
 /// A CSS elliptical radial-gradient: centre [c], radii [rx] × [ry].
-Shader _oval(
-  Offset c,
-  double rx,
-  double ry,
-  List<Color> colors,
-  List<double> stops,
-) {
+Shader _oval(Offset c, double rx, double ry, List<Color> colors, List<double> stops) {
   final m = Matrix4.translationValues(c.dx, c.dy, 0)
     ..multiply(Matrix4.diagonal3Values(rx / ry, 1, 1))
     ..multiply(Matrix4.translationValues(-c.dx, -c.dy, 0));
@@ -2687,11 +2320,7 @@ class _TileFace extends CustomPainter {
     if (t > 0) {
       final circle = Path()..addOval(rect);
       canvas.drawPath(
-        Path.combine(
-          PathOperation.difference,
-          circle,
-          circle.shift(const Offset(0, 1)),
-        ),
+        Path.combine(PathOperation.difference, circle, circle.shift(const Offset(0, 1))),
         Paint()..color = Colors.white.withValues(alpha: .18 * t),
       );
     }
@@ -2718,11 +2347,7 @@ class _ArcPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
-    final rect = Rect.fromCenter(
-      center: Offset(cx, _cy),
-      width: 2 * _rx,
-      height: 2 * _ry,
-    );
+    final rect = Rect.fromCenter(center: Offset(cx, _cy), width: 2 * _rx, height: 2 * _ry);
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -2735,10 +2360,7 @@ class _ArcPainter extends CustomPainter {
     canvas.saveLayer(Offset.zero & size, Paint());
     for (final m in (Path()..addOval(rect)).computeMetrics()) {
       for (var d = 0.0; d < m.length; d += 8) {
-        canvas.drawPath(
-          m.extractPath(d, math.min(d + 3, m.length)),
-          stroke,
-        ); // dasharray 3 5
+        canvas.drawPath(m.extractPath(d, math.min(d + 3, m.length)), stroke); // dasharray 3 5
       }
     }
     final cut = Paint()..blendMode = BlendMode.dstOut;
@@ -2749,11 +2371,7 @@ class _ArcPainter extends CustomPainter {
       if (th.abs() > 1.3) continue;
       final sc = a <= 1 ? 1.0 : math.max(.76, 1 - .24 * (a - 1));
       final r = (a < .5 && i < _ok ? 30.0 : 27.5) * sc + 1;
-      canvas.drawCircle(
-        Offset(cx + _rx * math.sin(th), _cy - _ry * math.cos(th)),
-        r,
-        cut,
-      );
+      canvas.drawCircle(Offset(cx + _rx * math.sin(th), _cy - _ry * math.cos(th)), r, cut);
     }
     canvas.restore();
   }
@@ -2762,13 +2380,7 @@ class _ArcPainter extends CustomPainter {
 /// The spec's goo filter between More and the search bubble: a metaball neck
 /// joining More's round end to the bubble.
 class _GooPainter extends CustomPainter {
-  _GooPainter({
-    required this.spacer,
-    required this.right,
-    required this.r2,
-    required this.color,
-    this.rim = false,
-  });
+  _GooPainter({required this.spacer, required this.right, required this.r2, required this.color, this.rim = false});
 
   final double spacer, right, r2;
   final Color color;
@@ -2778,33 +2390,15 @@ class _GooPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GooPainter old) =>
-      old.spacer != spacer ||
-      old.right != right ||
-      old.r2 != r2 ||
-      old.color != color ||
-      old.rim != rim;
+      old.spacer != spacer || old.right != right || old.r2 != r2 || old.color != color || old.rim != rim;
 
   @override
   void paint(Canvas canvas, Size size) {
     const r1 = 26.0;
     if (rim) {
-      final more = Path()
-        ..addRRect(
-          RRect.fromLTRBR(
-            0,
-            0,
-            size.width - spacer,
-            size.height,
-            const Radius.circular(r1),
-          ),
-        );
+      final more = Path()..addRRect(RRect.fromLTRBR(0, 0, size.width - spacer, size.height, const Radius.circular(r1)));
       final bubble = Path()
-        ..addOval(
-          Rect.fromCircle(
-            center: Offset(size.width - right - 26, size.height / 2),
-            radius: r2,
-          ),
-        );
+        ..addOval(Rect.fromCircle(center: Offset(size.width - right - 26, size.height / 2), radius: r2));
       var shape = Path.combine(PathOperation.union, more, bubble);
       final neck = _bridge(size, r1);
       if (neck != null) {
@@ -2826,45 +2420,26 @@ class _GooPainter extends CustomPainter {
   /// The goo neck between More's round end and the bubble, or null when
   /// they are too far apart (or one sits inside the other).
   Path? _bridge(Size size, double r1) {
-    final c1 = Offset(
-      size.width - spacer - r1,
-      size.height / 2,
-    ); // More's round end
+    final c1 = Offset(size.width - spacer - r1, size.height / 2); // More's round end
     final c2 = Offset(size.width - right - 26, size.height / 2); // the bubble
     final d = (c2 - c1).distance;
     if (r2 <= 0 || d <= (r1 - r2).abs() || d > r1 + r2 + 14) {
       return null; // 14 ≈ the blur's reach
     }
     const v = .5, handle = 2.4;
-    final u1 = d < r1 + r2
-        ? math.acos(
-            ((r1 * r1 + d * d - r2 * r2) / (2 * r1 * d)).clamp(-1.0, 1.0),
-          )
-        : 0.0;
-    final u2 = d < r1 + r2
-        ? math.acos(
-            ((r2 * r2 + d * d - r1 * r1) / (2 * r2 * d)).clamp(-1.0, 1.0),
-          )
-        : 0.0;
+    final u1 = d < r1 + r2 ? math.acos(((r1 * r1 + d * d - r2 * r2) / (2 * r1 * d)).clamp(-1.0, 1.0)) : 0.0;
+    final u2 = d < r1 + r2 ? math.acos(((r2 * r2 + d * d - r1 * r1) / (2 * r2 * d)).clamp(-1.0, 1.0)) : 0.0;
     final between = math.atan2(c2.dy - c1.dy, c2.dx - c1.dx);
     final spread = math.acos(((r1 - r2) / d).clamp(-1.0, 1.0));
     final a1 = between + u1 + (spread - u1) * v;
     final a2 = between - u1 - (spread - u1) * v;
     final a3 = between + math.pi - u2 - (math.pi - u2 - spread) * v;
     final a4 = between - math.pi + u2 + (math.pi - u2 - spread) * v;
-    Offset at(Offset c, double a, double r) =>
-        c + Offset(math.cos(a), math.sin(a)) * r;
-    final p1 = at(c1, a1, r1),
-        p2 = at(c1, a2, r1),
-        p3 = at(c2, a3, r2),
-        p4 = at(c2, a4, r2);
-    final k =
-        math.min(v * handle, (p1 - p3).distance / (r1 + r2)) *
-        math.min(1.0, d * 2 / (r1 + r2));
-    final h1 = at(p1, a1 - math.pi / 2, r1 * k),
-        h2 = at(p2, a2 + math.pi / 2, r1 * k);
-    final h3 = at(p3, a3 + math.pi / 2, r2 * k),
-        h4 = at(p4, a4 - math.pi / 2, r2 * k);
+    Offset at(Offset c, double a, double r) => c + Offset(math.cos(a), math.sin(a)) * r;
+    final p1 = at(c1, a1, r1), p2 = at(c1, a2, r1), p3 = at(c2, a3, r2), p4 = at(c2, a4, r2);
+    final k = math.min(v * handle, (p1 - p3).distance / (r1 + r2)) * math.min(1.0, d * 2 / (r1 + r2));
+    final h1 = at(p1, a1 - math.pi / 2, r1 * k), h2 = at(p2, a2 + math.pi / 2, r1 * k);
+    final h3 = at(p3, a3 + math.pi / 2, r2 * k), h4 = at(p4, a4 - math.pi / 2, r2 * k);
     return Path()
       ..moveTo(p1.dx, p1.dy)
       ..cubicTo(h1.dx, h1.dy, h3.dx, h3.dy, p3.dx, p3.dy)
@@ -2883,10 +2458,7 @@ class _DashedPill extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final rr = RRect.fromRectAndRadius(
-      (Offset.zero & size).deflate(.5),
-      Radius.circular(size.height / 2),
-    );
+    final rr = RRect.fromRectAndRadius((Offset.zero & size).deflate(.5), Radius.circular(size.height / 2));
     final p = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
