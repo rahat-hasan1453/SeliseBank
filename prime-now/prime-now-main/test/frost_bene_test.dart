@@ -82,7 +82,7 @@ void main() {
     await t.tap(find.text('Confirm & verify'));
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text("Confirm it's you"), findsOneWidget);
-    expect(find.textContaining('hold to save'), findsOneWidget);
+    expect(find.textContaining('then tap Save'), findsOneWidget);
   });
 
   test('your banks: saved + sent counts, BRAC first, popular fills the row', () {

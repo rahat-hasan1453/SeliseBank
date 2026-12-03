@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -9,15 +8,16 @@ import 'package:local_auth/local_auth.dart';
 
 import '../../../brand/brand_config.dart';
 import '../../../design_system/design_system.dart';
+import 'frost_flow_shell.dart';
 
 /// The demo code the dummy SMS carries.
 const _demoCode = '461084';
 
 /// "Confirm it's you" (Figma 15 / 16): a dummy SMS lands, its code fills the
-/// six boxes by itself, the ring unlocks and holding it for a second sends.
-/// Returns true once the hold completes.
+/// six boxes by itself and the button below unlocks; tapping it sends.
+/// Returns true once it's tapped.
 ///
-/// [verb] finishes the prompts ("hold to send"); adding a beneficiary passes
+/// [verb] names the button ("Send"); adding a beneficiary passes
 /// 'save', and Block card passes 'block'.
 Future<bool?> showFrostVerifySheet(BuildContext context, {String phone = '018••••••26', String verb = 'send'}) {
   return showGeneralDialog<bool>(
@@ -60,13 +60,8 @@ class _VerifySheet extends StatefulWidget {
   State<_VerifySheet> createState() => _VerifySheetState();
 }
 
-class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderStateMixin {
+class _VerifySheetState extends State<_VerifySheet> {
   static const _blue = Color(0xFF9DB8FF);
-
-  late final AnimationController _hold = AnimationController(vsync: this, duration: const Duration(milliseconds: 1000))
-    ..addStatusListener((s) {
-      if (s == AnimationStatus.completed) _sent();
-    });
 
   final _timers = <Timer>[];
   Timer? _tick;
@@ -152,17 +147,8 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
     if (mounted) Navigator.of(context).pop(true);
   }
 
-  void _down() {
-    if (!_verified) return;
-    HapticFeedback.selectionClick();
-    _hold.duration = const Duration(milliseconds: 1000);
-    _hold.forward();
-  }
-
-  void _up() {
-    if (_hold.status == AnimationStatus.completed) return;
-    _hold.reverse();
-  }
+  /// The button's word: "Send", "Save", "Block"…
+  String get _action => widget.verb[0].toUpperCase() + widget.verb.substring(1);
 
   @override
   void dispose() {
@@ -170,7 +156,6 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
       t.cancel();
     }
     _tick?.cancel();
-    _hold.dispose();
     super.dispose();
   }
 
@@ -208,7 +193,7 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                   Text("Confirm it's you", style: PNFrost.style(22, FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(
-                    'Enter the code sent to ${widget.phone}, then hold to ${widget.verb}.',
+                    'Enter the code sent to ${widget.phone}, then tap $_action.',
                     style: PNFrost.style(12.5, FontWeight.w400, color: PNFrost.textMuted),
                   ),
                   const SizedBox(height: 16),
@@ -241,84 +226,8 @@ class _VerifySheetState extends State<_VerifySheet> with SingleTickerProviderSta
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  Center(
-                    child: Column(
-                      children: [
-                        Listener(
-                          onPointerDown: (_) => _down(),
-                          onPointerUp: (_) => _up(),
-                          onPointerCancel: (_) => _up(),
-                          child: Semantics(
-                            button: true,
-                            enabled: _verified,
-                            label: 'Hold to ${widget.verb}',
-                            child: AnimatedOpacity(
-                              duration: const Duration(milliseconds: 250),
-                              opacity: _verified ? 1 : 0.4,
-                              child: SizedBox(
-                                width: 92,
-                                height: 92,
-                                child: AnimatedBuilder(
-                                  animation: _hold,
-                                  builder: (_, _) => CustomPaint(
-                                    painter: _RingPainter(_hold.value),
-                                    child: Center(
-                                      child: Transform.scale(
-                                        scale: 1 - 0.1 * _hold.value,
-                                        child: Container(
-                                          width: 70,
-                                          height: 70,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: const Color(0xFF26346F),
-                                            boxShadow: _verified
-                                                ? const [
-                                                    BoxShadow(
-                                                      color: Color(0x669DB8FF),
-                                                      blurRadius: 26,
-                                                      spreadRadius: -6,
-                                                    ),
-                                                  ]
-                                                : null,
-                                          ),
-                                          child: Center(
-                                            child: HugeIcon(
-                                              icon: widget.verb == 'send'
-                                                  ? HugeIcons.strokeRoundedSent
-                                                  : HugeIcons.strokeRoundedUserAdd01,
-                                              size: 26,
-                                              color: _blue,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        AnimatedBuilder(
-                          animation: _hold,
-                          builder: (_, _) => Text(
-                            !_verified
-                                ? 'Verify to ${widget.verb}'
-                                : _hold.value > 0 && _hold.value < 1
-                                ? 'Keep holding…'
-                                : 'Hold to ${widget.verb}',
-                            style: PNFrost.style(
-                              14,
-                              FontWeight.w700,
-                              color: _verified ? PNFrost.text : PNFrost.textMuted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  const SizedBox(height: 20),
+                  FrostCta(label: _action, enabled: _verified, onTap: _sent),
                   if (!_verified) ...[
                     const SizedBox(height: 14),
                     PNPressable(
@@ -444,38 +353,4 @@ class _SmsBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter(this.progress);
-
-  final double progress;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width / 2 - 3;
-    canvas.drawCircle(
-      c,
-      r,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 5
-        ..color = const Color(0x339DB8FF),
-    );
-    canvas.drawArc(
-      Rect.fromCircle(center: c, radius: r),
-      -math.pi / 2,
-      2 * math.pi * progress.clamp(0.0, 1.0),
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = 5
-        ..color = const Color(0xFF9DB8FF),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress;
 }
