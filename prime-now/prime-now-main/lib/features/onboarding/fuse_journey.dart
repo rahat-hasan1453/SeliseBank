@@ -78,8 +78,16 @@ const _card = Color(0x0DFFFFFF);
 const _ok = Color(0xFF1FA866);
 const _night = PNFrost.canvas;
 
-const _livePrompts = ['Blink your eyes', 'Turn your head left', 'Smile', 'Turn your head right'];
-const _sampleNominees = [('Sumaiya Akter', 'Sister', Color(0xFF4C7DFF)), ('Salma Akter', 'Sister', Color(0xFF8B5CF6))];
+const _livePrompts = [
+  'Blink your eyes',
+  'Turn your head left',
+  'Smile',
+  'Turn your head right',
+];
+const _sampleNominees = [
+  ('Sumaiya Akter', 'Sister', Color(0xFF4C7DFF)),
+  ('Salma Akter', 'Sister', Color(0xFF8B5CF6)),
+];
 
 /// Each step's colour: the wash at the top and the open step's icon.
 Color _colourOf(_P p) => switch (p) {
@@ -106,9 +114,14 @@ class _FuseJourneyState extends State<FuseJourney> {
 
   /// One per typed page: the old and new pages overlap while they cross-fade.
   final _focuses = {
-    for (final p in const [_P.name, _P.mobile, _P.otp, _P.login]) p: FocusNode(),
+    for (final p in const [_P.name, _P.mobile, _P.otp, _P.login])
+      p: FocusNode(),
   };
-  bool _front = false, _back = false, _onFile = false, _showPass = false, _faceOn = false;
+  bool _front = false,
+      _back = false,
+      _onFile = false,
+      _showPass = false,
+      _faceOn = false;
 
   /// Which NID side the camera is taking.
   bool _shootingBack = false;
@@ -163,7 +176,10 @@ class _FuseJourneyState extends State<FuseJourney> {
     if (typed == null) FocusScope.of(context).unfocus();
     setState(() => _page = p);
     if (p == _P.phone) _checkPhone();
-    if (typed != null) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? typed.requestFocus() : null);
+    if (typed != null)
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => mounted ? typed.requestFocus() : null,
+      );
   }
 
   void _next() => _go(_P.values[_page.index + 1]);
@@ -172,7 +188,9 @@ class _FuseJourneyState extends State<FuseJourney> {
     _P.name => widget.onExit(),
     _P.nidCam || _P.nidReview => _go(_P.nidScan),
     _P.live => _go(_P.nidReview),
-    _P.details => _go(_P.live), // the phone step runs by itself, so Back skips it
+    _P.details => _go(
+      _P.live,
+    ), // the phone step runs by itself, so Back skips it
     _ => _go(_P.values[_page.index - 1]),
   };
 
@@ -255,7 +273,8 @@ class _FuseJourneyState extends State<FuseJourney> {
                       _topBar(v.caption),
                       Expanded(
                         child: SingleChildScrollView(
-                          reverse: true, // short pages sit at the bottom, like Fuse
+                          reverse:
+                              true, // short pages sit at the bottom, like Fuse
                           physics: const ClampingScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
                           // only a change of stage (sign-up, account, camera) swaps the whole list;
@@ -267,11 +286,20 @@ class _FuseJourneyState extends State<FuseJourney> {
                             layoutBuilder: (current, previous) => Stack(
                               clipBehavior: Clip.none,
                               children: [
-                                for (final p in previous) Positioned(left: 0, right: 0, bottom: 0, child: p),
+                                for (final p in previous)
+                                  Positioned(
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    child: p,
+                                  ),
                                 ?current,
                               ],
                             ),
-                            child: KeyedSubtree(key: ValueKey(_stage), child: _list(v, colour)),
+                            child: KeyedSubtree(
+                              key: ValueKey(_stage),
+                              child: _list(v, colour),
+                            ),
                           ),
                         ),
                       ),
@@ -285,7 +313,12 @@ class _FuseJourneyState extends State<FuseJourney> {
                             ? const SizedBox(width: double.infinity)
                             : Padding(
                                 key: ValueKey(_page), // a new label fades in; enabling in place doesn't
-                                padding: const EdgeInsets.fromLTRB(24, 6, 24, 14),
+                                padding: const EdgeInsets.fromLTRB(
+                                  24,
+                                  6,
+                                  24,
+                                  14,
+                                ),
                                 child: v.cta,
                               ),
                       ),
@@ -301,22 +334,32 @@ class _FuseJourneyState extends State<FuseJourney> {
   }
 
   Widget _topBar(String caption) {
-    Widget button(PNGlyph glyph, String label, VoidCallback onTap) => PNPressable(
-      onTap: onTap,
-      semanticLabel: label,
-      child: Container(
-        width: 32,
-        height: 32,
-        decoration: const BoxDecoration(color: Color(0x40FFFFFF), shape: BoxShape.circle),
-        child: Center(child: PNIcon(glyph, size: 16, color: Colors.white, stroke: 2.6)),
-      ),
-    );
-    final first = _page == _P.name; // nothing before it: Close is the only way out
+    Widget button(PNGlyph glyph, String label, VoidCallback onTap) =>
+        PNPressable(
+          onTap: onTap,
+          semanticLabel: label,
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: const BoxDecoration(
+              color: Color(0x40FFFFFF),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: PNIcon(glyph, size: 16, color: Colors.white, stroke: 2.6),
+            ),
+          ),
+        );
+    final first =
+        _page == _P.name; // nothing before it: Close is the only way out
     return Padding(
       padding: EdgeInsets.fromLTRB(first ? 24 : 18, 10, 18, 0),
       child: Row(
         children: [
-          if (!first) ...[button(PNGlyph.chevronLeft, 'Previous step', _previous), const SizedBox(width: 12)],
+          if (!first) ...[
+            button(PNGlyph.chevronLeft, 'Previous step', _previous),
+            const SizedBox(width: 12),
+          ],
           Expanded(
             child: Text(
               caption,
@@ -354,7 +397,10 @@ class _FuseJourneyState extends State<FuseJourney> {
       transitionBuilder: (child, a) => FadeTransition(
         opacity: a,
         child: SlideTransition(
-          position: Tween(begin: const Offset(0, .06), end: Offset.zero).animate(a),
+          position: Tween(
+            begin: const Offset(0, .06),
+            end: Offset.zero,
+          ).animate(a),
           child: child,
         ),
       ),
@@ -363,7 +409,8 @@ class _FuseJourneyState extends State<FuseJourney> {
       layoutBuilder: (current, previous) => Stack(
         clipBehavior: Clip.none,
         children: [
-          for (final p in previous) Positioned(left: 0, right: 0, top: 0, child: p),
+          for (final p in previous)
+            Positioned(left: 0, right: 0, top: 0, child: p),
           ?current,
         ],
       ),
@@ -385,8 +432,18 @@ class _FuseJourneyState extends State<FuseJourney> {
         : steps.indexWhere((s) => s.$3.contains(_page));
     // while the keyboard is up there's no room for the steps still to come
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final glyph = v.icon ?? [..._signUp, ..._account].where((s) => s.$3.contains(_page)).firstOrNull?.$1;
-    final open = _Open(view: v, glyph: glyph ?? PNGlyph.sparkles, colour: colour, dark: _dark);
+    final glyph =
+        v.icon ??
+        [
+          ..._signUp,
+          ..._account,
+        ].where((s) => s.$3.contains(_page)).firstOrNull?.$1;
+    final open = _Open(
+      view: v,
+      glyph: glyph ?? PNGlyph.sparkles,
+      colour: colour,
+      dark: _dark,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -403,7 +460,12 @@ class _FuseJourneyState extends State<FuseJourney> {
                     children: [
                       open,
                       const SizedBox(height: 14),
-                      const _Row(icon: PNGlyph.lock, label: 'Create your login', answer: 'Done', strong: true),
+                      const _Row(
+                        icon: PNGlyph.lock,
+                        label: 'Create your login',
+                        answer: 'Done',
+                        strong: true,
+                      ),
                     ],
                   )
                 : const SizedBox(width: double.infinity),
@@ -415,7 +477,12 @@ class _FuseJourneyState extends State<FuseJourney> {
             i == at
                 ? open
                 : i < at
-                ? _Row(icon: icon, label: label, answer: _answer(label), onTap: () => _go(pages.first))
+                ? _Row(
+                    icon: icon,
+                    label: label,
+                    answer: _answer(label),
+                    onTap: () => _go(pages.first),
+                  )
                 : typing
                 ? const SizedBox(width: double.infinity)
                 : _Row(icon: icon, label: label),
@@ -471,7 +538,8 @@ class _FuseJourneyState extends State<FuseJourney> {
             _Otp(
               controller: _otp,
               focusNode: _focuses[_P.otp]!,
-              onFull: () => Future.microtask(_next), // the 6th digit moves on, no button
+              onFull: () =>
+                  Future.microtask(_next), // the 6th digit moves on, no button
             ),
           ],
         ),
@@ -488,7 +556,9 @@ class _FuseJourneyState extends State<FuseJourney> {
               controller: _user,
               hint: 'At least 4 letters or numbers',
               focusNode: _focuses[_P.login],
-              formatters: [FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9._]'))],
+              formatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9._]')),
+              ],
             ),
             const SizedBox(height: 8),
             _Field(
@@ -499,7 +569,11 @@ class _FuseJourneyState extends State<FuseJourney> {
               trailing: IconButton(
                 tooltip: _showPass ? 'Hide password' : 'Show password',
                 onPressed: () => setState(() => _showPass = !_showPass),
-                icon: PNIcon(_showPass ? PNGlyph.eyeOff : PNGlyph.eye, size: 19, color: _soft),
+                icon: PNIcon(
+                  _showPass ? PNGlyph.eyeOff : PNGlyph.eye,
+                  size: 19,
+                  color: _soft,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -507,10 +581,15 @@ class _FuseJourneyState extends State<FuseJourney> {
               spacing: 6,
               runSpacing: 6,
               children: [
-                _Chip(label: 'At least 8 characters', ok: _pass.text.length >= 8),
+                _Chip(
+                  label: 'At least 8 characters',
+                  ok: _pass.text.length >= 8,
+                ),
                 _Chip(
                   label: 'A letter and a number',
-                  ok: _pass.text.contains(RegExp('[A-Za-z]')) && _pass.text.contains(RegExp(r'\d')),
+                  ok:
+                      _pass.text.contains(RegExp('[A-Za-z]')) &&
+                      _pass.text.contains(RegExp(r'\d')),
                 ),
               ],
             ),
@@ -547,7 +626,11 @@ class _FuseJourneyState extends State<FuseJourney> {
         icon: PNGlyph.sparkles,
         title: 'Let’s open your account, $_first',
         sub: '6 quick steps · about 5 minutes.',
-        cta: _Cta(label: 'Start now', trailingIcon: PNGlyph.arrowRight, onTap: _next),
+        cta: _Cta(
+          label: 'Start now',
+          trailingIcon: PNGlyph.arrowRight,
+          onTap: _next,
+        ),
       ),
       _P.compliance => _View(
         caption: account,
@@ -564,9 +647,16 @@ class _FuseJourneyState extends State<FuseJourney> {
             ])
               Row(
                 children: [
-                  const PNIcon(PNGlyph.check, size: 15, color: _ok, stroke: 2.6),
+                  const PNIcon(
+                    PNGlyph.check,
+                    size: 15,
+                    color: _ok,
+                    stroke: 2.6,
+                  ),
                   const SizedBox(width: 10),
-                  Expanded(child: Text(s, style: _t(13.5, FontWeight.w500, _ink))),
+                  Expanded(
+                    child: Text(s, style: _t(13.5, FontWeight.w500, _ink)),
+                  ),
                 ],
               ),
           ],
@@ -578,7 +668,10 @@ class _FuseJourneyState extends State<FuseJourney> {
             // shortcut: the design's tax-ID page for this answer isn't built; it says so.
             _Link(
               label: 'No, one isn’t',
-              onTap: () => showPNToast(context, 'Please visit a branch to open this account'),
+              onTap: () => showPNToast(
+                context,
+                'Please visit a branch to open this account',
+              ),
             ),
           ],
         ),
@@ -590,11 +683,19 @@ class _FuseJourneyState extends State<FuseJourney> {
         body: Row(
           children: [
             Expanded(
-              child: _Tile(label: 'Front', done: _front, onTap: () => _shoot(back: false)),
+              child: _Tile(
+                label: 'Front',
+                done: _front,
+                onTap: () => _shoot(back: false),
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
-              child: _Tile(label: 'Back', done: _back, onTap: () => _shoot(back: true)),
+              child: _Tile(
+                label: 'Back',
+                done: _back,
+                onTap: () => _shoot(back: true),
+              ),
             ),
           ],
         ),
@@ -658,8 +759,15 @@ class _FuseJourneyState extends State<FuseJourney> {
             : _live >= _livePrompts.length
             ? 'Done. It’s you.'
             : _livePrompts[_live],
-        sub: _live < 0 ? 'Good light, plain background, face the camera.' : 'Follow the prompts.',
-        body: _Ring(progress: _live < 0 ? 0 : _live / _livePrompts.length, done: _live >= _livePrompts.length),
+        sub: _live < 0
+            ? 'Good light, plain background, face the camera.'
+            : _live >= _livePrompts.length
+            ? 'Your selfie matches your NID.'
+            : 'Follow the prompts.',
+        body: _Ring(
+          progress: _live < 0 ? 0 : _live / _livePrompts.length,
+          done: _live >= _livePrompts.length,
+        ),
         cta: _Cta(
           label: _live >= _livePrompts.length ? 'Continue' : 'I am ready',
           enabled: _live < 0 || _live >= _livePrompts.length,
@@ -671,7 +779,9 @@ class _FuseJourneyState extends State<FuseJourney> {
         spin: !_onFile,
         icon: PNGlyph.checkCircle,
         title: _onFile ? 'Your number is on file' : 'Checking your number',
-        sub: _onFile ? 'No code needed. Moving you on…' : 'This takes a moment.',
+        sub: _onFile
+            ? 'No code needed. Moving you on…'
+            : 'This takes a moment.',
       ),
       _P.details => _View(
         caption: account,
@@ -681,7 +791,10 @@ class _FuseJourneyState extends State<FuseJourney> {
           children: [
             for (final (k, val) in const [
               ('Parents', 'Ruhul Amin · Rahima Khatun'),
-              ('Permanent address', 'House 20/3, Road 03, Block E, Dhanmondi, Dhaka 1207'),
+              (
+                'Permanent address',
+                'House 20/3, Road 03, Block E, Dhanmondi, Dhaka 1207',
+              ),
               ('Present address', 'Same as permanent'),
               ('Marital status', 'Married'),
             ])
@@ -699,7 +812,11 @@ class _FuseJourneyState extends State<FuseJourney> {
                         ],
                       ),
                     ),
-                    PNIcon(PNGlyph.edit, size: 16, color: _colourOf(_P.details)),
+                    PNIcon(
+                      PNGlyph.edit,
+                      size: 16,
+                      color: _colourOf(_P.details),
+                    ),
                   ],
                 ),
               ),
@@ -720,8 +837,14 @@ class _FuseJourneyState extends State<FuseJourney> {
                     width: 32,
                     height: 32,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: n.$3, borderRadius: BorderRadius.circular(10)),
-                    child: Text(n.$1[0], style: _t(14, FontWeight.w700, Colors.white)),
+                    decoration: BoxDecoration(
+                      color: n.$3,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      n.$1[0],
+                      style: _t(14, FontWeight.w700, Colors.white),
+                    ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -733,16 +856,26 @@ class _FuseJourneyState extends State<FuseJourney> {
                       ],
                     ),
                   ),
-                  Text('${nomineeShares(_nominees.length)[i]}%', style: _t(15, FontWeight.w700, _ink)),
+                  Text(
+                    '${nomineeShares(_nominees.length)[i]}%',
+                    style: _t(15, FontWeight.w700, _ink),
+                  ),
                 ],
               ),
             if (_nominees.length < _sampleNominees.length)
               PNPressable(
-                onTap: () => setState(() => _nominees.add(_sampleNominees[_nominees.length])),
+                onTap: () => setState(
+                  () => _nominees.add(_sampleNominees[_nominees.length]),
+                ),
                 semanticLabel: 'Add nominee',
                 child: Row(
                   children: [
-                    PNIcon(PNGlyph.plus, size: 18, color: _colourOf(_P.nominee), stroke: 2.4),
+                    PNIcon(
+                      PNGlyph.plus,
+                      size: 18,
+                      color: _colourOf(_P.nominee),
+                      stroke: 2.4,
+                    ),
                     const SizedBox(width: 10),
                     Text(
                       _nominees.isEmpty ? 'Add nominee' : 'Add another nominee',
@@ -753,14 +886,22 @@ class _FuseJourneyState extends State<FuseJourney> {
               ),
           ],
         ),
-        cta: _Cta(label: 'Continue', enabled: _nominees.isNotEmpty, onTap: _next),
+        cta: _Cta(
+          label: 'Continue',
+          enabled: _nominees.isNotEmpty,
+          onTap: _next,
+        ),
       ),
       _P.ready => _View(
         caption: account,
         icon: PNGlyph.checkCircle,
         title: 'Congratulations, $_first!',
         sub: 'Your account is ready.',
-        cta: _Cta(label: 'Go to Home', trailingIcon: PNGlyph.arrowRight, onTap: widget.onDone),
+        cta: _Cta(
+          label: 'Go to Home',
+          trailingIcon: PNGlyph.arrowRight,
+          onTap: widget.onDone,
+        ),
       ),
     };
   }
@@ -780,8 +921,12 @@ class _Celebration extends StatefulWidget {
   State<_Celebration> createState() => _CelebrationState();
 }
 
-class _CelebrationState extends State<_Celebration> with SingleTickerProviderStateMixin {
-  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 4200))..forward();
+class _CelebrationState extends State<_Celebration>
+    with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 4200),
+  )..forward();
 
   @override
   void dispose() {
@@ -803,7 +948,10 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
           final p = _in(from, from + .6);
           return Opacity(
             opacity: p,
-            child: Transform.translate(offset: Offset(0, 16 * (1 - p)), child: child),
+            child: Transform.translate(
+              offset: Offset(0, 16 * (1 - p)),
+              child: child,
+            ),
           );
         }
 
@@ -825,7 +973,9 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
               ),
             ),
             Positioned.fill(
-              child: IgnorePointer(child: CustomPaint(painter: _Confetti(_c.value))),
+              child: IgnorePointer(
+                child: CustomPaint(painter: _Confetti(_c.value)),
+              ),
             ),
             Positioned.fill(
               left: 28,
@@ -835,7 +985,13 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
                 children: [
                   Transform.scale(scale: badge, child: const _Badge()),
                   const SizedBox(height: 36),
-                  rise(.35, Text('Congratulations,', style: _t(20, FontWeight.w600, _soft))),
+                  rise(
+                    .35,
+                    Text(
+                      'Congratulations,',
+                      style: _t(20, FontWeight.w600, _soft),
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   rise(
                     .5,
@@ -844,7 +1000,12 @@ class _CelebrationState extends State<_Celebration> with SingleTickerProviderSta
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: _t(44, FontWeight.w700, Colors.white, height: 1.05).copyWith(letterSpacing: -1),
+                      style: _t(
+                        44,
+                        FontWeight.w700,
+                        Colors.white,
+                        height: 1.05,
+                      ).copyWith(letterSpacing: -1),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -894,9 +1055,18 @@ class _Badge extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: _ok,
-            boxShadow: [BoxShadow(color: _ok.withValues(alpha: .6), blurRadius: 40)],
+            boxShadow: [
+              BoxShadow(color: _ok.withValues(alpha: .6), blurRadius: 40),
+            ],
           ),
-          child: const Center(child: PNIcon(PNGlyph.check, size: 40, color: Colors.white, stroke: 3)),
+          child: const Center(
+            child: PNIcon(
+              PNGlyph.check,
+              size: 40,
+              color: Colors.white,
+              stroke: 3,
+            ),
+          ),
         ),
       ),
     );
@@ -908,9 +1078,17 @@ class _Confetti extends CustomPainter {
   _Confetti(this.t);
   final double t;
 
-  static const _colours = [_ok, Color(0xFF3B82F6), Color(0xFFEC4899), Color(0xFFF59E0B), Colors.white];
+  static const _colours = [
+    _ok,
+    Color(0xFF3B82F6),
+    Color(0xFFEC4899),
+    Color(0xFFF59E0B),
+    Colors.white,
+  ];
   static final _bits = List.generate(70, (i) {
-    final r = Random(i * 7919); // fixed seeds: the same burst every time, and in tests
+    final r = Random(
+      i * 7919,
+    ); // fixed seeds: the same burst every time, and in tests
     return (
       x: r.nextDouble(),
       delay: r.nextDouble() * .25,
@@ -938,7 +1116,8 @@ class _Confetti extends CustomPainter {
           Rect.fromCenter(center: Offset.zero, width: b.w, height: b.w * .45),
           const Radius.circular(1.5),
         ),
-        Paint()..color = _colours[b.c].withValues(alpha: (1.2 - p).clamp(0.0, 1.0)),
+        Paint()
+          ..color = _colours[b.c].withValues(alpha: (1.2 - p).clamp(0.0, 1.0)),
       );
       canvas.restore();
     }
@@ -971,7 +1150,12 @@ class _View {
 
 /// The current step, open: its icon, title, line and input.
 class _Open extends StatelessWidget {
-  const _Open({required this.view, required this.glyph, required this.colour, required this.dark});
+  const _Open({
+    required this.view,
+    required this.glyph,
+    required this.colour,
+    required this.dark,
+  });
   final _View view;
   final PNGlyph glyph;
   final Color colour;
@@ -987,13 +1171,24 @@ class _Open extends StatelessWidget {
           SizedBox(
             height: 28,
             child: view.spin
-                ? SizedBox.square(dimension: 26, child: CircularProgressIndicator(strokeWidth: 2.5, color: colour))
+                ? SizedBox.square(
+                    dimension: 26,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: colour,
+                    ),
+                  )
                 : PNIcon(glyph, size: 28, color: colour, stroke: 2),
           ),
           const SizedBox(height: 10),
           Text(
             view.title,
-            style: _t(28, FontWeight.w700, dark ? Colors.white : _ink, height: 1.1).copyWith(letterSpacing: -.5),
+            style: _t(
+              28,
+              FontWeight.w700,
+              dark ? Colors.white : _ink,
+              height: 1.1,
+            ).copyWith(letterSpacing: -.5),
           ),
           const SizedBox(height: 8),
           Text(view.sub, style: _t(14, FontWeight.w500, _soft)),
@@ -1006,7 +1201,13 @@ class _Open extends StatelessWidget {
 
 /// A collapsed step: grey; finished ones show their answer and a green tick.
 class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.label, this.answer, this.onTap, this.strong = false});
+  const _Row({
+    required this.icon,
+    required this.label,
+    this.answer,
+    this.onTap,
+    this.strong = false,
+  });
   final PNGlyph icon;
   final String label;
   final String? answer;
@@ -1041,7 +1242,13 @@ class _Row extends StatelessWidget {
         ],
       ),
     );
-    return onTap == null ? row : PNPressable(onTap: onTap, semanticLabel: '$label: $answer. Change', child: row);
+    return onTap == null
+        ? row
+        : PNPressable(
+            onTap: onTap,
+            semanticLabel: '$label: $answer. Change',
+            child: row,
+          );
   }
 }
 
@@ -1076,21 +1283,29 @@ class _Pill extends StatelessWidget {
     ),
     child: Row(
       children: [
-        if (prefix != null) ...[Text(prefix!, style: _t(16, FontWeight.w600, _soft)), const SizedBox(width: 6)],
+        if (prefix != null) ...[
+          Text(prefix!, style: _t(16, FontWeight.w600, _soft)),
+          const SizedBox(width: 6),
+        ],
         Expanded(
           child: TextField(
             controller: controller,
             focusNode: focusNode,
             textCapitalization: caps,
             keyboardType: digits ? TextInputType.number : TextInputType.text,
+            textInputAction: TextInputAction.done,
             inputFormatters: [
               if (digits) FilteringTextInputFormatter.digitsOnly,
-              if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+              if (maxLength != null)
+                LengthLimitingTextInputFormatter(maxLength),
             ],
             onSubmitted: (_) => enabled ? onGo() : null,
             cursorColor: _ink,
             style: _t(16, FontWeight.w600, _ink),
-            decoration: InputDecoration.collapsed(hintText: hint, hintStyle: _t(16, FontWeight.w500, _mute)),
+            decoration: InputDecoration.collapsed(
+              hintText: hint,
+              hintStyle: _t(16, FontWeight.w500, _mute),
+            ),
           ),
         ),
         PNPressable(
@@ -1100,8 +1315,18 @@ class _Pill extends StatelessWidget {
             duration: const Duration(milliseconds: 180),
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: enabled ? Colors.white : _off, shape: BoxShape.circle),
-            child: Center(child: PNIcon(PNGlyph.arrowRight, size: 18, color: enabled ? _night : _soft, stroke: 2.4)),
+            decoration: BoxDecoration(
+              color: enabled ? Colors.white : _off,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: PNIcon(
+                PNGlyph.arrowRight,
+                size: 18,
+                color: enabled ? _night : _soft,
+                stroke: 2.4,
+              ),
+            ),
           ),
         ),
       ],
@@ -1149,7 +1374,10 @@ class _Field extends StatelessWidget {
                 inputFormatters: formatters,
                 cursorColor: _ink,
                 style: _t(15.5, FontWeight.w600, _ink),
-                decoration: InputDecoration.collapsed(hintText: hint, hintStyle: _t(15, FontWeight.w500, _mute)),
+                decoration: InputDecoration.collapsed(
+                  hintText: hint,
+                  hintStyle: _t(15, FontWeight.w500, _mute),
+                ),
               ),
             ],
           ),
@@ -1162,7 +1390,11 @@ class _Field extends StatelessWidget {
 
 /// Six boxes over one hidden field.
 class _Otp extends StatelessWidget {
-  const _Otp({required this.controller, required this.focusNode, required this.onFull});
+  const _Otp({
+    required this.controller,
+    required this.focusNode,
+    required this.onFull,
+  });
   final TextEditingController controller;
   final FocusNode focusNode;
   final VoidCallback onFull;
@@ -1182,9 +1414,15 @@ class _Otp extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: i == text.length ? _ink : _line, width: 1.5),
+                  border: Border.all(
+                    color: i == text.length ? _ink : _line,
+                    width: 1.5,
+                  ),
                 ),
-                child: Text(i < text.length ? text[i] : '', style: _t(21, FontWeight.w600, _ink)),
+                child: Text(
+                  i < text.length ? text[i] : '',
+                  style: _t(21, FontWeight.w600, _ink),
+                ),
               ),
             ],
           ],
@@ -1199,7 +1437,10 @@ class _Otp extends StatelessWidget {
               showCursor: false,
               enableInteractiveSelection: false,
               autofillHints: const [AutofillHints.oneTimeCode],
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(6),
+              ],
               onChanged: (s) {
                 if (s.length == 6) onFull();
               },
@@ -1221,11 +1462,17 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedContainer(
     duration: const Duration(milliseconds: 180),
     padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-    decoration: BoxDecoration(color: ok ? const Color(0x261FA866) : _card, borderRadius: BorderRadius.circular(999)),
+    decoration: BoxDecoration(
+      color: ok ? const Color(0x261FA866) : _card,
+      borderRadius: BorderRadius.circular(999),
+    ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (ok) ...[const PNIcon(PNGlyph.check, size: 12, color: _ok, stroke: 3), const SizedBox(width: 5)],
+        if (ok) ...[
+          const PNIcon(PNGlyph.check, size: 12, color: _ok, stroke: 3),
+          const SizedBox(width: 5),
+        ],
         Text(label, style: _t(12.5, FontWeight.w600, ok ? _ok : _soft)),
       ],
     ),
@@ -1234,7 +1481,13 @@ class _Chip extends StatelessWidget {
 
 /// The white pill.
 class _Cta extends StatelessWidget {
-  const _Cta({required this.label, required this.onTap, this.enabled = true, this.icon, this.trailingIcon});
+  const _Cta({
+    required this.label,
+    required this.onTap,
+    this.enabled = true,
+    this.icon,
+    this.trailingIcon,
+  });
   final String label;
   final VoidCallback onTap;
   final bool enabled;
@@ -1249,13 +1502,22 @@ class _Cta extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
         height: 56,
-        decoration: BoxDecoration(color: enabled ? Colors.white : _off, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(
+          color: enabled ? Colors.white : _off,
+          borderRadius: BorderRadius.circular(999),
+        ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (icon != null) ...[PNIcon(icon!, size: 18, color: fg), const SizedBox(width: 8)],
+            if (icon != null) ...[
+              PNIcon(icon!, size: 18, color: fg),
+              const SizedBox(width: 8),
+            ],
             Text(label, style: _t(16, FontWeight.w600, fg)),
-            if (trailingIcon != null) ...[const SizedBox(width: 8), PNIcon(trailingIcon!, size: 18, color: fg)],
+            if (trailingIcon != null) ...[
+              const SizedBox(width: 8),
+              PNIcon(trailingIcon!, size: 18, color: fg),
+            ],
           ],
         ),
       ),
@@ -1274,7 +1536,11 @@ class _Link extends StatelessWidget {
     semanticLabel: label,
     child: Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 4),
-      child: Text(label, textAlign: TextAlign.center, style: _t(15, FontWeight.w600, _ink)),
+      child: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: _t(15, FontWeight.w600, _ink),
+      ),
     ),
   );
 }
@@ -1296,7 +1562,9 @@ class _Box extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
             decoration: BoxDecoration(
-              border: i == 0 ? null : const Border(top: BorderSide(color: _line)),
+              border: i == 0
+                  ? null
+                  : const Border(top: BorderSide(color: _line)),
             ),
             child: c,
           ),
@@ -1315,7 +1583,11 @@ class _Pair extends StatelessWidget {
       Text(label, style: _t(13, FontWeight.w500, _soft)),
       const SizedBox(width: 12),
       Expanded(
-        child: Text(value, textAlign: TextAlign.right, style: _t(14, FontWeight.w600, _ink)),
+        child: Text(
+          value,
+          textAlign: TextAlign.right,
+          style: _t(14, FontWeight.w600, _ink),
+        ),
       ),
     ],
   );
@@ -1343,9 +1615,16 @@ class _Tile extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          PNIcon(done ? PNGlyph.checkCircle : PNGlyph.camera, size: 22, color: done ? _ok : _colourOf(_P.nidScan)),
+          PNIcon(
+            done ? PNGlyph.checkCircle : PNGlyph.camera,
+            size: 22,
+            color: done ? _ok : _colourOf(_P.nidScan),
+          ),
           const SizedBox(height: 6),
-          Text(done ? '$label ✓' : label, style: _t(13, FontWeight.w600, done ? _ok : _soft)),
+          Text(
+            done ? '$label ✓' : label,
+            style: _t(13, FontWeight.w600, done ? _ok : _soft),
+          ),
         ],
       ),
     ),
@@ -1366,10 +1645,18 @@ class _Frame extends StatelessWidget {
         margin: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           border: Border(
-            top: a.y < 0 ? const BorderSide(color: Colors.white, width: 3) : BorderSide.none,
-            bottom: a.y > 0 ? const BorderSide(color: Colors.white, width: 3) : BorderSide.none,
-            left: a.x < 0 ? const BorderSide(color: Colors.white, width: 3) : BorderSide.none,
-            right: a.x > 0 ? const BorderSide(color: Colors.white, width: 3) : BorderSide.none,
+            top: a.y < 0
+                ? const BorderSide(color: Colors.white, width: 3)
+                : BorderSide.none,
+            bottom: a.y > 0
+                ? const BorderSide(color: Colors.white, width: 3)
+                : BorderSide.none,
+            left: a.x < 0
+                ? const BorderSide(color: Colors.white, width: 3)
+                : BorderSide.none,
+            right: a.x > 0
+                ? const BorderSide(color: Colors.white, width: 3)
+                : BorderSide.none,
           ),
         ),
       ),
@@ -1383,9 +1670,21 @@ class _Frame extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          for (final a in const [Alignment.topLeft, Alignment.topRight, Alignment.bottomLeft, Alignment.bottomRight])
+          for (final a in const [
+            Alignment.topLeft,
+            Alignment.topRight,
+            Alignment.bottomLeft,
+            Alignment.bottomRight,
+          ])
             corner(a),
-          const Center(child: PNIcon(PNGlyph.idCard, size: 54, color: Color(0x33FFFFFF), stroke: 1.4)),
+          const Center(
+            child: PNIcon(
+              PNGlyph.idCard,
+              size: 54,
+              color: Color(0x33FFFFFF),
+              stroke: 1.4,
+            ),
+          ),
         ],
       ),
     );
