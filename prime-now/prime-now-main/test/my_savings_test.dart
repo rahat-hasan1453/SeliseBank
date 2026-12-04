@@ -116,7 +116,7 @@ void main() {
     await t.tap(find.byWidgetPredicate((w) => w is PNPressable && w.semanticLabel == 'Matured, 2'));
     await _settle(t);
     expect(find.text('Matured 12 Oct'), findsOneWidget);
-    expect(find.text('Credited to ••9621'), findsNWidgets(2));
+    expect(find.text('Credited to ••4135'), findsNWidgets(2));
     expect(find.textContaining('Renew'), findsNothing);
     expect(find.textContaining('Withdraw'), findsNothing);
     expect(find.text('৳24,000'), findsOneWidget);
@@ -139,7 +139,7 @@ void main() {
     expect(find.textContaining('at end'), findsOneWidget);
     expect(find.text('Next payment'), findsOneWidget);
     expect(find.text('Due in 2 days'), findsOneWidget);
-    expect(find.text('Auto-debit from ••9621'), findsOneWidget);
+    expect(find.text('Auto-debit from ••4135'), findsOneWidget);
     expect(find.text('Pay now'), findsNothing);
     expect(find.text('Close today vs maturity'), findsOneWidget);
     expect(find.text('If you close today'), findsOneWidget);
@@ -239,7 +239,7 @@ void main() {
   testWidgets('matured FD: credited automatically, no Renew or Withdraw', (t) async {
     final b = SavingsBook(fixedToday: _today);
     await _pump(t, SavingsDetailScreen(holding: b.byId(_fdMatured)!, book: b, from: defaultSavingsFrom));
-    expect(find.textContaining('credited to ••9621'), findsOneWidget);
+    expect(find.textContaining('credited to ••4135'), findsOneWidget);
     expect(find.text('Renew'), findsNothing);
     expect(find.text('Withdraw to account'), findsNothing);
     expect(find.text('Close today vs maturity'), findsNothing);

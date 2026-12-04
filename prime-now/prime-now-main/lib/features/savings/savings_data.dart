@@ -40,7 +40,7 @@ class SavingsHolding {
     this.paid = 0,
     this.total = 0,
     this.nextDue,
-    this.debitFrom = '9621',
+    this.debitFrom = '4135', // Smart Savers, the demo's main account
     this.target,
     this.interestSoFar = 0,
     this.closed = false,

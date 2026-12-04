@@ -7,6 +7,8 @@ import 'package:prime_now/features/savings/frost/savings_open.dart';
 import 'package:prime_now/features/savings/frost/savings_detail.dart';
 import 'package:prime_now/features/savings/savings_data.dart';
 import 'package:prime_now/features/savings/savings_products.dart';
+import 'package:prime_now/features/history/frost_history_data.dart';
+import 'package:prime_now/features/history/frost_ledger.dart';
 
 Future<void> _wait(WidgetTester t, [int ms = 500]) async {
   await t.pump();
@@ -30,6 +32,8 @@ Future<void> _app(WidgetTester t, Widget home) async {
 final _day = DateTime(2026, 12, 4);
 
 void main() {
+  setUp(FrostLedger.instance.reset);
+
   group('calc', () {
     test('FD interest: paid each quarter is simple, at the end compounds', () {
       expect(SvCalc.fdInterest(200000, 36, atEnd: false), closeTo(45000, .01));
@@ -124,6 +128,9 @@ void main() {
       expect(book.holdings, hasLength(1));
       expect(book.holdings.single.payout, Payout.nonCumulative);
       expect(book.holdings.single.saved, 200000);
+      // The deposit left the account and shows in History.
+      final t0 = FrostLedger.instance.txns.last;
+      expect((t0.type, t0.amount, t0.title), (HType.fdr, -200000, 'FDR opened'));
     });
 
     testWidgets('DPS: goal, pay date, nominees, pay later keeps nothing paid', (t) async {
@@ -185,6 +192,8 @@ void main() {
       await _wait(t, 800);
       expect(find.text('Your plan is closed'), findsOneWidget);
       expect(fd.closed, true);
+      final t1 = FrostLedger.instance.txns.last;
+      expect((t1.type, t1.title, t1.amount > 0), (HType.fdr, 'FDR closed', true));
     });
   });
 }
