@@ -593,7 +593,7 @@ class _WelcomeLoginState extends State<WelcomeLogin> with TickerProviderStateMix
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 PNPressable(
-                  semanticLabel: 'Create account',
+                  semanticLabel: 'Create $_nccAccount',
                   onTap: widget.onCreate,
                   child: Container(
                     height: 54,
@@ -611,7 +611,7 @@ class _WelcomeLoginState extends State<WelcomeLogin> with TickerProviderStateMix
                       ],
                     ),
                     child: Text(
-                      'Create account',
+                      'Create $_nccAccount',
                       style: _t(16, weight: FontWeight.w700, color: _blue),
                     ),
                   ),
@@ -1181,3 +1181,6 @@ class _OuterShadow extends CustomPainter {
   @override
   bool shouldRepaint(_OuterShadow old) => false;
 }
+
+/// "NCC Account": the bank's short name without "Bank".
+final _nccAccount = '${kBrandBankShort.replaceAll(' Bank', '')} Account';

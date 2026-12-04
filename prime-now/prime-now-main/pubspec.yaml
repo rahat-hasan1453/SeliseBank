@@ -93,6 +93,7 @@ flutter:
     - assets/transfer_frost/
     - assets/transfer_frost/banks/
     - assets/transfer_frost/methods/
+    - assets/topup_frost/operators/
     - assets/bill_frost/
 
   # Bundled (SIL OFL) — no runtime font fetching.

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../design_system/design_system.dart';
@@ -48,11 +49,16 @@ class _FrostAddSourcePageState extends State<FrostAddSourcePage> {
 
   int get _len => widget.account ? (_bank == null ? 13 : 16) : 16;
 
+  /// The number without the card's dashes.
+  String get _digits => _no.text.replaceAll('-', '');
+
   bool get _ok => widget.account
-      ? _holder.text.trim().length >= 3 && (_bank == null ? _no.text.length == 13 : _no.text.length >= 10)
+      ? _holder.text.trim().length >= 3 && (_bank == null ? _digits.length == 13 : _digits.length >= 10)
       : _holder.text.trim().length >= 3 &&
-            _no.text.length == 16 &&
-            RegExp(r'^(0[1-9]|1[0-2])\d{2}$').hasMatch(_exp.text) &&
+            _digits.length == 16 &&
+            frostCardNumberError(_digits) == null &&
+            _exp.text.length == 5 &&
+            frostExpiryError(_exp.text) == null &&
             _cvv.text.length == 3;
 
   @override
@@ -100,7 +106,7 @@ class _FrostAddSourcePageState extends State<FrostAddSourcePage> {
   }
 
   void _submit() {
-    final n = _no.text;
+    final n = _digits;
     Navigator.of(context).pop(
       FrostSavedCard(
         brand: widget.account ? 'account' : (n.startsWith('4') ? 'visa' : 'mastercard'),
@@ -144,11 +150,14 @@ class _FrostAddSourcePageState extends State<FrostAddSourcePage> {
             controller: _no,
             digits: true,
             maxLength: _len,
+            formatters: acct ? const [] : const [FrostCardNumberFormat()],
+            hint: acct ? null : '0000-0000-0000-0000',
             prefix: acct
                 ? null
                 : const HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, size: 20, color: PNFrost.textSoft),
             onChanged: (_) => setState(() {}),
           ),
+          if (!acct) _FieldError(frostCardNumberError(_digits)),
           if (acct) ...[
             const SizedBox(height: 12),
             _BankField(bank: _bank, onTap: _pickBank),
@@ -163,7 +172,8 @@ class _FrostAddSourcePageState extends State<FrostAddSourcePage> {
                     controller: _exp,
                     digits: true,
                     maxLength: 4,
-                    hint: 'MMYY',
+                    formatters: const [FrostExpiryFormat()],
+                    hint: 'MM/YY',
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
@@ -181,6 +191,7 @@ class _FrostAddSourcePageState extends State<FrostAddSourcePage> {
                 ),
               ],
             ),
+            _FieldError(frostExpiryError(_exp.text)),
             const SizedBox(height: 12),
             FrostToggleRow(
               title: 'Save this card',
@@ -373,4 +384,72 @@ class _BankField extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// A red line under a field when what's typed can't be right.
+class _FieldError extends StatelessWidget {
+  const _FieldError(this.text);
+
+  final String? text;
+
+  @override
+  Widget build(BuildContext context) => text == null
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+          child: Row(
+            children: [
+              const Icon(Icons.error_outline_rounded, size: 14, color: Color(0xFFFF8A8A)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(text!, style: PNFrost.style(12, FontWeight.w500, color: const Color(0xFFFF8A8A))),
+              ),
+            ],
+          ),
+        );
+}
+
+/// "1123-1231-1233-1145" while typing (runs after the digits-only filter).
+class FrostCardNumberFormat extends TextInputFormatter {
+  const FrostCardNumberFormat();
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue _, TextEditingValue v) {
+    final d = v.text.replaceAll(RegExp(r'\D'), '');
+    final t = [for (var i = 0; i < d.length; i += 4) d.substring(i, i + 4 > d.length ? d.length : i + 4)].join('-');
+    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+  }
+}
+
+/// "12/26" while typing (runs after the digits-only filter).
+class FrostExpiryFormat extends TextInputFormatter {
+  const FrostExpiryFormat();
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue _, TextEditingValue v) {
+    final d = v.text.replaceAll(RegExp(r'\D'), '');
+    final t = d.length > 2 ? '${d.substring(0, 2)}/${d.substring(2)}' : d;
+    return TextEditingValue(text: t, selection: TextSelection.collapsed(offset: t.length));
+  }
+}
+
+/// Why a card number (digits only) can't be right, or null: only a network we
+/// don't take. No checksum, since the cards are demo data.
+String? frostCardNumberError(String digits) =>
+    digits.isNotEmpty && !RegExp(r'^[245]').hasMatch(digits) ? 'Only VISA and Mastercard cards can be added' : null;
+
+/// Why an expiry ("MM/YY", or part of it) can't be right, or null.
+String? frostExpiryError(String text, {DateTime? now}) {
+  final d = text.replaceAll('/', '');
+  if (d.length >= 2) {
+    final m = int.parse(d.substring(0, 2));
+    if (m < 1 || m > 12) return 'Enter a month from 01 to 12';
+  }
+  if (d.length == 4) {
+    final t = now ?? DateTime.now();
+    final y = 2000 + int.parse(d.substring(2));
+    final m = int.parse(d.substring(0, 2));
+    if (y < t.year || (y == t.year && m < t.month)) return 'This card has expired';
+  }
+  return null;
 }

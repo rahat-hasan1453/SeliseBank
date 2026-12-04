@@ -185,7 +185,7 @@ void main() {
   testWidgets('sign-up: name, number, username, mPIN with misses, Face ID, then Home', (t) async {
     final f = _flow();
     await _pump(t, f);
-    await _tap(t, _control('Create account'));
+    await _tap(t, _control('Create NCC Account'));
     expect(find.text('What should we call you?'), findsOneWidget);
     await _answer(t, 'Mariah');
     expect(find.text('Nice to meet you, Mariah. What’s your mobile number?'), findsOneWidget);
@@ -805,7 +805,7 @@ void main() {
   testWidgets('Close on sign-up asks before leaving', (t) async {
     final f = _flow();
     await _pump(t, f);
-    await _tap(t, _control('Create account'));
+    await _tap(t, _control('Create NCC Account'));
     await _answer(t, 'Mariah');
     await _tap(t, _control('Close'));
     expect(find.text('Leave sign-up?'), findsOneWidget);
@@ -822,7 +822,7 @@ void main() {
     Finder flatPrimary() => find.byWidgetPredicate((w) => w is FlowChip && w.primary);
     final f = _flow();
     await _pump(t, f);
-    await _tap(t, _control('Create account'));
+    await _tap(t, _control('Create NCC Account'));
     expect(find.widgetWithText(PNButton, 'Continue'), findsOneWidget);
     expect(flatPrimary(), findsNothing);
     final o = _signedUp()..screen = ObScreen.intro;
