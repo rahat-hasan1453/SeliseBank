@@ -95,6 +95,7 @@ flutter:
     - assets/transfer_frost/methods/
     - assets/topup_frost/operators/
     - assets/bill_frost/
+    - assets/profile_frost/
 
   # Bundled (SIL OFL) — no runtime font fetching.
   fonts:

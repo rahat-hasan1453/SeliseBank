@@ -21,7 +21,11 @@ class FrostFlowShell extends StatelessWidget {
     this.cta,
     this.center,
     this.trailing,
+    this.backdrop,
   });
+
+  /// Replaces the blue glow behind the top of the page.
+  final Widget? backdrop;
 
   final String title;
 
@@ -51,7 +55,7 @@ class FrostFlowShell extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          const Positioned(top: 0, left: 0, right: 0, height: 300, child: _Glow()),
+          Positioned(top: 0, left: 0, right: 0, height: 300, child: backdrop ?? const _Glow()),
           Column(
             children: [
               SizedBox(height: mq.padding.top),

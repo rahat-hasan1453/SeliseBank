@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
@@ -14,7 +16,7 @@ import 'frost_profile_widgets.dart';
 /// Content follows the PrimeNOW UX Figma ("Profile Flow" → Settings): who
 /// you are, My Profile and My QR, then Security, Account settings,
 /// Language and Help, and Log out with the last login. The layout is the
-/// app's own frost look: the photo and name centred, two icon tiles for the inner pages,
+/// app's own frost look: the photo centred between View profile and My QR over sparkles,
 /// and the settings in one glass card. Figma's Theme row is left out: the
 /// app is dark only.
 class FrostProfilePage extends StatelessWidget {
@@ -59,14 +61,31 @@ class FrostProfilePage extends StatelessWidget {
       void soon(String what) => showPNToast(context, '$what · coming soon');
       return FrostFlowShell(
         title: 'Profile',
-        closes: true,
+        backdrop: const _SparkleBackdrop(),
         onLeading: () => Navigator.of(context).pop(),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
           children: [
-            // Who you are, centred.
-            Center(child: FrostAvatar(photo: s.photo, initials: s.initials, size: 112)),
-            const SizedBox(height: 14),
+            // Who you are: the photo between View profile and My QR.
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _SideButton(
+                  icon: HugeIcons.strokeRoundedUser,
+                  label: 'View profile',
+                  onTap: () => FrostMyProfilePage.open(context),
+                ),
+                const SizedBox(width: 26),
+                FrostAvatar(photo: s.photo, initials: s.initials, size: 120),
+                const SizedBox(width: 26),
+                _SideButton(
+                  icon: HugeIcons.strokeRoundedQrCode,
+                  label: 'My QR',
+                  onTap: () => FrostMyQrPage.open(context),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
             Text(s.displayName, textAlign: TextAlign.center, style: PNFrost.style(22, FontWeight.w700)),
             const SizedBox(height: 4),
             Text(
@@ -80,30 +99,7 @@ class FrostProfilePage extends StatelessWidget {
               textAlign: TextAlign.center,
               style: PNFrost.style(12.5, FontWeight.w400, color: PNFrost.textMuted),
             ),
-            const SizedBox(height: 22),
-            // The two inner pages: icon over label.
-            Row(
-              children: [
-                Expanded(
-                  child: _Tile(
-                    icon: HugeIcons.strokeRoundedUser,
-                    tint: const Color(0xFF9DB8FF),
-                    title: 'My profile',
-                    onTap: () => FrostMyProfilePage.open(context),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _Tile(
-                    icon: HugeIcons.strokeRoundedQrCode,
-                    tint: const Color(0xFF6FD6C4),
-                    title: 'My QR',
-                    onTap: () => FrostMyQrPage.open(context),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 28),
             const FrostLabel('Settings'),
             const SizedBox(height: 8),
             FrostGroup(
@@ -136,7 +132,6 @@ class FrostProfilePage extends StatelessWidget {
             const SizedBox(height: 10),
             FrostCard(
               padding: EdgeInsets.zero,
-              tint: const Color(0xFFFF8A8A),
               child: FrostSettingRow(
                 icon: HugeIcons.strokeRoundedLogout03,
                 title: 'Log out',
@@ -157,31 +152,83 @@ class FrostProfilePage extends StatelessWidget {
   );
 }
 
-/// One of the two inner-page tiles: a tinted icon over its label.
-class _Tile extends StatelessWidget {
-  const _Tile({required this.icon, required this.tint, required this.title, required this.onTap});
+/// A glass circle beside the photo (View profile, My QR).
+class _SideButton extends StatelessWidget {
+  const _SideButton({required this.icon, required this.label, required this.onTap});
 
   final List<List<dynamic>> icon;
-  final Color tint;
-  final String title;
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => PNPressable(
     onTap: onTap,
-    semanticLabel: title,
-    child: FrostCard(
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Column(
+    semanticLabel: label,
+    child: Container(
+      width: 58,
+      height: 58,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: const Color(0x3DFFFFFF),
+      ),
+      child: Center(child: HugeIcon(icon: icon, size: 24, color: PNFrost.text)),
+    ),
+  );
+}
+
+/// The top of the page: a light blue glow with blurred blue glass objects,
+/// placed, sized and tilted like the reference header's sparkles.
+class _SparkleBackdrop extends StatelessWidget {
+  const _SparkleBackdrop();
+
+  // (asset, centre x as a share of width, top, width, tilt in degrees, blur)
+  static const _bits = [
+    ('bank', .37, 0.0, 118.0, -14.0, 3.5),
+    ('safe', .88, -22.0, 78.0, 16.0, 3.5),
+    ('money_bag', .70, 92.0, 58.0, 12.0, 1.8),
+  ];
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0xFF4A6FAE), Color(0xFF1A2C55), PNFrost.canvas],
+        stops: [0.0, 0.5, 1.0],
+      ),
+    ),
+    child: LayoutBuilder(
+      builder: (context, box) => Stack(
+        clipBehavior: Clip.none,
         children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: tint.withValues(alpha: .14)),
-            child: Center(child: HugeIcon(icon: icon, size: 22, color: tint)),
-          ),
-          const SizedBox(height: 10),
-          Text(title, style: PNFrost.style(14.5, FontWeight.w600)),
+          // The two soft dots on the left of the reference.
+          for (final (fx, top, d, blur) in const [(.11, 84.0, 16.0, 4.0), (.20, 112.0, 26.0, 9.0)])
+            Positioned(
+              left: box.maxWidth * fx - d / 2,
+              top: top,
+              child: ImageFiltered(
+                imageFilter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: Container(
+                  width: d,
+                  height: d,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xB32F5FC8)),
+                ),
+              ),
+            ),
+          for (final (name, fx, top, width, tilt, blur) in _bits)
+            Positioned(
+              left: box.maxWidth * fx - width / 2,
+              top: top,
+              width: width,
+              child: ImageFiltered(
+                imageFilter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: Transform.rotate(
+                  angle: tilt * 3.14159 / 180,
+                  child: Image.asset('assets/profile_frost/$name.png'),
+                ),
+              ),
+            ),
         ],
       ),
     ),
