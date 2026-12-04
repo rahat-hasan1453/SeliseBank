@@ -27,7 +27,8 @@ const _green = Color(0xFF4FD18B);
 /// Wallet: Kind → Wallet → Number, name → Review → OTP.
 /// Card: Kind → Card number, type, issuing bank, name → Review → OTP.
 ///
-/// Opened from a tab, so the kind is already answered; its chip goes back.
+/// Opened from a tab, the kind is pre-selected, but the type is still the first
+/// question: pick one to go on.
 class FrostBeneAddPage extends StatefulWidget {
   const FrostBeneAddPage({super.key, required this.kind});
 
@@ -43,7 +44,7 @@ class FrostBeneAddPage extends StatefulWidget {
 
 class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
   late BeneKind _kind = widget.kind;
-  late _Step _step = _path[1];
+  _Step _step = _Step.kind; // always ask the type first; the tab's kind is just pre-selected
   FrostInst? _bank, _wallet;
 
   /// Cards: the issuing bank; null is ours.
@@ -56,8 +57,7 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
   final _num = TextEditingController(), _name = TextEditingController(), _nick = TextEditingController();
 
   List<_Step> get _path => switch (_kind) {
-    BeneKind.own || BeneKind.card => const [_Step.kind, _Step.details, _Step.review],
-    BeneKind.otherBank => const [_Step.kind, _Step.bank, _Step.details, _Step.review],
+    BeneKind.own || BeneKind.card || BeneKind.otherBank => const [_Step.kind, _Step.details, _Step.review],
     BeneKind.wallet => const [_Step.kind, _Step.wallet, _Step.details, _Step.review],
   };
 
@@ -78,7 +78,7 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
   bool get _detailsOk =>
       _numberOk &&
       _dupe == null &&
-      (_kind != BeneKind.otherBank || _branch != null) &&
+      (_kind != BeneKind.otherBank || (_bank != null && _branch != null)) &&
       (_kind == BeneKind.own || _name.text.trim().length >= 3);
 
   FrostBene get _draft => FrostBene(
@@ -143,14 +143,10 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
 
   FrostTrailChip _doneChip(_Step s) => switch (s) {
     _Step.kind => FrostTrailChip(label: _kind.tab, onTap: () => _go(s)),
-    _Step.bank => FrostTrailChip(
-      label: _bank!.label,
-      leading: FrostMono(_bank!.mono, _bank!.color, size: 22),
-      onTap: () => _go(s),
-    ),
+    _Step.bank => FrostTrailChip(label: _bank?.label ?? 'Bank', onTap: () => _go(s)),
     _Step.wallet => FrostTrailChip(
       label: _wallet!.name,
-      leading: FrostMono(_wallet!.mono, _wallet!.color, size: 22),
+      leading: FrostBankMark(_wallet!, size: 22),
       onTap: () => _go(s),
     ),
     _ => FrostTrailChip(label: '··${_digits.substring(_digits.length - 4)}', onTap: () => _go(s)),
@@ -176,8 +172,8 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
       },
       child: FrostFlowShell(
         title: 'Add beneficiary',
-        closes: i <= 1,
-        onLeading: i <= 1 ? () => Navigator.of(context).pop() : _back,
+        closes: i == 0,
+        onLeading: _back,
         trail: [
           for (final s in path.take(i)) _doneChip(s),
           FrostTrailChip.now(label: _label(_step)),
@@ -273,29 +269,39 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
         nick,
       ],
       BeneKind.otherBank => [
-        FrostH1('Their account details', sub: 'As it appears on their ${_bank!.name} account.'),
+        const FrostH1('Their account details', sub: 'As it appears on their bank account.'),
         const SizedBox(height: 16),
+        // The bank is an input here, not a step of its own: tap to search and pick.
         FrostOption(
-          title: _bank!.name,
-          sub: 'Tap to change bank',
-          leading: FrostMono(_bank!.mono, _bank!.color, size: 36),
-          onTap: () => _go(_Step.bank),
+          title: _bank?.name ?? 'Select bank',
+          sub: _bank == null ? 'Search by name or code' : 'Bank · tap to change',
+          leading: _bank == null
+              ? const _OwnBank()
+              : FrostBankMark(_bank!, size: 36),
+          trailing: const Icon(Icons.expand_more_rounded, size: 20, color: PNFrost.textMuted),
+          onTap: _pickBank,
         ),
         const SizedBox(height: 10),
-        FrostBranchField(
-          key: ValueKey(_bank!.name),
-          bank: _bank!,
-          value: _branch,
-          onChanged: (b) {
-            setState(() => _branch = b);
-            if (b != null && _num.text.isEmpty) frostFocusNext(_acctFocus);
-          },
-        ),
+        if (_bank != null)
+          FrostBranchField(
+            key: ValueKey(_bank!.name),
+            bank: _bank!,
+            value: _branch,
+            onChanged: (b) {
+              setState(() => _branch = b);
+              if (b != null && _num.text.isEmpty) frostFocusNext(_acctFocus);
+            },
+          )
+        else
+          const Opacity(
+            opacity: .4,
+            child: FrostOption(title: 'Branch', sub: 'Pick a bank first', trailing: SizedBox()),
+          ),
         const SizedBox(height: 10),
         FrostAccountField(
           controller: _num,
           focusNode: _acctFocus,
-          enabled: _branch != null,
+          enabled: _bank != null && _branch != null,
           onChanged: () => setState(() {}),
         ),
         ...warnDupe,
@@ -316,7 +322,7 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
           maxLength: 11,
           hint: '01XXX XXXXXX',
           autofocus: true,
-          prefix: FrostMono(_wallet!.mono, _wallet!.color, size: 32),
+          prefix: FrostBankMark(_wallet!, size: 32),
           onChanged: changed,
         ),
         _Hint(n == 11 && !_numberOk ? 'That isn’t a Bangladesh mobile number' : '11 digits, starting 01'),
@@ -347,7 +353,7 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
         FrostOption(
           title: _issuer?.name ?? Brand.bank,
           sub: 'Issued by · tap to change',
-          leading: _issuer == null ? const _OwnBank() : FrostMono(_issuer!.mono, _issuer!.color, size: 36),
+          leading: _issuer == null ? const _OwnBank() : FrostBankMark(_issuer!, size: 36),
           trailing: const Icon(Icons.expand_more_rounded, size: 20, color: PNFrost.textMuted),
           onTap: _pickIssuer,
         ),
@@ -362,6 +368,29 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
       children: children,
     );
+  }
+
+  /// The bank input: the same search-and-A–Z list, in a sheet.
+  Future<void> _pickBank() async {
+    final b = await showModalBottomSheet<FrostInst>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: _sheetFill,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (c) => SizedBox(
+        height: MediaQuery.sizeOf(c).height * .88,
+        child: FrostBankPickStep(onPick: (x) => Navigator.pop(c, x)),
+      ),
+    );
+    if (b == null) return;
+    setState(() {
+      if (b != _bank) {
+        _branch = null;
+        _num.clear();
+      }
+      _bank = b;
+    });
   }
 
   Future<void> _pickIssuer() async {
@@ -398,7 +427,7 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
               for (final x in all) ...[
                 FrostOption(
                   title: x.name,
-                  leading: FrostMono(x.mono, x.color, size: 36),
+                  leading: FrostBankMark(x, size: 36),
                   selected: x.name == _issuer?.name,
                   onTap: () => Navigator.pop(c, x),
                 ),

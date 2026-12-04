@@ -98,7 +98,14 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
             const SizedBox(height: 10),
             _SavedList(people: saved, onPick: widget.onPick),
           ] else
-            _AddBeneficiary(query: _q.trim(), onAdd: () => widget.onAdd(_q.trim())),
+            _AddBeneficiary(
+              query: _q.trim(),
+              // Add opens only for a whole, valid number: a mobile number, or an account number of 10 to max digits.
+              valid: _q.trim().replaceAll(' ', '') == digits &&
+                  (widget.mobile ? RegExp(r'^01[3-9]\d{8}$').hasMatch(digits) : digits.length >= 10 && digits.length <= maxDigits),
+              mobile: widget.mobile,
+              onAdd: () => widget.onAdd(_q.trim()),
+            ),
         ],
         if (!searching) ...[
         const SizedBox(height: 22),
@@ -374,9 +381,13 @@ class _AccountNumberFormatter extends TextInputFormatter {
 
 /// No match: "Would you like to add "X" as a new beneficiary?" with an Add button.
 class _AddBeneficiary extends StatelessWidget {
-  const _AddBeneficiary({required this.query, required this.onAdd});
+  const _AddBeneficiary({required this.query, required this.valid, required this.mobile, required this.onAdd});
 
   final String query;
+
+  /// A complete, valid number: only then can it be added.
+  final bool valid;
+  final bool mobile;
   final VoidCallback onAdd;
 
   @override
@@ -394,11 +405,17 @@ class _AddBeneficiary extends StatelessWidget {
           Text.rich(
             TextSpan(
               style: soft,
-              children: [
-                const TextSpan(text: 'No beneficiaries found. Would you like to add '),
-                TextSpan(text: '“$query”', style: soft.copyWith(fontWeight: FontWeight.w700, color: PNFrost.text)),
-                const TextSpan(text: ' as a new beneficiary?'),
-              ],
+              children: valid
+                  ? [
+                      const TextSpan(text: 'No beneficiaries found. Would you like to add '),
+                      TextSpan(text: '“$query”', style: soft.copyWith(fontWeight: FontWeight.w700, color: PNFrost.text)),
+                      const TextSpan(text: ' as a new beneficiary?'),
+                    ]
+                  : [
+                      TextSpan(
+                        text: 'No beneficiaries found. To add a new one, enter a full ${mobile ? 'mobile' : 'account'} number.',
+                      ),
+                    ],
             ),
             textAlign: TextAlign.center,
           ),
@@ -406,18 +423,21 @@ class _AddBeneficiary extends StatelessWidget {
           Semantics(
             container: true, // its own button, not merged into the message
             child: PNPressable(
-            onTap: onAdd,
-            semanticLabel: 'Add as a new beneficiary',
+            onTap: valid ? onAdd : null,
+            semanticLabel: valid ? 'Add as a new beneficiary' : 'Add, enter a valid number first',
             child: Container(
               height: 34,
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(color: PNFrost.text, borderRadius: BorderRadius.circular(17)),
+              decoration: BoxDecoration(
+                color: valid ? PNFrost.text : const Color(0x1FFFFFFF),
+                borderRadius: BorderRadius.circular(17),
+              ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.add_rounded, size: 16, color: Color(0xFF0B1230)),
+                  Icon(Icons.add_rounded, size: 16, color: valid ? const Color(0xFF0B1230) : const Color(0x66FFFFFF)),
                   const SizedBox(width: 6),
-                  Text('Add', style: PNFrost.style(14, FontWeight.w600, color: const Color(0xFF0B1230))),
+                  Text('Add', style: PNFrost.style(14, FontWeight.w600, color: valid ? const Color(0xFF0B1230) : const Color(0x66FFFFFF))),
                 ],
               ),
             ),

@@ -30,7 +30,7 @@ class FrostAddReviewStep extends StatelessWidget {
                 child: _Party(
                   tag: 'From',
                   name: card.label,
-                  sub: '${card.type} · $frostCardHolder',
+                  sub: '${card.type} · ${card.holder ?? frostCardHolder}',
                   lead: FrostCardBadge(card, large: true),
                 ),
               ),

@@ -7,7 +7,6 @@ import 'frost_amount_step.dart';
 import 'frost_bank_directory.dart';
 import 'frost_done_step.dart';
 import 'frost_flow_shell.dart';
-import 'frost_form.dart';
 import 'frost_other_steps.dart';
 import 'frost_review_step.dart';
 import 'frost_transfer_data.dart';
@@ -240,7 +239,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
     final to = _to;
     return switch (s) {
       _Step.method => FrostTrailChip(label: _method!.code, onTap: () => _go(s)),
-      _Step.bank => FrostTrailChip(label: _bank!.label, leading: FrostMono(_bank!.mono, _bank!.color, size: 22), onTap: () => _go(s)),
+      _Step.bank => FrostTrailChip(label: _bank!.label, leading: FrostBankMark(_bank!, size: 22), onTap: () => _go(s)),
       _Step.wallet => FrostTrailChip(
         label: _wallet!.name,
         leading: FrostBankMark(_wallet!, size: 22),

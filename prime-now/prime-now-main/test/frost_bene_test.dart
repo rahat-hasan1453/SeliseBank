@@ -68,6 +68,13 @@ void main() {
 
   testWidgets('add: our bank finds the name, then OTP is asked', (t) async {
     await pump(t, const FrostBeneAddPage(kind: BeneKind.own));
+    // The type is always the first question, even when opened from a tab.
+    expect(find.text('What are you adding?'), findsOneWidget);
+    for (final k in BeneKind.values) {
+      expect(find.text(k.noun), findsOneWidget);
+    }
+    await t.tap(find.text(BeneKind.own.noun));
+    await t.pump(const Duration(milliseconds: 400));
     expect(find.text('Their ${Brand.bank} account'), findsOneWidget);
     await t.enterText(find.byType(TextField).first, '102144670912');
     await t.pump();
@@ -83,6 +90,25 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text("Confirm it's you"), findsOneWidget);
     expect(find.textContaining('then tap Save'), findsOneWidget);
+  });
+
+  testWidgets('add other bank: one details step, the bank is an input', (t) async {
+    await pump(t, const FrostBeneAddPage(kind: BeneKind.otherBank));
+    await t.tap(find.text(BeneKind.otherBank.noun));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('Their account details'), findsOneWidget);
+    expect(find.text('Select bank'), findsOneWidget);
+    expect(find.text('Pick a bank first'), findsOneWidget);
+    expect(find.text('Bank'), findsNothing); // no separate bank step in the trail
+    await t.tap(find.text('Select bank'));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('YOUR BANKS'), findsOneWidget);
+    await t.tap(find.text('BRAC').first);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('BRAC Bank'), findsOneWidget);
+    expect(find.text('Pick a bank first'), findsNothing);
   });
 
   test('your banks: saved + sent counts, BRAC first, popular fills the row', () {

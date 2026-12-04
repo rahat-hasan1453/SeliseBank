@@ -13,7 +13,6 @@ import 'frost_card_insights_data.dart';
 import 'frost_card_widgets.dart';
 
 const _used = Color(0xFFFF8A6B);
-const _pending = Color(0xFFFFC46B);
 const _free = Color(0xFF7BE89A);
 const _line = Color(0xFF9DB8FF);
 const _sheet = Color(0xFF0F1530);
@@ -114,17 +113,7 @@ class FrostCardInsightsSheet extends StatelessWidget {
                   const SizedBox(height: 16),
                   _Header(card: c),
                   const SizedBox(height: 18),
-                  _Ring(data: data, hidden: hidden),
-                  const SizedBox(height: 10),
-                  Text(
-                    data.credit
-                        ? 'of ${pnTaka(data.limit!, decimals: false)} limit'
-                        : '${pnTaka(data.used + data.pendingTotal, decimals: false)} spent or pending this month',
-                    textAlign: TextAlign.center,
-                    style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textMuted),
-                  ),
-                  const SizedBox(height: 18),
-                  _Breakdown(data: data, hidden: hidden),
+                  _Summary(data: data, hidden: hidden),
                   const SizedBox(height: 14),
                   _Expenses(data: data),
                   const SizedBox(height: 14),
@@ -199,20 +188,21 @@ class _Header extends StatelessWidget {
   );
 }
 
-/// The whole split three ways, drawn in on open; the available amount in
+/// The whole split two ways (outstanding, available), drawn in on open; the available amount in
 /// the middle.
 class _Ring extends StatelessWidget {
-  const _Ring({required this.data, required this.hidden});
+  const _Ring({required this.data, required this.hidden, this.size = 184});
 
   final FrostCardInsights data;
   final bool hidden;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final whole = data.whole;
     // A part under 8% (the Debit card's spending against a large balance)
     // still gets a short arc of its own, so it reads as a part and not a dot.
-    final raw = [data.used / whole, data.pendingTotal / whole, data.available / whole];
+    final raw = [data.used / whole, data.available / whole];
     final lifted = [for (final p in raw) p > 0 ? math.max(p, .08) : 0.0];
     final sum = lifted.fold<double>(0, (s, p) => s + p);
     final parts = [for (final p in lifted) p / sum];
@@ -222,27 +212,27 @@ class _Ring extends StatelessWidget {
         duration: const Duration(milliseconds: 900),
         curve: Curves.easeOutCubic,
         builder: (_, t, child) => CustomPaint(
-          size: const Size.square(184),
-          painter: _RingPainter(parts: parts, t: t),
+          size: Size.square(size),
+          painter: _RingPainter(parts: parts, t: t, stroke: size < 150 ? 11 : 14),
           child: child,
         ),
         child: SizedBox.square(
-          dimension: 184,
+          dimension: size,
           child: Padding(
-            padding: const EdgeInsets.all(30),
+            padding: EdgeInsets.all(size < 150 ? 22 : 30),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   data.credit ? 'Available' : 'Balance',
-                  style: PNFrost.style(13, FontWeight.w500, color: PNFrost.textMuted),
+                  style: PNFrost.style(size < 150 ? 11.5 : 13, FontWeight.w500, color: PNFrost.textMuted),
                 ),
                 const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
                     hidden ? '৳ ••••••' : pnTaka(data.available, decimals: false),
-                    style: PNFrost.style(22, FontWeight.w700),
+                    style: PNFrost.style(size < 150 ? 17 : 22, FontWeight.w700),
                   ),
                 ),
               ],
@@ -255,17 +245,18 @@ class _Ring extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.parts, required this.t});
+  const _RingPainter({required this.parts, required this.t, this.stroke = 14});
 
-  /// Shares of used, pending and available; they add up to 1.
+  final double stroke;
+
+  /// Shares of outstanding and available; they add up to 1.
   final List<double> parts;
   final double t;
 
-  static const _colors = [_used, _pending, _free];
+  static const _colors = [_used, _free];
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = 14.0;
     final rect = Offset.zero & size;
     final arc = rect.deflate(stroke / 2);
     canvas.drawArc(
@@ -303,124 +294,70 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.t != t || old.parts != parts;
+  bool shouldRepaint(_RingPainter old) => old.t != t || old.parts != parts || old.stroke != stroke;
 }
 
-/// The three amounts, each with its ring colour. Pending opens to list the
-/// payments.
-class _Breakdown extends StatefulWidget {
-  const _Breakdown({required this.data, required this.hidden});
+/// The ring on the left, the two amounts on its right: what is outstanding
+/// (or spent) and what is still available, each with its ring colour.
+class _Summary extends StatelessWidget {
+  const _Summary({required this.data, required this.hidden});
 
   final FrostCardInsights data;
   final bool hidden;
 
   @override
-  State<_Breakdown> createState() => _BreakdownState();
-}
-
-class _BreakdownState extends State<_Breakdown> {
-  bool _open = false;
-
-  @override
   Widget build(BuildContext context) {
-    final d = widget.data;
-    Widget row(Color dot, String label, String amount, {Widget? trailing}) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+    Widget item(Color dot, String label, String amount) => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 9,
+              height: 9,
+              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: Text(label, style: PNFrost.style(13, FontWeight.w500, color: PNFrost.textMuted))),
+          ],
+        ),
+        const SizedBox(height: 3),
+        Padding(
+          padding: const EdgeInsets.only(left: 17),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(amount, style: PNFrost.style(20, FontWeight.w700)),
+          ),
+        ),
+      ],
+    );
+    return FrostCard(
+      padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
       child: Row(
         children: [
-          Container(
-            width: 10,
-            height: 10,
-            decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-          ),
-          const SizedBox(width: 12),
+          _Ring(data: data, hidden: hidden, size: 132),
+          const SizedBox(width: 18),
           Expanded(
-            child: Text(label, style: PNFrost.style(14.5, FontWeight.w500, color: PNFrost.textSoft)),
-          ),
-          Text(amount, style: PNFrost.style(15, FontWeight.w700)),
-          if (trailing != null) ...[const SizedBox(width: 6), trailing],
-        ],
-      ),
-    );
-    const line = Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF), indent: 14, endIndent: 14);
-    return FrostCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          row(_used, d.usedLabel, pnTaka(d.used, decimals: false)),
-          line,
-          PNPressable(
-            onTap: () => setState(() => _open = !_open),
-            scale: .99,
-            semanticLabel: _open ? 'Hide pending payments' : 'Show pending payments',
-            child: row(
-              _pending,
-              'Pending · ${d.pending.length}',
-              pnTaka(d.pendingTotal, decimals: false),
-              trailing: AnimatedRotation(
-                turns: _open ? .5 : 0,
-                duration: const Duration(milliseconds: 200),
-                child: const HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, size: 16, color: PNFrost.textSoft),
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                item(_used, data.usedLabel, pnTaka(data.used, decimals: false)),
+                const SizedBox(height: 16),
+                item(_free, data.availableLabel, hidden ? '৳ ••••••' : pnTaka(data.available, decimals: false)),
+                if (data.credit) ...[
+                  const SizedBox(height: 10),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 17),
+                    child: Text(
+                      'of ${pnTaka(data.limit!, decimals: false)} limit',
+                      style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textMuted),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 240),
-            curve: Curves.easeOutCubic,
-            alignment: Alignment.topCenter,
-            child: _open
-                ? Container(
-                    margin: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0x0DFFFFFF),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Column(
-                      children: [
-                        for (final p in d.pending)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 9),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(p.merchant, style: PNFrost.style(14, FontWeight.w600)),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        p.when,
-                                        style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textMuted),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Text(pnTaka(p.amount, decimals: false), style: PNFrost.style(14, FontWeight.w600)),
-                                    const SizedBox(height: 2),
-                                    Text('Pending', style: PNFrost.style(12, FontWeight.w500, color: _pending)),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 2, bottom: 8),
-                          child: Text(
-                            'Pending payments settle in 1–3 days and then move into ${d.credit ? 'your outstanding' : 'what you spent'}.',
-                            style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textMuted),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : const SizedBox(width: double.infinity),
-          ),
-          line,
-          row(_free, d.availableLabel, widget.hidden ? '৳ ••••••' : pnTaka(d.available, decimals: false)),
         ],
       ),
     );
