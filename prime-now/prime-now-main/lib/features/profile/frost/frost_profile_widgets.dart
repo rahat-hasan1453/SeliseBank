@@ -110,7 +110,7 @@ class FrostSettingRow extends StatelessWidget {
             height: 38,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: tint == PNFrost.text ? const Color(0x14FFFFFF) : tint.withValues(alpha: .12),
+              color: const Color(0x14FFFFFF),
             ),
             child: Center(child: HugeIcon(icon: icon, size: 19, color: tint)),
           ),
