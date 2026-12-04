@@ -24,11 +24,6 @@ const frostGlyphs = [
     r'''''',
   ],
   [
-    r'''<rect class="b" x="2.5" y="5" width="19" height="14" rx="3"/>''',
-    r'''<path class="c" d="M2.5 10h19M6.5 15h3"/>''',
-    r'''''',
-  ],
-  [
     r'''<path class="b" d="M3 9.5 12 4l9 5.5z"/>''',
     r'''''',
     r'''<path class="l" d="M6 12.5v5M10 12.5v5M14 12.5v5M18 12.5v5M4 20.5h16"/>''',
@@ -36,6 +31,11 @@ const frostGlyphs = [
   [
     r'''<path class="b" d="M5 11.5a7 6 0 0 1 12.5-3.5H20v4l-2 1-.8 3.5h-2.4V15H9.2v1.5H6.8L6 13.6C5.4 13 5 12.3 5 11.5z"/>''',
     r'''<path class="c" d="M10 8.5h3"/>''',
+    r'''''',
+  ],
+  [
+    r'''<rect class="b" x="2.5" y="5" width="19" height="14" rx="3"/>''',
+    r'''<path class="c" d="M2.5 10h19M6.5 15h3"/>''',
     r'''''',
   ],
   [
@@ -78,11 +78,6 @@ const frostArcGlyphs = [
     r'''''',
   ],
   [
-    r'''<rect class="b" x="2.5" y="5" width="19" height="14" rx="3"/>''',
-    r'''<path class="c" d="M2.5 10h19M6.5 15h3"/>''',
-    r'''''',
-  ],
-  [
     r'''<path class="b" d="M3 9.5 12 4l9 5.5z"/>''',
     r'''''',
     r'''<path class="l" d="M6 12.5v5M10 12.5v5M14 12.5v5M18 12.5v5M4 20.5h16"/>''',
@@ -90,6 +85,11 @@ const frostArcGlyphs = [
   [
     r'''<path class="b" d="M5 11.5a7 6 0 0 1 12.5-3.5H20v4l-2 1-.8 3.5h-2.4V15H9.2v1.5H6.8L6 13.6C5.4 13 5 12.3 5 11.5z"/>''',
     r'''<path class="c" d="M10 8.5h3"/>''',
+    r'''''',
+  ],
+  [
+    r'''<rect class="b" x="2.5" y="5" width="19" height="14" rx="3"/>''',
+    r'''<path class="c" d="M2.5 10h19M6.5 15h3"/>''',
     r'''''',
   ],
   [
