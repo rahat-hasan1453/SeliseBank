@@ -27,7 +27,7 @@ Future<void> _openProfile(WidgetTester t) async {
 }
 
 void main() {
-  testWidgets('the Home photo opens Profile, and its tiles open My profile and My QR', (t) async {
+  testWidgets('the Home photo opens Profile, and its buttons open My profile and My QR', (t) async {
     await _openProfile(t);
     expect(find.text('Profile'), findsNothing); // no title
     expect(find.text('Mariah Khatun'), findsOneWidget);
@@ -37,16 +37,16 @@ void main() {
     }
     expect(find.text('Theme'), findsNothing); // the app is dark only
 
-    await t.tap(find.text('My profile'));
+    await t.tap(find.bySemanticsLabel('View profile'));
     await _wait(t);
     expect(find.text('Customer ID 2605710'), findsWidgets); // Profile may still show under it
     expect(find.text('Communication address'), findsOneWidget);
     expect(find.text('20 •• ••••'), findsOneWidget); // date of birth, masked
     expect(find.text('Not available'), findsOneWidget); // TFN
-    await t.tap(find.bySemanticsLabel('Back'));
+    await t.tap(find.bySemanticsLabel('Back').last);
     await _wait(t);
 
-    await t.tap(find.text('My QR'));
+    await t.tap(find.bySemanticsLabel('My QR'));
     await _wait(t);
     // Profile closes and Home shows Scan & Pay on its My QR tab.
     expect(find.text('Scan & Pay'), findsOneWidget);
@@ -58,7 +58,7 @@ void main() {
   testWidgets('a new name from My profile shows on Profile; a half name is refused', (t) async {
     addTearDown(() => frostProfile.setName(const SettingsProfile().name));
     await _openProfile(t);
-    await t.tap(find.text('My profile'));
+    await t.tap(find.bySemanticsLabel('View profile'));
     await _wait(t);
     await t.tap(find.text('Edit').first); // Name
     await _wait(t);
@@ -71,7 +71,7 @@ void main() {
     await t.tap(find.text('Save'));
     await _wait(t, 1200); // the sheet slides away
     expect(find.text('Mariah Rahman'), findsNWidgets(2)); // My profile's heading and its Name row
-    await t.tap(find.bySemanticsLabel('Back'));
+    await t.tap(find.bySemanticsLabel('Back').last);
     await _wait(t, 1200);
     expect(find.text('Communication address'), findsNothing);
     expect(find.text('Mariah Rahman'), findsOneWidget); // Profile's identity card
