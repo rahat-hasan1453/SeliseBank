@@ -27,7 +27,13 @@ enum _Step { method, bank, details, wallet, who, account, amount, review, done }
 /// Other bank: Method (NPSB/BEFTN/RTGS) → Who (saved or recent; no match → their details, bank from a list) → How much → Review → Verify → Done.
 /// Wallet: Wallet → Number → How much → Review → Verify → Done.
 class FrostTransferPage extends StatefulWidget {
-  const FrostTransferPage({super.key, this.title = 'My bank accounts', this.mode = FrostTransferMode.own, this.to});
+  const FrostTransferPage({
+    super.key,
+    this.title = 'My bank accounts',
+    this.mode = FrostTransferMode.own,
+    this.to,
+    this.from,
+  });
 
   final String title;
   final FrostTransferMode mode;
@@ -36,19 +42,23 @@ class FrostTransferPage extends StatefulWidget {
   /// the head of the trail goes back to where they were picked.
   final FrostPerson? to;
 
+  /// The account the money leaves from, already picked (Account details).
+  final FrostAccount? from;
+
   /// Opens the flow over the current screen.
   static Future<void> open(
     BuildContext context, {
     String title = 'My bank accounts',
     FrostTransferMode mode = FrostTransferMode.own,
     FrostPerson? to,
+    FrostAccount? from,
   }) {
     return Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
         opaque: true,
         transitionDuration: const Duration(milliseconds: 380),
         reverseTransitionDuration: const Duration(milliseconds: 260),
-        pageBuilder: (_, _, _) => FrostTransferPage(title: title, mode: mode, to: to),
+        pageBuilder: (_, _, _) => FrostTransferPage(title: title, mode: mode, to: to, from: from),
         transitionsBuilder: (_, a, _, child) {
           final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
           return FadeTransition(
@@ -82,7 +92,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   /// Own or other bank: sending to a new beneficiary, whose details come before the amount.
   bool _newAcct = false;
   int _amount = 0;
-  FrostAccount? _from;
+  late FrostAccount? _from = widget.from;
 
   /// Own Accounts: the account the money goes to.
   FrostAccount? _toAccount;
@@ -402,7 +412,11 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               otherBanks: _mode == FrostTransferMode.otherBank,
               mobile: _mode == FrostTransferMode.wallet,
             ),
-            _Step.account => FrostOwnAccountPickStep(key: const ValueKey('account'), onPick: _pickAccount),
+            _Step.account => FrostOwnAccountPickStep(
+              key: const ValueKey('account'),
+              onPick: _pickAccount,
+              except: widget.from?.no,
+            ),
             _Step.amount => FrostAmountStep(
               key: const ValueKey('amount'),
               amount: _amount,
