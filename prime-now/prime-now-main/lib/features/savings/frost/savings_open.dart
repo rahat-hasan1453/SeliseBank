@@ -12,6 +12,8 @@ import 'savings_copy.dart';
 import 'savings_detail.dart';
 import 'savings_home.dart';
 import 'savings_widgets.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_ledger.dart';
 
 enum _Step { amount, choices, nominees }
 
@@ -254,6 +256,17 @@ class _FrostSavingsOpenPageState extends State<FrostSavingsOpenPage> {
       );
     }
     _book.add(h);
+    // The money leaves the account it was taken from (a DPS paid later: nothing yet).
+    final paid = _fd ? _amount : (payNow ? _inst : 0);
+    if (paid > 0) {
+      FrostLedger.instance.pay(
+        account: _account.no,
+        title: _fd ? 'FDR opened' : 'DPS instalment',
+        sub: _fd ? 'FDR ${planTail(h)} · $_months months' : 'DPS ${planTail(h)} · first instalment',
+        amount: paid,
+        type: _fd ? HType.fdr : HType.dps,
+      );
+    }
     setState(() {
       _created = h;
       _paidNow = payNow;

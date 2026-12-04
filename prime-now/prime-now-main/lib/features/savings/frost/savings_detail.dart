@@ -10,6 +10,8 @@ import '../savings_products.dart';
 import 'savings_calc.dart';
 import 'savings_copy.dart';
 import 'savings_widgets.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_ledger.dart';
 
 /// One plan: what it is worth today and at the end, how far along it is, its
 /// settings (tap Change to edit an FD's interest) and, for a DPS, payments.
@@ -301,6 +303,13 @@ Future<void> showPayInstalmentSheet(BuildContext context, SavingsHolding h, Savi
                 final ok = await showFrostVerifySheet(ctx, verb: 'pay');
                 if (ok != true || !ctx.mounted) return;
                 book.pay(h, h.monthly!.toDouble());
+                FrostLedger.instance.pay(
+                  account: account.no,
+                  title: 'DPS instalment',
+                  sub: late ? 'DPS ${planTail(h)} · with late fee' : 'DPS ${planTail(h)} · monthly',
+                  amount: total.round(),
+                  type: HType.dps,
+                );
                 Navigator.of(ctx).pop();
                 if (context.mounted) showPNToast(context, SvCopy.payDone);
               },
@@ -335,6 +344,14 @@ class _FrostSavingsClosePageState extends State<FrostSavingsClosePage> {
     final ok = await showFrostVerifySheet(context, verb: 'close');
     if (ok != true || !mounted) return;
     _book.closeEarly(h, q.withdraw);
+    // What the plan pays out lands in its account.
+    FrostLedger.instance.receive(
+      account: h.debitFrom,
+      title: h.isFd ? 'FDR closed' : 'DPS closed',
+      sub: '${planName(h)} ${planTail(h)} · closed early',
+      amount: q.receive.round(),
+      type: h.isFd ? HType.fdr : HType.dps,
+    );
     setState(() {
       _closed = q;
       _h = h;
