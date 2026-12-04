@@ -13,6 +13,7 @@ import '../../card/frost/frost_card_details_page.dart';
 import '../../card/frost/frost_card_widgets.dart';
 import '../../history/frost_history_data.dart';
 import '../../history/frost_history_page.dart';
+import '../../history/frost_ledger.dart';
 import '../../profile/frost/frost_my_qr_page.dart';
 import '../../profile/frost/frost_profile_widgets.dart';
 import '../../transfer/frost/frost_flow_shell.dart';
@@ -56,16 +57,26 @@ class _FrostAccountDetailsPageState extends State<FrostAccountDetailsPage> {
 
   FrostAccount get _a => widget.account;
 
-  /// This account as the transfer and history flows know it.
-  tm.FrostAccount get _asSource => tm.FrostAccount(
-    name: _a.name,
-    no: _a.last4,
-    balance: _a.balance.round(),
-    type: 'Savings',
-    icon: HugeIcons.strokeRoundedBank,
-  );
+  void _books() {
+    if (mounted) setState(() {});
+  }
 
-  late final List<FrostTxn> _recent = demoHistory().where((t) => t.accountNo == _a.last4).toList()
+  @override
+  void initState() {
+    super.initState();
+    FrostLedger.instance.addListener(_books);
+  }
+
+  @override
+  void dispose() {
+    FrostLedger.instance.removeListener(_books);
+    super.dispose();
+  }
+
+  /// This account as the transfer and history flows know it.
+  tm.FrostAccount get _asSource => tm.frostAccounts.firstWhere((x) => x.no == _a.last4);
+
+  List<FrostTxn> get _recent => allHistory().where((t) => t.accountNo == _a.last4).toList()
     ..sort((x, y) => y.date.compareTo(x.date));
 
   void _history() => FrostHistoryPage.open(context, account: _asSource);

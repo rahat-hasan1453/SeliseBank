@@ -31,14 +31,14 @@ void main() {
     expect(find.text('To which account?'), findsOneWidget);
     expect(find.text('ACCOUNTS'), findsOneWidget);
     expect(find.text('CARDS'), findsOneWidget);
-    await t.tap(find.textContaining('Kotipoti').first);
+    await t.tap(find.textContaining('Current').first);
     await _wait(t);
 
     // How much: the account it goes to can't also be the one it leaves from
     await _tap(t, 'Add 10,000 taka');
     expect(find.text('Ten thousand taka only'), findsOneWidget);
     await _tap(t, 'Choose the account to send from');
-    await t.tap(find.bySemanticsLabel(RegExp('Kotipoti ••8056')).last, warnIfMissed: false);
+    await t.tap(find.bySemanticsLabel(RegExp('Current ••2290')).last, warnIfMissed: false);
     await _wait(t);
     expect(find.text('Send from'), findsWidgets); // greyed out: the sheet stays open
     await _tap(t, 'Smart Savers ••4135');
@@ -63,7 +63,11 @@ void main() {
     for (var i = 0; i < 50; i++) {
       await t.pump(const Duration(milliseconds: 100)); // the code fills in and verifies
     }
-    await t.tap(find.text('Send').last);
+    final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Hold to send').first));
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await g.up();
     await _wait(t, 800);
     expect(find.textContaining('sent to'), findsOneWidget);
   });

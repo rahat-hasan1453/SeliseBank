@@ -9,6 +9,7 @@ import '../transfer/frost/frost_form.dart';
 import '../transfer/frost/frost_send_from_sheet.dart';
 import '../transfer/frost/frost_transfer_money.dart';
 import 'frost_history_data.dart';
+import 'frost_ledger.dart';
 
 /// The same fade-and-slide every frost flow opens with.
 Route<void> _fadeSlide(Widget page) => PageRouteBuilder<void>(
@@ -98,7 +99,7 @@ class FrostHistoryPage extends StatefulWidget {
 }
 
 class _FrostHistoryPageState extends State<FrostHistoryPage> {
-  late final List<FrostTxn> _all = widget.history ?? demoHistory();
+  late final List<FrostTxn> _all = widget.history ?? allHistory();
   late FrostAccount _acct = widget.account ?? frostAccounts.first;
   late HFilter _f = HFilter(
     type: widget.type,

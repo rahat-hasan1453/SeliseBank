@@ -38,7 +38,7 @@ void main() {
     await _pump(t);
     expect(find.byType(PNAmbient), findsOneWidget);
     expect(t.widget<PNAmbient>(find.byType(PNAmbient)).style, PNAmbientStyle.hero);
-    expect(find.text('Mac Alister'), findsNothing); // the header is photo | search | bell
+    expect(find.text('Mariah Khatun'), findsNothing); // the header is photo | search | bell
     expect(find.bySemanticsLabel('Profile'), findsOneWidget);
     expect(find.text('Search'), findsOneWidget);
     expect(find.text('Smart Savers ...4135'), findsOneWidget);

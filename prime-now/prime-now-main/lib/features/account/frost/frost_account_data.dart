@@ -3,6 +3,8 @@
 /// data until the bank's records are wired in).
 library;
 
+import '../../history/frost_ledger.dart';
+
 /// Deposits and expenses over a period (the spending summary).
 typedef FrostFlow = ({double deposit, double expense, String period});
 
@@ -10,7 +12,7 @@ class FrostAccount {
   const FrostAccount({
     required this.name,
     required this.number,
-    required this.balance,
+    required double balance,
     required this.holding,
     required this.holder,
     required this.mode,
@@ -23,14 +25,19 @@ class FrostAccount {
     this.routing = '080273874',
     this.swift = 'SELBBDDH',
     this.status = 'Active',
-  });
+  }) : _seed = balance;
 
   /// "Smart Savers".
   final String name;
 
   /// The whole number, 13 digits.
   final String number;
-  final double balance;
+  final double _seed;
+
+  /// Live: the seeded balance and everything the ledger booked since.
+  double get seed => _seed;
+
+  double get balance => FrostLedger.instance.adjust(last4, _seed);
 
   /// Held for pending payments, not spendable yet.
   final double holding;
@@ -83,7 +90,7 @@ const frostAccounts = [
   FrostAccount(
     name: 'Current',
     number: '1311023542290',
-    balance: 125430.5,
+    balance: 125430,
     holding: 0,
     holder: 'Mariah Khatun & Rahim Rahman',
     mode: 'Joint',

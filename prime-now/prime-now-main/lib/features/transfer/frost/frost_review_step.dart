@@ -14,7 +14,7 @@ class FrostReviewStep extends StatelessWidget {
     required this.from,
     required this.amount,
     required this.note,
-    this.sender = 'Mac Alister',
+    this.sender = 'Mariah Khatun',
     this.fee,
     this.speed,
     this.onSpeed,

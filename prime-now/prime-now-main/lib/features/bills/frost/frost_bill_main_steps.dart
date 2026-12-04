@@ -104,7 +104,7 @@ class FrostBillFetchStep extends StatelessWidget {
               const Divider(height: 1, thickness: 1, color: Color(0x14FFFFFF)),
               const SizedBox(height: 6),
               for (final (k, v) in [
-                ('Customer', 'Mac Alister'),
+                ('Customer', 'Mariah Khatun'),
                 ('Account', details.customer),
                 ('Bill month', p),
                 ('Usage', '${amount ~/ 7} units'),

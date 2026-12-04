@@ -1,6 +1,7 @@
 import 'package:hugeicons/hugeicons.dart';
 
-import '../../../brand/brand_config.dart';
+import '../../account/frost/frost_account_data.dart' as ad;
+import '../../history/frost_ledger.dart';
 
 /// 20,00,000: Bangladeshi grouping (last three, then pairs).
 String fmtTaka(int n) {
@@ -74,15 +75,18 @@ class FrostAccount {
   const FrostAccount({
     required this.name,
     required this.no,
-    required this.balance,
+    required int balance,
     required this.type,
     required this.icon,
     this.isCard = false,
-  });
+  }) : _seed = balance;
 
   final String name;
   final String no;
-  final int balance;
+  final int _seed;
+
+  /// Live: the seeded balance and everything the ledger booked since.
+  int get balance => FrostLedger.instance.adjust(no, _seed.toDouble()).round();
   final String type;
   final List<List<dynamic>> icon;
   final bool isCard;
@@ -93,14 +97,14 @@ class FrostAccount {
 
 /// Demo accounts (Figma 11 / 12) until the accounts API.
 final frostAccounts = [
-  FrostAccount(name: 'Smart Savers', no: '4135', balance: 2000000, type: 'Savings', icon: HugeIcons.strokeRoundedBank),
-  FrostAccount(
-    name: '${Brand.bank} Kotipoti',
-    no: '8056',
-    balance: 345000,
-    type: 'Savings',
-    icon: HugeIcons.strokeRoundedBank,
-  ),
+  for (final a in ad.frostAccounts)
+    FrostAccount(
+      name: a.name,
+      no: a.last4,
+      balance: a.seed.round(),
+      type: a.name == 'Current' ? 'Current' : 'Savings',
+      icon: HugeIcons.strokeRoundedBank,
+    ),
 ];
 
 final frostCards = [
