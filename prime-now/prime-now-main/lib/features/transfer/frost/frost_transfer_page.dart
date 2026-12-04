@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../brand/brand_config.dart';
 import '../../../design_system/design_system.dart';
 import '../../beneficiary/frost_bene_data.dart';
+import '../../beneficiary/frost_bene_page.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_ledger.dart';
 import 'frost_amount_step.dart';
 import 'frost_bank_directory.dart';
 import 'frost_done_step.dart';
@@ -153,6 +156,27 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
     _go(_Step.amount);
   }
 
+  /// "Manage" from Who: Beneficiaries opens on this transfer's tab, and one
+  /// added there comes straight back here, picked, on to the amount.
+  Future<void> _manageBenes() async {
+    final kind = switch (_mode) {
+      FrostTransferMode.otherBank => BeneKind.otherBank,
+      FrostTransferMode.wallet => BeneKind.wallet,
+      _ => BeneKind.own,
+    };
+    final b = await FrostBenePage.open(context, kind: kind, forFlow: true);
+    if (!mounted) return;
+    if (b == null || b.kind != kind) return setState(() {});
+    final p = b.person;
+    if (_mode == FrostTransferMode.wallet) {
+      final w = frostWallets.where((x) => x.name == p.bank).firstOrNull;
+      if (w == null) return setState(() {});
+      _wallet = w;
+    }
+    _newAcct = false;
+    _toAmount(p);
+  }
+
   /// "Add" from Who, the typed number or name carried over: our own bank is
   /// filled in; other banks pick theirs on the same step.
   void _addNew(String typed) {
@@ -233,8 +257,51 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
     setState(() {
       _when = DateTime.now();
       _ref = 'TRX${_when.millisecondsSinceEpoch % 10000000000}';
+      _book();
       _step = _Step.done;
     });
+  }
+
+  /// The sent money leaves the books: the account is debited and the History
+  /// gets the row (and an own-account transfer credits the other account).
+  void _book() {
+    final to = _to, from = _from;
+    if (to == null || from == null) return;
+    final own = _mode == FrostTransferMode.own || _mode == FrostTransferMode.ownAccounts;
+    final last4 = to.account.length >= 4 ? to.account.substring(to.account.length - 4) : to.account;
+    final method = switch (_mode) {
+      FrostTransferMode.wallet => HMethod.wallet,
+      FrostTransferMode.otherBank => switch (_method) {
+        FrostMethod.beftn => HMethod.beftn,
+        _ => HMethod.npsb,
+      },
+      _ => to.bank == null ? HMethod.own : HMethod.other,
+    };
+    final ledger = FrostLedger.instance;
+    ledger.pay(
+      account: from.no,
+      title: to.name,
+      sub: 'To ${to.bankName} ••$last4 · ${method.label}',
+      amount: _amount,
+      type: HType.transfer,
+      method: method,
+      fee: _fee(_amount),
+      bank: to.bank,
+      when: _when,
+      id: _ref,
+    );
+    final mine = _toAccount?.no ?? (own ? last4 : null);
+    if (mine != null && mine != from.no && frostAccounts.any((a) => a.no == mine)) {
+      ledger.receive(
+        account: mine,
+        title: 'Own transfer',
+        sub: 'From ${from.name} ••${from.no}',
+        amount: _amount,
+        type: HType.transfer,
+        when: _when,
+        id: '${_ref}C',
+      );
+    }
   }
 
   /// "Repeat": the same person, a fresh amount.
@@ -411,6 +478,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               },
               otherBanks: _mode == FrostTransferMode.otherBank,
               mobile: _mode == FrostTransferMode.wallet,
+              onManage: _manageBenes,
             ),
             _Step.account => FrostOwnAccountPickStep(
               key: const ValueKey('account'),

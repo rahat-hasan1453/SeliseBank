@@ -12,6 +12,8 @@ import 'frost_bill_done_step.dart';
 import 'frost_bill_main_steps.dart';
 import 'frost_bill_pick_step.dart';
 import 'frost_bill_widgets.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_ledger.dart';
 
 enum _Step { pick, account, bill, note, review, done }
 
@@ -136,12 +138,21 @@ class _FrostBillPageState extends State<FrostBillPage> {
       await _pickFrom();
       return;
     }
-    final ok = await showFrostVerifySheet(context);
+    final ok = await showFrostVerifySheet(context, verb: 'pay');
     if (ok != true || !mounted) return;
     setState(() {
       _d.remarks = _note.text;
       _when = DateTime.now();
       _ref = 'BILL${_when.millisecondsSinceEpoch % 100000000}';
+      FrostLedger.instance.pay(
+        account: _from.no,
+        title: _biller!.name,
+        sub: 'Bill · ${_d.customer}',
+        amount: _total,
+        type: HType.payment,
+        when: _when,
+        id: _ref,
+      );
       _step = _Step.done;
     });
   }

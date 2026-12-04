@@ -63,7 +63,11 @@ void main() {
     for (var i = 0; i < 50; i++) {
       await t.pump(const Duration(milliseconds: 100));
     }
-    await t.tap(find.text('Send').last);
+    final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Hold to send').first));
+    for (var i = 0; i < 12; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    await g.up();
     await _wait(t, 800);
     expect(find.textContaining('sent to'), findsOneWidget);
     expect(find.text('Save Rafi as a beneficiary'), findsOneWidget); // not saved yet: offered

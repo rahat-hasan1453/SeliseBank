@@ -684,6 +684,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
   }
 
   void _setOpen(bool v, {int? si}) {
+    final opening = v && !_open;
     setState(() {
       _open = v;
       if (v) _sheetOn = true;
@@ -697,11 +698,24 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       });
     }
     if (v && si != null) {
-      _target = si.toDouble();
-      _vel = 0;
-      _later(250, () {
-        if (_open) _settle(.09);
-      });
+      if (opening) {
+        // Opening from a Home card: the wheel is already on that service when
+        // the panel rises, no spin from the last one; its content shows at once.
+        _ticker.stop();
+        _swapT?.cancel();
+        _target = _pos = _clamp(si.toDouble());
+        _vel = 0;
+        setState(() {
+          _cur = _shown = _pos.round();
+          _swap = false;
+        });
+      } else {
+        _target = si.toDouble();
+        _vel = 0;
+        _later(250, () {
+          if (_open) _settle(.09);
+        });
+      }
     }
   }
 

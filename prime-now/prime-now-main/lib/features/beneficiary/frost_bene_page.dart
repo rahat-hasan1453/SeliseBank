@@ -16,12 +16,17 @@ import 'frost_bene_widgets.dart';
 /// Tapping a row opens its sheet (Send money, Favourite, Edit, Remove); the
 /// round + in the header adds one of the kind on the open tab.
 class FrostBenePage extends StatefulWidget {
-  const FrostBenePage({super.key, this.kind = BeneKind.own});
+  const FrostBenePage({super.key, this.kind = BeneKind.own, this.forFlow = false});
 
+  /// The tab it opens on.
   final BeneKind kind;
 
-  static Future<void> open(BuildContext context, {BeneKind kind = BeneKind.own}) =>
-      Navigator.of(context, rootNavigator: true).push(beneRoute(FrostBenePage(kind: kind)));
+  /// Opened from a transfer: a beneficiary added here goes straight back to
+  /// that transfer (the page closes with it).
+  final bool forFlow;
+
+  static Future<FrostBene?> open(BuildContext context, {BeneKind kind = BeneKind.own, bool forFlow = false}) =>
+      Navigator.of(context, rootNavigator: true).push<FrostBene>(beneRoute(FrostBenePage(kind: kind, forFlow: forFlow)));
 
   @override
   State<FrostBenePage> createState() => _FrostBenePageState();
@@ -39,7 +44,9 @@ class _FrostBenePageState extends State<FrostBenePage> {
 
   Future<void> _add() async {
     final b = await FrostBeneAddPage.open(context, kind: _kind);
-    if (b != null && mounted) setState(() => _kind = b.kind);
+    if (b == null || !mounted) return;
+    if (widget.forFlow) return Navigator.of(context).pop(b);
+    setState(() => _kind = b.kind);
   }
 
   List<FrostBene> _filter(List<FrostBene> l) {

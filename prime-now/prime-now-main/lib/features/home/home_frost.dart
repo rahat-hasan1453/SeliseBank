@@ -12,6 +12,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
+import '../account/frost/frost_account_data.dart' as ad;
 import '../account/frost/frost_account_details_page.dart';
 import '../addmoney/frost/frost_add_data.dart';
 import '../addmoney/frost/frost_add_page.dart';
@@ -21,6 +22,7 @@ import '../card/frost/frost_card_details_page.dart';
 import '../card/frost/frost_card_insights_sheet.dart';
 import '../history/frost_history_data.dart';
 import '../history/frost_history_page.dart';
+import '../history/frost_ledger.dart';
 import '../notifications/frost/frost_notice_data.dart';
 import '../notifications/frost/frost_notifications_page.dart';
 import '../profile/frost/frost_profile_page.dart';
@@ -63,10 +65,8 @@ class HomeFrost extends StatefulWidget {
 }
 
 /// Demo accounts until Home reads the real ones.
-const _accounts = [
-  (mask: '••••••• 4135', name: 'Smart Savers', balance: 970800.0),
-  (mask: '••••••• 2290', name: 'Current', balance: 125430.5),
-  (mask: '••••••• 7781', name: 'Salary', balance: 48210.0),
+List<({String mask, String name, double balance})> get _accounts => [
+  for (final a in ad.frostAccounts) (mask: '••••••• ${a.last4}', name: a.name, balance: a.balance),
 ];
 
 class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMixin {
@@ -124,6 +124,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
   @override
   void initState() {
     super.initState();
+    FrostLedger.instance.addListener(_booksChanged);
     if (widget.intro) Future.delayed(const Duration(milliseconds: 250), () => mounted ? _intro.forward() : null);
     _scroll.addListener(() {
       final o = _scroll.offset;
@@ -134,12 +135,18 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
+    FrostLedger.instance.removeListener(_booksChanged);
     _pages.dispose();
     _scroll.dispose();
     _shift.dispose();
     _progress.dispose();
     _intro.dispose();
     super.dispose();
+  }
+
+  /// A flow booked a payment: the balances change.
+  void _booksChanged() {
+    if (mounted) setState(() {});
   }
 
   void _toast(String message) => showPNToast(context, message);

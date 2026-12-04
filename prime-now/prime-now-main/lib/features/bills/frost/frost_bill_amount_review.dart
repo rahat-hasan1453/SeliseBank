@@ -166,7 +166,7 @@ class _FrostBillReviewStepState extends State<FrostBillReviewStep> {
                   children: [
                     Row(
                       children: [
-                        const Expanded(child: FrostKv('Customer name', 'Mac Alister')),
+                        const Expanded(child: FrostKv('Customer name', 'Mariah Khatun')),
                         Expanded(child: FrostKv('Mobile', d.mobile)),
                       ],
                     ),

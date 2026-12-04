@@ -23,7 +23,11 @@ class FrostWhoStep extends StatefulWidget {
     this.recent,
     this.otherBanks = false,
     this.mobile = false,
+    this.onManage,
   });
+
+  /// "Manage" beneficiaries; the flow decides which tab and what happens after.
+  final Future<void> Function()? onManage;
 
   final ValueChanged<FrostPerson> onPick;
 
@@ -127,7 +131,7 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
             const Spacer(),
             PNPressable(
               onTap: () async {
-                await FrostBenePage.open(context);
+                await (widget.onManage?.call() ?? FrostBenePage.open(context));
                 if (mounted) setState(() {});
               },
               semanticLabel: 'Manage beneficiaries',

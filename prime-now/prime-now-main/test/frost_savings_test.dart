@@ -118,7 +118,7 @@ void main() {
       for (var i = 0; i < 50; i++) {
         await t.pump(const Duration(milliseconds: 100));
       }
-      await t.tap(find.text('Confirm').last);
+      await _hold(t, 'Hold to confirm');
       await _wait(t, 800);
       expect(find.text('Your Fixed Deposit is open'), findsOneWidget);
       expect(book.holdings, hasLength(1));
@@ -143,7 +143,7 @@ void main() {
       for (var i = 0; i < 50; i++) {
         await t.pump(const Duration(milliseconds: 100));
       }
-      await t.tap(find.text('Confirm').last);
+      await _hold(t, 'Hold to confirm');
       await _wait(t, 800);
       expect(find.text('Your DPS is open'), findsOneWidget);
       final h = book.holdings.single;
@@ -181,12 +181,21 @@ void main() {
       for (var i = 0; i < 50; i++) {
         await t.pump(const Duration(milliseconds: 100));
       }
-      await t.tap(find.text('Close').last);
+      await _hold(t, 'Hold to close');
       await _wait(t, 800);
       expect(find.text('Your plan is closed'), findsOneWidget);
       expect(fd.closed, true);
     });
   });
+}
+
+/// The Confirm-it's-you sheet: press and hold the ring until it fills.
+Future<void> _hold(WidgetTester t, String label) async {
+  final g = await t.startGesture(t.getCenter(find.bySemanticsLabel(label).first));
+  for (var i = 0; i < 12; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  await g.up();
 }
 
 const SvCopyTerms = 'I agree to the terms and conditions';

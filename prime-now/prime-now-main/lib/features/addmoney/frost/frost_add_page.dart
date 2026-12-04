@@ -13,6 +13,8 @@ import 'frost_add_source_page.dart';
 import '../../../design_system/design_system.dart';
 import '../../transfer/frost/frost_form.dart';
 import 'frost_add_widgets.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_ledger.dart';
 
 /// Which hub key opened Add money.
 enum FrostAddSource { savedCard, ownBank, otherBank }
@@ -129,8 +131,26 @@ class _FrostAddMoneyPageState extends State<FrostAddMoneyPage> {
       _paidWith = paid;
       _when = DateTime.now();
       _ref = 'ADD${_when.millisecondsSinceEpoch % 100000000}';
+      _book();
       _step = _Step.done;
     });
+  }
+
+  /// The money lands in the account it was added to.
+  void _book() {
+    final to = _to;
+    if (to == null) return;
+    final c = _card;
+    FrostLedger.instance.receive(
+      account: to.no,
+      title: _other ? 'Add money · $_paidWith' : 'Add money · ${c?.shortLabel ?? 'account'}',
+      sub: 'To ${to.name} ••${to.no}',
+      amount: _amount,
+      type: HType.addMoney,
+      method: _other || (c != null && !c.isAccount) ? HMethod.card : HMethod.other,
+      when: _when,
+      id: _ref,
+    );
   }
 
   void _go(_Step s) {
@@ -149,6 +169,7 @@ class _FrostAddMoneyPageState extends State<FrostAddMoneyPage> {
     setState(() {
       _when = DateTime.now();
       _ref = 'ADD${_when.millisecondsSinceEpoch % 100000000}';
+      _book();
       _step = _Step.done;
     });
   }

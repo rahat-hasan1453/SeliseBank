@@ -89,7 +89,7 @@ void main() {
     await t.tap(find.text('Confirm & verify'));
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text("Confirm it's you"), findsOneWidget);
-    expect(find.textContaining('then tap Save'), findsOneWidget);
+    expect(find.textContaining('hold to save'), findsOneWidget);
   });
 
   testWidgets('add other bank: one details step, the bank is an input', (t) async {
