@@ -19,8 +19,8 @@ const frostQrAccounts = [
   FrostQrAccount('Current Account', '1209 4400 7720', Color(0xFFC0904F), Color(0xFF5E3F1A)),
 ];
 
-/// Initials in the middle of every QR (the demo user's, "Mac Alister").
-const frostQrInitials = 'MA';
+/// Initials in the middle of every QR (the demo user's, "Mariah Khatun").
+const frostQrInitials = 'MK';
 
 /// The demo merchant behind the scanner's QR (prototype: Starbucks, Gulshan 2).
 const frostMerchantName = 'Starbucks';

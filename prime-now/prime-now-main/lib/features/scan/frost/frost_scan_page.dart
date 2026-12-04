@@ -17,9 +17,13 @@ import 'frost_scan_segment.dart';
 /// carousel and receive tools. The Scan QR segment opens the scanner (next
 /// milestone). Spec: docs/scan-pay-spec/.
 class FrostScanPage extends StatefulWidget {
-  const FrostScanPage({super.key, required this.onToast});
+  const FrostScanPage({super.key, required this.onToast, this.startOnQr = false});
 
   final ValueChanged<String> onToast;
+
+  /// Opens on the My QR tab instead of straight into the scanner (from
+  /// Profile → My QR).
+  final bool startOnQr;
 
   @override
   State<FrostScanPage> createState() => _FrostScanPageState();
@@ -30,7 +34,7 @@ class _FrostScanPageState extends State<FrostScanPage> {
   int _acc = 0;
 
   /// Scan QR is the default tab: the page opens straight into the scanner.
-  bool _scanSeg = true;
+  late bool _scanSeg = !widget.startOnQr;
   bool _swap = false; // the info text fades while it changes
   Timer? _t;
   final _history = List<FrostScanHistoryItem>.of(frostScanHistorySeed);
@@ -38,6 +42,7 @@ class _FrostScanPageState extends State<FrostScanPage> {
   @override
   void initState() {
     super.initState();
+    if (widget.startOnQr) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _openScanner();
     });

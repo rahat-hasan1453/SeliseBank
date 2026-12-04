@@ -36,12 +36,26 @@ Future<void> _send(WidgetTester t) async {
   for (var i = 0; i < 50; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
-  await t.tap(find.text('Send').last);
+  final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Hold to send').first));
+  for (var i = 0; i < 12; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  await g.up();
   await _wait(t, 800);
   expect(find.textContaining('sent to'), findsOneWidget);
 }
 
 void main() {
+  testWidgets('Other banks: Manage opens Beneficiaries on the Other banks tab', (t) async {
+    await _pump(t);
+    await _tap(t, 'Next working day · BEFTN');
+    await t.ensureVisible(find.text('Manage'));
+    await t.tap(find.text('Manage'));
+    await _wait(t, 600);
+    expect(find.text('Beneficiaries'), findsWidgets);
+    expect(t.widget<PNFrostSegment>(find.byType(PNFrostSegment)).index, 1); // Other banks
+  });
+
   testWidgets('Other banks: method, a saved beneficiary, amount, review, verify', (t) async {
     await _pump(t);
     expect(find.text('How should it go?'), findsOneWidget);

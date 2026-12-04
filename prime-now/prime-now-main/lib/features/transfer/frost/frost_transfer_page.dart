@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../../../brand/brand_config.dart';
 import '../../../design_system/design_system.dart';
 import '../../beneficiary/frost_bene_data.dart';
+import '../../beneficiary/frost_bene_page.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_ledger.dart';
 import 'frost_amount_step.dart';
 import 'frost_bank_directory.dart';
 import 'frost_done_step.dart';
@@ -27,7 +30,13 @@ enum _Step { method, bank, details, wallet, who, account, amount, review, done }
 /// Other bank: Method (NPSB/BEFTN/RTGS) → Who (saved or recent; no match → their details, bank from a list) → How much → Review → Verify → Done.
 /// Wallet: Wallet → Number → How much → Review → Verify → Done.
 class FrostTransferPage extends StatefulWidget {
-  const FrostTransferPage({super.key, this.title = 'My bank accounts', this.mode = FrostTransferMode.own, this.to});
+  const FrostTransferPage({
+    super.key,
+    this.title = 'My bank accounts',
+    this.mode = FrostTransferMode.own,
+    this.to,
+    this.from,
+  });
 
   final String title;
   final FrostTransferMode mode;
@@ -36,19 +45,23 @@ class FrostTransferPage extends StatefulWidget {
   /// the head of the trail goes back to where they were picked.
   final FrostPerson? to;
 
+  /// The account the money leaves from, already picked (Account details).
+  final FrostAccount? from;
+
   /// Opens the flow over the current screen.
   static Future<void> open(
     BuildContext context, {
     String title = 'My bank accounts',
     FrostTransferMode mode = FrostTransferMode.own,
     FrostPerson? to,
+    FrostAccount? from,
   }) {
     return Navigator.of(context, rootNavigator: true).push(
       PageRouteBuilder<void>(
         opaque: true,
         transitionDuration: const Duration(milliseconds: 380),
         reverseTransitionDuration: const Duration(milliseconds: 260),
-        pageBuilder: (_, _, _) => FrostTransferPage(title: title, mode: mode, to: to),
+        pageBuilder: (_, _, _) => FrostTransferPage(title: title, mode: mode, to: to, from: from),
         transitionsBuilder: (_, a, _, child) {
           final curved = CurvedAnimation(parent: a, curve: Curves.easeOutCubic);
           return FadeTransition(
@@ -82,7 +95,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   /// Own or other bank: sending to a new beneficiary, whose details come before the amount.
   bool _newAcct = false;
   int _amount = 0;
-  FrostAccount? _from;
+  late FrostAccount? _from = widget.from;
 
   /// Own Accounts: the account the money goes to.
   FrostAccount? _toAccount;
@@ -141,6 +154,27 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   void _toAmount(FrostPerson p) {
     _to = p;
     _go(_Step.amount);
+  }
+
+  /// "Manage" from Who: Beneficiaries opens on this transfer's tab, and one
+  /// added there comes straight back here, picked, on to the amount.
+  Future<void> _manageBenes() async {
+    final kind = switch (_mode) {
+      FrostTransferMode.otherBank => BeneKind.otherBank,
+      FrostTransferMode.wallet => BeneKind.wallet,
+      _ => BeneKind.own,
+    };
+    final b = await FrostBenePage.open(context, kind: kind, forFlow: true);
+    if (!mounted) return;
+    if (b == null || b.kind != kind) return setState(() {});
+    final p = b.person;
+    if (_mode == FrostTransferMode.wallet) {
+      final w = frostWallets.where((x) => x.name == p.bank).firstOrNull;
+      if (w == null) return setState(() {});
+      _wallet = w;
+    }
+    _newAcct = false;
+    _toAmount(p);
   }
 
   /// "Add" from Who, the typed number or name carried over: our own bank is
@@ -223,8 +257,51 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
     setState(() {
       _when = DateTime.now();
       _ref = 'TRX${_when.millisecondsSinceEpoch % 10000000000}';
+      _book();
       _step = _Step.done;
     });
+  }
+
+  /// The sent money leaves the books: the account is debited and the History
+  /// gets the row (and an own-account transfer credits the other account).
+  void _book() {
+    final to = _to, from = _from;
+    if (to == null || from == null) return;
+    final own = _mode == FrostTransferMode.own || _mode == FrostTransferMode.ownAccounts;
+    final last4 = to.account.length >= 4 ? to.account.substring(to.account.length - 4) : to.account;
+    final method = switch (_mode) {
+      FrostTransferMode.wallet => HMethod.wallet,
+      FrostTransferMode.otherBank => switch (_method) {
+        FrostMethod.beftn => HMethod.beftn,
+        _ => HMethod.npsb,
+      },
+      _ => to.bank == null ? HMethod.own : HMethod.other,
+    };
+    final ledger = FrostLedger.instance;
+    ledger.pay(
+      account: from.no,
+      title: to.name,
+      sub: 'To ${to.bankName} ••$last4 · ${method.label}',
+      amount: _amount,
+      type: HType.transfer,
+      method: method,
+      fee: _fee(_amount),
+      bank: to.bank,
+      when: _when,
+      id: _ref,
+    );
+    final mine = _toAccount?.no ?? (own ? last4 : null);
+    if (mine != null && mine != from.no && frostAccounts.any((a) => a.no == mine)) {
+      ledger.receive(
+        account: mine,
+        title: 'Own transfer',
+        sub: 'From ${from.name} ••${from.no}',
+        amount: _amount,
+        type: HType.transfer,
+        when: _when,
+        id: '${_ref}C',
+      );
+    }
   }
 
   /// "Repeat": the same person, a fresh amount.
@@ -401,8 +478,13 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               },
               otherBanks: _mode == FrostTransferMode.otherBank,
               mobile: _mode == FrostTransferMode.wallet,
+              onManage: _manageBenes,
             ),
-            _Step.account => FrostOwnAccountPickStep(key: const ValueKey('account'), onPick: _pickAccount),
+            _Step.account => FrostOwnAccountPickStep(
+              key: const ValueKey('account'),
+              onPick: _pickAccount,
+              except: widget.from?.no,
+            ),
             _Step.amount => FrostAmountStep(
               key: const ValueKey('amount'),
               amount: _amount,

@@ -48,7 +48,7 @@ const frostSavedAccounts = [
 ];
 
 /// Demo card holder, until the profile API.
-const frostCardHolder = 'Mac Alister';
+const frostCardHolder = 'Mariah Khatun';
 
 /// A flat per-top-up limit (demo); real limits come from the card issuer.
 const frostTopUpMax = 100000;

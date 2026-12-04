@@ -36,7 +36,11 @@ Future<void> _send(WidgetTester t) async {
   for (var i = 0; i < 50; i++) {
     await t.pump(const Duration(milliseconds: 100));
   }
-  await t.tap(find.text('Send').last);
+  final g = await t.startGesture(t.getCenter(find.bySemanticsLabel('Hold to send').first));
+  for (var i = 0; i < 12; i++) {
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  await g.up();
   await _wait(t, 800);
 }
 

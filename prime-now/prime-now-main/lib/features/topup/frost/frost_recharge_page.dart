@@ -8,6 +8,8 @@ import '../../transfer/frost/frost_form.dart';
 import '../../transfer/frost/frost_send_from_sheet.dart';
 import '../../transfer/frost/frost_transfer_money.dart';
 import '../../transfer/frost/frost_verify_sheet.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_ledger.dart';
 
 /// Which hub key opened Recharge.
 enum FrostRechargeStart { myNumber, newNumber, contacts }
@@ -184,11 +186,21 @@ class _FrostRechargePageState extends State<FrostRechargePage> {
   }
 
   Future<void> _confirm() async {
-    final ok = await showFrostVerifySheet(context);
+    final ok = await showFrostVerifySheet(context, verb: 'pay');
     if (ok != true || !mounted) return;
     setState(() {
       _when = DateTime.now();
       _ref = 'TOP${_when.millisecondsSinceEpoch % 100000000}';
+      FrostLedger.instance.pay(
+        account: _from.no,
+        title: '${_opOverride ?? _to!.operator} ${_to!.label}',
+        sub: 'Prepaid recharge',
+        amount: _amount,
+        type: HType.topUp,
+        method: HMethod.wallet,
+        when: _when,
+        id: _ref,
+      );
       _step = _Step.done;
     });
   }

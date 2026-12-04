@@ -1,3 +1,7 @@
+import '../savings/frost/savings_home.dart';
+import '../savings/frost/savings_open.dart';
+import '../savings/frost/savings_widgets.dart';
+import '../savings/savings_products.dart' show SavingsProduct;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -8,6 +12,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
+import '../account/frost/frost_account_data.dart' as ad;
 import '../account/frost/frost_account_details_page.dart';
 import '../addmoney/frost/frost_add_data.dart';
 import '../addmoney/frost/frost_add_page.dart';
@@ -17,6 +22,7 @@ import '../card/frost/frost_card_details_page.dart';
 import '../card/frost/frost_card_insights_sheet.dart';
 import '../history/frost_history_data.dart';
 import '../history/frost_history_page.dart';
+import '../history/frost_ledger.dart';
 import '../notifications/frost/frost_notice_data.dart';
 import '../notifications/frost/frost_notifications_page.dart';
 import '../profile/frost/frost_profile_page.dart';
@@ -59,10 +65,8 @@ class HomeFrost extends StatefulWidget {
 }
 
 /// Demo accounts until Home reads the real ones.
-const _accounts = [
-  (mask: '••••••• 4135', name: 'Smart Savers', balance: 970800.0),
-  (mask: '••••••• 2290', name: 'Current', balance: 125430.5),
-  (mask: '••••••• 7781', name: 'Salary', balance: 48210.0),
+List<({String mask, String name, double balance})> get _accounts => [
+  for (final a in ad.frostAccounts) (mask: '••••••• ${a.last4}', name: a.name, balance: a.balance),
 ];
 
 class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMixin {
@@ -80,6 +84,9 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
 
   /// The nav's tab behind the bar: Home, or the Scan & Pay page.
   bool _scanTab = false;
+
+  /// Scan & Pay opens on My QR (from Profile) rather than the scanner.
+  bool _scanOnQr = false;
 
   /// From the top of the screen to the sheet: status bar + 8, the 44pt
   /// header, 60, the 169pt balance block and 60 (Figma, Homepage).
@@ -117,6 +124,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
   @override
   void initState() {
     super.initState();
+    FrostLedger.instance.addListener(_booksChanged);
     if (widget.intro) Future.delayed(const Duration(milliseconds: 250), () => mounted ? _intro.forward() : null);
     _scroll.addListener(() {
       final o = _scroll.offset;
@@ -127,12 +135,18 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
 
   @override
   void dispose() {
+    FrostLedger.instance.removeListener(_booksChanged);
     _pages.dispose();
     _scroll.dispose();
     _shift.dispose();
     _progress.dispose();
     _intro.dispose();
     super.dispose();
+  }
+
+  /// A flow booked a payment: the balances change.
+  void _booksChanged() {
+    if (mounted) setState(() {});
   }
 
   void _toast(String message) => showPNToast(context, message);
@@ -207,14 +221,34 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
         'DPS' => HType.dps,
         _ => null,
       };
-      FrostHistoryPage.open(context, type: type, period: HPeriod.d30);
+      // Fund Transfer's history is what was sent: money out only (the
+      // Filter sheet can still switch it).
+      FrostHistoryPage.open(
+        context,
+        type: type,
+        direction: type == HType.transfer ? HDirection.outgoing : HDirection.all,
+        period: HPeriod.d30,
+      );
       return;
     }
     switch (name) {
       case 'Income vs Expense':
         FrostHistoryPage.open(context, period: HPeriod.thisMonth);
+      case 'Fixed Deposit' || 'My FDRs' || 'Maturing soon' || 'All your fdrs':
+        FrostSavingsHome.open(context, SavingsProduct.fd);
+      case 'DPS' || 'My DPS' || 'Installments' || 'Due installments' || 'All your dps':
+        FrostSavingsHome.open(context, SavingsProduct.dps);
+      case 'Open FDR':
+        svPush<void>(context, const FrostSavingsOpenPage(product: SavingsProduct.fd));
+      case 'Open DPS':
+        svPush<void>(context, const FrostSavingsOpenPage(product: SavingsProduct.dps));
+      case 'FDR rates':
+        showSvRates(context, SavingsProduct.fd);
       case 'Scan & Pay':
-        setState(() => _scanTab = true);
+        setState(() {
+          _scanTab = true;
+          _scanOnQr = false;
+        });
       case 'Home':
         setState(() => _scanTab = false);
       case 'Fund Transfer':
@@ -244,6 +278,8 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
       case 'Bill pay':
       case 'Payments':
         FrostBillPage.open(context);
+      case 'LOAN' || 'Loan':
+        _toast('Loan is coming soon');
       default:
         _toast(name);
     }
@@ -299,7 +335,15 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
                                   onTap: _open,
                                   onService: _nav.openService,
                                 ),
-                                onProfile: () => FrostProfilePage.open(context),
+                                onProfile: () async {
+                                  final myQr = await FrostProfilePage.open(context);
+                                  if (myQr == true && mounted) {
+                                    setState(() {
+                                      _scanTab = true;
+                                      _scanOnQr = true;
+                                    });
+                                  }
+                                },
                                 onNotifications: () => FrostNotificationsPage.open(context),
                               ),
                             ),
@@ -340,7 +384,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
               ),
             ),
             // The Scan tab swaps Home for the Scan & Pay page; the nav stays on top.
-            if (_scanTab) Positioned.fill(child: FrostScanPage(onToast: _toast)),
+            if (_scanTab) Positioned.fill(child: FrostScanPage(onToast: _toast, startOnQr: _scanOnQr)),
             // The floating nav; More opens the services panel over the page.
             // Keyed: without it the Scan page above would take this slot and the
             // nav would be rebuilt, unhooking it from [_nav].

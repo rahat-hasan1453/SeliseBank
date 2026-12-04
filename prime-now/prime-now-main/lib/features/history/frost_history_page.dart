@@ -9,6 +9,7 @@ import '../transfer/frost/frost_form.dart';
 import '../transfer/frost/frost_send_from_sheet.dart';
 import '../transfer/frost/frost_transfer_money.dart';
 import 'frost_history_data.dart';
+import 'frost_ledger.dart';
 
 /// The same fade-and-slide every frost flow opens with.
 Route<void> _fadeSlide(Widget page) => PageRouteBuilder<void>(
@@ -50,20 +51,47 @@ const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oc
 /// Transaction history: one page for every transfer, bill, recharge, top-up
 /// and card spend. Account box, dropdown filters, search, then the list.
 class FrostHistoryPage extends StatefulWidget {
-  const FrostHistoryPage({super.key, this.type, this.method, this.period = HPeriod.d90, this.history});
+  const FrostHistoryPage({
+    super.key,
+    this.type,
+    this.method,
+    this.direction = HDirection.all,
+    this.period = HPeriod.d90,
+    this.account,
+    this.history,
+  });
 
   final HType? type;
   final HMethod? method;
+  final HDirection direction;
   final HPeriod period;
+
+  /// The account to show first (Account details); the first account when null.
+  final FrostAccount? account;
 
   /// Test hook; the demo history when null.
   final List<FrostTxn>? history;
 
-  static Future<void> open(BuildContext context, {HType? type, HMethod? method, HPeriod period = HPeriod.d90}) {
-    return Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push(_fadeSlide(FrostHistoryPage(type: type, method: method, period: period)));
+  static Future<void> open(
+    BuildContext context, {
+    HType? type,
+    HMethod? method,
+    HDirection direction = HDirection.all,
+    HPeriod period = HPeriod.d90,
+    FrostAccount? account,
+  }) {
+    return Navigator.of(context, rootNavigator: true).push(
+      _fadeSlide(FrostHistoryPage(type: type, method: method, direction: direction, period: period, account: account)),
+    );
+  }
+
+  /// One row's receipt, from anywhere that lists transactions.
+  static Future<void> openTxn(BuildContext context, FrostTxn txn, {FrostAccount? account}) {
+    account ??= [
+      ...frostAccounts,
+      ...frostCards,
+    ].firstWhere((a) => a.no == txn.accountNo, orElse: () => frostAccounts.first);
+    return Navigator.of(context, rootNavigator: true).push(_fadeSlide(FrostTxnDetail(txn: txn, account: account)));
   }
 
   @override
@@ -71,9 +99,14 @@ class FrostHistoryPage extends StatefulWidget {
 }
 
 class _FrostHistoryPageState extends State<FrostHistoryPage> {
-  late final List<FrostTxn> _all = widget.history ?? demoHistory();
-  late FrostAccount _acct = frostAccounts.first;
-  late HFilter _f = HFilter(type: widget.type, method: widget.method, period: widget.period);
+  late final List<FrostTxn> _all = widget.history ?? allHistory();
+  late FrostAccount _acct = widget.account ?? frostAccounts.first;
+  late HFilter _f = HFilter(
+    type: widget.type,
+    method: widget.method,
+    direction: widget.direction,
+    period: widget.period,
+  );
   final _q = TextEditingController();
 
   @override

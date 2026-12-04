@@ -115,9 +115,12 @@ const frostBranches = [
 
 /// Own Accounts · "To which account?": the customer's own accounts and cards.
 class FrostOwnAccountPickStep extends StatelessWidget {
-  const FrostOwnAccountPickStep({super.key, required this.onPick});
+  const FrostOwnAccountPickStep({super.key, required this.onPick, this.except});
 
   final ValueChanged<FrostAccount> onPick;
+
+  /// The account the money leaves from, when already picked: left out.
+  final String? except;
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +148,8 @@ class FrostOwnAccountPickStep extends StatelessWidget {
         const SizedBox(height: 20),
         const FrostLabel('Accounts'),
         const SizedBox(height: 10),
-        for (final a in frostAccounts) option(a),
+        for (final a in frostAccounts)
+          if (a.no != except) option(a),
         const SizedBox(height: 10),
         const FrostLabel('Cards'),
         const SizedBox(height: 10),

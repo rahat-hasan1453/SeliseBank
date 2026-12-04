@@ -5,15 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 
+import '../../../brand/brand_config.dart';
 import '../../../design_system/design_system.dart';
 import '../../bills/frost/frost_bill_page.dart';
 import '../../card/frost/frost_card_data.dart';
 import '../../card/frost/frost_card_details_page.dart';
 import '../../card/frost/frost_card_widgets.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_history_page.dart';
+import '../../history/frost_ledger.dart';
 import '../../profile/frost/frost_my_qr_page.dart';
 import '../../profile/frost/frost_profile_widgets.dart';
 import '../../transfer/frost/frost_flow_shell.dart';
 import '../../transfer/frost/frost_form.dart';
+import '../../transfer/frost/frost_transfer_money.dart' as tm;
 import '../../transfer/frost/frost_transfer_page.dart';
 import 'frost_account_data.dart';
 
@@ -51,6 +56,94 @@ class _FrostAccountDetailsPageState extends State<FrostAccountDetailsPage> {
   var _yearly = false;
 
   FrostAccount get _a => widget.account;
+
+  void _books() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    FrostLedger.instance.addListener(_books);
+  }
+
+  @override
+  void dispose() {
+    FrostLedger.instance.removeListener(_books);
+    super.dispose();
+  }
+
+  /// This account as the transfer and history flows know it.
+  tm.FrostAccount get _asSource => tm.frostAccounts.firstWhere((x) => x.no == _a.last4);
+
+  List<FrostTxn> get _recent => allHistory().where((t) => t.accountNo == _a.last4).toList()
+    ..sort((x, y) => y.date.compareTo(x.date));
+
+  void _history() => FrostHistoryPage.open(context, account: _asSource);
+
+  /// Transfer: where the money goes, as a sheet over this page. The pick
+  /// opens that flow with this account already as "Send from".
+  void _transfer() => showFrostSheet<void>(
+    context,
+    (c) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('Transfer', style: PNFrost.style(18, FontWeight.w700)),
+        const SizedBox(height: 4),
+        Text('From ${_a.name} ••${_a.last4}', style: PNFrost.style(13, FontWeight.w500, color: PNFrost.textMuted)),
+        const SizedBox(height: 14),
+        for (final (icon, title, sub, mode, flowTitle) in [
+          (
+            HugeIcons.strokeRoundedArrowDataTransferHorizontal,
+            'Own accounts',
+            'Between your own accounts and cards',
+            FrostTransferMode.ownAccounts,
+            'Own accounts',
+          ),
+          (
+            HugeIcons.strokeRoundedBank,
+            '$kBrandBankShort accounts',
+            'To anyone who banks with $kBrandBankShort',
+            FrostTransferMode.own,
+            '$kBrandBankShort accounts',
+          ),
+          (
+            HugeIcons.strokeRoundedBuilding03,
+            'Other banks',
+            'NPSB, BEFTN or RTGS',
+            FrostTransferMode.otherBank,
+            'Other banks',
+          ),
+          (
+            HugeIcons.strokeRoundedWallet01,
+            'MFS wallets',
+            'bKash, Nagad, Rocket and more',
+            FrostTransferMode.wallet,
+            'MFS wallets',
+          ),
+        ]) ...[
+          FrostOption(
+            title: title,
+            sub: sub,
+            leading: Container(
+              width: 40,
+              height: 40,
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x14FFFFFF)),
+              child: Center(
+                child: HugeIcon(icon: icon, size: 20, color: PNFrost.text),
+              ),
+            ),
+            onTap: () {
+              Navigator.pop(c);
+              FrostTransferPage.open(context, title: flowTitle, mode: mode, from: _asSource);
+            },
+          ),
+          const SizedBox(height: 8),
+        ],
+      ],
+    ),
+  );
 
   void _copy(String what, String value) {
     Clipboard.setData(ClipboardData(text: value));
@@ -110,7 +203,7 @@ class _FrostAccountDetailsPageState extends State<FrostAccountDetailsPage> {
               FrostRoundAction(
                 icon: HugeIcons.strokeRoundedArrowDataTransferHorizontal,
                 label: 'Transfer',
-                onTap: () => FrostTransferPage.open(context),
+                onTap: _transfer,
               ),
               FrostRoundAction(
                 icon: HugeIcons.strokeRoundedInvoice01,
@@ -197,6 +290,12 @@ class _FrostAccountDetailsPageState extends State<FrostAccountDetailsPage> {
           ),
           const SizedBox(height: 10),
           _Spending(flow: _yearly ? a.yearly : a.monthly),
+          const SizedBox(height: 24),
+          _Recent(
+            rows: _recent.take(3).toList(),
+            onAll: _history,
+            onRow: (t) => FrostHistoryPage.openTxn(context, t, account: _asSource),
+          ),
         ],
       ),
     );
@@ -534,4 +633,133 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) => old.share != share;
+}
+
+/// The last few transactions on this account, newest first: an arrow badge
+/// for the direction, what it was, the amount and when. "View all"
+/// opens Transaction history on this account.
+class _Recent extends StatelessWidget {
+  const _Recent({required this.rows, required this.onAll, required this.onRow});
+
+  final List<FrostTxn> rows;
+  final VoidCallback onAll;
+  final ValueChanged<FrostTxn> onRow;
+
+  static const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  static String _when(DateTime d) =>
+      '${d.day} ${_mon[d.month - 1]} ${d.year}, ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+  @override
+  Widget build(BuildContext context) {
+    return FrostCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('Transactions', style: PNFrost.style(17, FontWeight.w700))),
+            ],
+          ),
+          const SizedBox(height: 6),
+          if (rows.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              child: Text(
+                'No transactions on this account yet.',
+                style: PNFrost.style(13.5, FontWeight.w500, color: PNFrost.textMuted),
+              ),
+            ),
+          for (var i = 0; i < rows.length; i++) ...[if (i > 0) frostHairline, _row(rows[i])],
+          frostHairline,
+          PNPressable(
+            onTap: onAll,
+            semanticLabel: 'View all transactions',
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('View all', style: PNFrost.style(14, FontWeight.w600)),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.chevron_right_rounded, size: 18, color: PNFrost.text),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(FrostTxn t) {
+    final inc = t.incoming;
+    final tone = inc ? const Color(0xFF7BE89A) : const Color(0xFFFF8A8A);
+    return PNPressable(
+      onTap: () => onRow(t),
+      semanticLabel: '${t.title}, ${inc ? 'received' : 'sent'} ৳${tm.fmtTaka(t.amount.abs())}',
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: tone.withValues(alpha: 0.16)),
+                    child: Center(
+                      child: HugeIcon(
+                        icon: inc ? HugeIcons.strokeRoundedArrowDownLeft01 : HugeIcons.strokeRoundedArrowUpRight01,
+                        size: 13,
+                        color: tone,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          t.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: PNFrost.style(15, FontWeight.w600),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text('৳ ${tm.fmtTaka(t.amount.abs())}', style: PNFrost.style(16, FontWeight.w700)),
+                    ],
+                  ),
+                  const SizedBox(height: 3),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          t.sub,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: PNFrost.style(12.5, FontWeight.w500, color: PNFrost.textMuted),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(_when(t.date), style: PNFrost.style(12.5, FontWeight.w500, color: PNFrost.textMuted)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Padding(
+              padding: const EdgeInsets.only(top: 22),
+              child: const Icon(Icons.chevron_right_rounded, size: 20, color: PNFrost.textMuted),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -14,6 +14,8 @@ import 'frost_scan_data.dart';
 import 'frost_scan_pay_sheet.dart';
 import 'frost_scan_segment.dart';
 import 'frost_scan_qr_art.dart';
+import '../../history/frost_history_data.dart';
+import '../../history/frost_ledger.dart';
 
 /// The scanner (prototype `#scanv`): a drifting fake camera with the demo
 /// merchant QR in the frame; after 2.4 s it "finds" the code (corners turn
@@ -94,9 +96,19 @@ class _FrostScanCameraStepState extends State<FrostScanCameraStep> with TickerPr
   /// the scanner closes with the receipt.
   Future<void> _verifyAndPay(double v) async {
     FocusManager.instance.primaryFocus?.unfocus();
-    final ok = await showFrostVerifySheet(context);
+    final ok = await showFrostVerifySheet(context, verb: 'pay');
     if (ok != true || !mounted) return;
     final now = DateTime.now();
+    FrostLedger.instance.pay(
+      account: _from.no,
+      title: frostMerchantName,
+      sub: 'QR payment · $frostMerchantPlace',
+      amount: v.round(),
+      type: HType.card,
+      method: HMethod.card,
+      when: now,
+      id: FrostScanReceipt.refFor(now),
+    );
     Navigator.of(context)
         .pop(FrostScanReceipt(amount: v, from: _from.label, reference: FrostScanReceipt.refFor(now), when: now));
   }
