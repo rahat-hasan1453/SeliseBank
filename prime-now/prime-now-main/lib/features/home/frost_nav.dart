@@ -55,7 +55,7 @@ class FrostNavController {
 
 // ── Spec values (mtb-neo-home-v22.html) ─────────────────────────────────────
 
-const _ok = 4; // services 0–3 are live; the rest show "coming soon"
+const _ok = 6; // services 0–5 are live; the rest show "coming soon"
 const _rx = 170.0, _ry = 92.0, _cy = 136.0; // the oval arc (Figma ellipse 340×184)
 const _step = .5; // radians per slot
 const _px = _rx * _step; // drag distance per slot
@@ -216,16 +216,30 @@ final List<_Svc> _svcs = [
       _Chip('Emily', 'Emily Zhang', 'Recent number', asset: _avEZ, trailing: 'device-mobile'),
     ],
   ),
+  const _Svc(
+    'FDR',
+    '#3E7DFF',
+    keys: [_Key('plus', 'Open FDR'), _Key('building-bank', 'My FDRs'), _Key('world', 'FDR rates')],
+    sched: 'Maturing soon',
+    schedIcon: 'calendar-time',
+    sec: 'Your FDRs',
+  ),
+  const _Svc(
+    'DPS',
+    '#1FC7A8',
+    keys: [_Key('plus', 'Open DPS'), _Key('wallet', 'My DPS'), _Key('calendar-time', 'Installments')],
+    sched: 'Due installments',
+    schedIcon: 'calendar-time',
+    sec: 'Your DPS',
+  ),
   const _Svc('Cards', '#4A5070', actions: ['Pay card bill', 'Freeze card', 'Set limits']),
-  const _Svc('FDR', '#4A5070', actions: ['Open FDR', 'My FDRs', 'FDR rates']),
-  const _Svc('DPS', '#4A5070', actions: ['Open DPS', 'My DPS', 'Installments']),
   const _Svc('Loan', '#4A5070', actions: ['Apply', 'My loans', 'Pay EMI']),
   const _Svc('Statements', '#4A5070', actions: ['This month', 'Tax certificate']),
   const _Svc('Cheque', '#4A5070', actions: ['Request book', 'Stop cheque']),
 ];
 
 /// Home cards open the panel on these services.
-const _homeCards = {'Fund Transfer': 0, 'Payments': 1, 'Add money': 2, 'Top up': 3, 'Card payment': 4};
+const _homeCards = {'Fund Transfer': 0, 'Payments': 1, 'Add money': 2, 'Top up': 3, 'Card payment': 6};
 
 /// Keys that start a flow after their press animation (160 ms).
 /// The canvas's "NCC Bank Accounts": the brand's own name, never a written one.
@@ -247,6 +261,12 @@ const _flowKeys = {
   'Saved cards',
   ..._billKeys,
   _ownBankKey,
+  'Open FDR',
+  'My FDRs',
+  'FDR rates',
+  'Open DPS',
+  'My DPS',
+  'Installments',
 };
 
 /// Bill keys open the biller list on their own category.
@@ -270,6 +290,11 @@ const _alias = {
   'payments': 1,
   'card': 2,
   'mastercard': 2,
+  'fixed deposit': 4,
+  'fd': 4,
+  'deposit': 4,
+  'savings': 5,
+  'recurring': 5,
 };
 
 /// What a search hit is, for the full-page search's filter chips.

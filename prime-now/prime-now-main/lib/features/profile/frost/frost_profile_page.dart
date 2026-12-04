@@ -6,7 +6,6 @@ import '../../settings/settings_data.dart';
 import '../../transfer/frost/frost_flow_shell.dart';
 import '../../transfer/frost/frost_form.dart';
 import 'frost_my_profile_page.dart';
-import 'frost_my_qr_page.dart';
 import 'frost_profile_widgets.dart';
 
 /// Profile, from the photo at the top of Home.
@@ -20,8 +19,10 @@ import 'frost_profile_widgets.dart';
 class FrostProfilePage extends StatelessWidget {
   const FrostProfilePage({super.key});
 
-  static Future<void> open(BuildContext context) => Navigator.of(context, rootNavigator: true).push(
-    PageRouteBuilder<void>(
+  /// Resolves to true when the user picked My QR: the caller then shows
+  /// Scan & Pay on its My QR tab.
+  static Future<bool?> open(BuildContext context) => Navigator.of(context, rootNavigator: true).push(
+    PageRouteBuilder<bool>(
       transitionDuration: const Duration(milliseconds: 380),
       reverseTransitionDuration: const Duration(milliseconds: 260),
       pageBuilder: (_, _, _) => const FrostProfilePage(),
@@ -58,7 +59,7 @@ class FrostProfilePage extends StatelessWidget {
       final s = frostProfile;
       void soon(String what) => showPNToast(context, '$what · coming soon');
       return FrostFlowShell(
-        title: 'Profile',
+        title: '',
         closes: true,
         onLeading: () => Navigator.of(context).pop(),
         child: ListView(
@@ -98,7 +99,8 @@ class FrostProfilePage extends StatelessWidget {
                     icon: HugeIcons.strokeRoundedQrCode,
                     tint: const Color(0xFF6FD6C4),
                     title: 'My QR',
-                    onTap: () => FrostMyQrPage.open(context),
+                    // Back to Home, which opens Scan & Pay on its My QR tab.
+                    onTap: () => Navigator.of(context).pop(true),
                   ),
                 ),
               ],

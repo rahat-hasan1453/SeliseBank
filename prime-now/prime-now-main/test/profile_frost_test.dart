@@ -29,7 +29,7 @@ Future<void> _openProfile(WidgetTester t) async {
 void main() {
   testWidgets('the Home photo opens Profile, and its tiles open My profile and My QR', (t) async {
     await _openProfile(t);
-    expect(find.text('Profile'), findsOneWidget); // the title
+    expect(find.text('Profile'), findsNothing); // no title
     expect(find.text('Mariah Khatun'), findsOneWidget);
     expect(find.text('@mariah.k'), findsOneWidget);
     for (final row in ['Security', 'Account settings', 'Language', 'Help', 'Log out']) {
@@ -48,9 +48,10 @@ void main() {
 
     await t.tap(find.text('My QR'));
     await _wait(t);
-    expect(find.text('What the sender gets'.toUpperCase()), findsOneWidget);
-    expect(find.text('Routing number'), findsOneWidget);
-    expect(find.text('Share QR'), findsOneWidget);
+    // Profile closes and Home shows Scan & Pay on its My QR tab.
+    expect(find.text('Scan & Pay'), findsOneWidget);
+    expect(find.text('Generate QR with amount'), findsOneWidget);
+    expect(find.text('Mariah Khatun'), findsNothing);
     expect(t.takeException(), isNull);
   });
 
