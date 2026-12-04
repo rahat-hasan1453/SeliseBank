@@ -43,6 +43,27 @@ String? frostOperator(String n) {
   };
 }
 
+/// An operator's logo on a white disc.
+class FrostOperatorMark extends StatelessWidget {
+  const FrostOperatorMark(this.operator, {super.key, this.size = 38});
+
+  final String operator;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    padding: EdgeInsets.all(size * 0.18),
+    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+    child: Image.asset(
+      'assets/topup_frost/operators/${operator.toLowerCase().replaceAll('grameenphone', 'gp')}.png',
+      fit: BoxFit.contain,
+      semanticLabel: operator,
+    ),
+  );
+}
+
 const frostMyNumber = FrostMobile('My number', '01795942968');
 const frostRecentNumbers = [
   FrostMobile('Sonia Khan', '01821445190'),
@@ -141,7 +162,12 @@ class _FrostRechargePageState extends State<FrostRechargePage> {
               Text('Operator', style: PNFrost.style(18, FontWeight.w700)),
               const SizedBox(height: 12),
               for (final x in ops) ...[
-                FrostOption(title: x, selected: x == _op, onTap: () => Navigator.pop(c, x)),
+                FrostOption(
+                  title: x,
+                  leading: FrostOperatorMark(x, size: 34),
+                  selected: x == _op,
+                  onTap: () => Navigator.pop(c, x),
+                ),
                 const SizedBox(height: 8),
               ],
             ],
@@ -384,7 +410,7 @@ class _NewNumber extends StatelessWidget {
           FrostOption(
             title: op!,
             sub: n >= 3 ? 'Found from ${number.text.substring(0, 3)}' : 'Operator',
-            leading: FrostMono(op!.substring(0, 2).toUpperCase(), const Color(0xFFD7263D), size: 38),
+            leading: FrostOperatorMark(op!),
             trailing: Text('Change', style: PNFrost.style(13.5, FontWeight.w600, color: const Color(0xFF9DB8FF))),
             onTap: onOperator,
           ),
@@ -450,7 +476,9 @@ class _AmountState extends State<_Amount> {
         FrostOption(
           title: widget.to.name,
           sub: '${widget.to.label} · ${widget.op} · ${widget.to.type}',
-          leading: FrostMono(widget.to.initials, const Color(0xFFD7263D), size: 40),
+          leading: widget.op == 'Unknown'
+              ? FrostMono(widget.to.initials, const Color(0xFFD7263D), size: 40)
+              : FrostOperatorMark(widget.op, size: 40),
           trailing: const SizedBox(),
         ),
         const SizedBox(height: 8),

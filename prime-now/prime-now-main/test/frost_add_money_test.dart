@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:prime_now/brand/brand_config.dart';
 import 'package:prime_now/design_system/design_system.dart';
 import 'package:prime_now/features/addmoney/frost/frost_add_page.dart';
+import 'package:prime_now/features/addmoney/frost/frost_add_source_page.dart';
 import 'package:prime_now/features/transfer/frost/frost_flow_shell.dart';
 import 'package:prime_now/features/transfer/frost/frost_transfer_money.dart';
 
@@ -159,5 +160,38 @@ void main() {
     expect(find.text('VISA ••1111'), findsOneWidget);
     expect(find.textContaining('added to'), findsOneWidget);
     expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Add card: number and expiry format while typing, with errors', (t) async {
+    await _pump(t);
+    await t.tap(find.text('Card'));
+    await _wait(t, 3);
+    await t.tap(find.text('Select card'));
+    await _wait(t);
+    await t.tap(find.text('Add card'));
+    await _wait(t, 8);
+    await t.enterText(find.byType(TextField).at(0), 'Rahim Ahmed');
+    await t.enterText(find.byType(TextField).at(1), '4111111111111112');
+    await t.enterText(find.byType(TextField).at(2), '1329');
+    await t.enterText(find.byType(TextField).at(3), '123');
+    await _wait(t, 2);
+    expect(find.text('4111-1111-1111-1112'), findsOneWidget);
+    expect(find.text('13/29'), findsOneWidget);
+    expect(find.text('Enter a month from 01 to 12'), findsOneWidget);
+    expect(_enabled(t, 'Add card'), isFalse);
+    await t.enterText(find.byType(TextField).at(1), '4111111111111111');
+    await t.enterText(find.byType(TextField).at(2), '1229');
+    await _wait(t, 2);
+    expect(_enabled(t, 'Add card'), isTrue);
+  });
+
+  test('expiry: past cards are expired, this month is fine', () {
+    final now = DateTime(2026, 12, 4);
+    expect(frostExpiryError('11/26', now: now), 'This card has expired');
+    expect(frostExpiryError('12/26', now: now), isNull);
+    expect(frostExpiryError('00', now: now), isNotNull);
+    expect(frostCardNumberError('9111111111111111'), isNotNull);
+    expect(frostCardNumberError('5555555555554444'), isNull);
+    expect(frostCardNumberError('4111111111111112'), isNull); // demo: no checksum
   });
 }
