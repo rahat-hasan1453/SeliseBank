@@ -207,7 +207,14 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
         'DPS' => HType.dps,
         _ => null,
       };
-      FrostHistoryPage.open(context, type: type, period: HPeriod.d30);
+      // Fund Transfer's history is what was sent: money out only (the
+      // Filter sheet can still switch it).
+      FrostHistoryPage.open(
+        context,
+        type: type,
+        direction: type == HType.transfer ? HDirection.outgoing : HDirection.all,
+        period: HPeriod.d30,
+      );
       return;
     }
     switch (name) {
