@@ -221,6 +221,14 @@ void main() {
     }
     await t.scrollUntilVisible(find.text('Income vs Expense'), 300, scrollable: find.byType(Scrollable).first);
     expect(find.text("Your Expense is 50% of your current month's Income"), findsOneWidget);
+    expect(find.text('Top expenses'), findsOneWidget);
+    for (final n in ['Groceries', 'Dining', 'Shopping']) {
+      expect(find.text(n), findsOneWidget);
+    }
+    // Short amounts on the chips.
+    for (final v in ['৳100k', '৳50k', '৳18k', '৳12.5k', '৳9.5k']) {
+      expect(find.text(v), findsOneWidget);
+    }
     expect(t.takeException(), isNull);
   });
 

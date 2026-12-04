@@ -1,7 +1,7 @@
 /// Card insights, the numbers: one entry per card on Home, in the same order
 /// as [FrostCardStore.cards] (demo data until the card system is wired in).
 ///
-/// The ring splits one whole three ways. On the Credit card that whole is the
+/// The ring splits one whole two ways. On the Credit card that whole is the
 /// limit: outstanding + pending + available credit. On the Debit card there
 /// is no limit, so the parts are what was spent this month, what is pending
 /// and the available balance.

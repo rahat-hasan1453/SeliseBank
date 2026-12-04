@@ -1,26 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:hugeicons/hugeicons.dart';
 
-import '../../../design_system/design_system.dart';
+import '../../../brand/brand_config.dart';
 import '../../transfer/frost/frost_flow_shell.dart';
 import '../../transfer/frost/frost_transfer_money.dart';
 import '../../transfer/frost/frost_verify_sheet.dart';
 import 'frost_add_amount_step.dart';
-import 'frost_add_cards_step.dart';
 import 'frost_add_data.dart';
 import 'frost_add_done_step.dart';
+import 'frost_add_gateway_page.dart';
 import 'frost_add_review_step.dart';
-import 'frost_add_source_steps.dart';
+import 'frost_add_source_page.dart';
+import '../../../design_system/design_system.dart';
 import '../../transfer/frost/frost_form.dart';
 import 'frost_add_widgets.dart';
 
 /// Which hub key opened Add money.
 enum FrostAddSource { savedCard, ownBank, otherBank }
 
-enum _Step { number, cardSec, gateway, cards, amount, review, done }
+enum _Step { details, review, done }
 
-/// Add money in the frost look: saved card → amount → review → verify
-/// (OTP + hold) → done. Spec in docs/add-money-spec/.
+/// Add money in the frost look. From NCC Bank: two steps, Details (From, To and
+/// the amount; From can add an account or card on its own page) and Review,
+/// then verify (OTP + hold) and done. From another bank (Figma 500:4841): To and
+/// the amount, then Proceed opens the external payment page and the card
+/// bank's OTP. Spec in docs/add-money-spec/.
 class FrostAddMoneyPage extends StatefulWidget {
   const FrostAddMoneyPage({super.key, this.cardNo, this.amount = 0, this.source = FrostAddSource.savedCard});
 
@@ -64,52 +67,71 @@ class FrostAddMoneyPage extends StatefulWidget {
 
 class _FrostAddMoneyPageState extends State<FrostAddMoneyPage> {
   final _cards = List<FrostSavedCard>.of(frostSavedCards);
+  final _accounts = List<FrostSavedCard>.of(frostSavedAccounts);
   late FrostSavedCard? _card = _cards.where((c) => c.no == widget.cardNo).firstOrNull;
-  late _Step _step = switch (widget.source) {
-    FrostAddSource.ownBank => _Step.number,
-    FrostAddSource.otherBank => _Step.gateway,
-    _ => _card == null ? _Step.cards : _Step.amount,
-  };
-  FrostAccount? _to;
-  bool _isAccount = false, _saveCard = true;
-  int _gate = 0;
-  final _no = TextEditingController(), _exp = TextEditingController(), _cvv = TextEditingController();
-  late final _gateAmt = TextEditingController(text: widget.amount > 0 ? '${widget.amount}' : '2000');
 
-  List<_Step> get _path => switch (widget.source) {
-    FrostAddSource.ownBank => [_Step.number, if (!_isAccount) _Step.cardSec, _Step.amount, _Step.review],
-    FrostAddSource.otherBank => const [_Step.gateway],
-    _ => const [_Step.cards, _Step.amount, _Step.review],
-  };
+  /// The kind of source (the radios): an account, or a card. A card picked in
+  /// the panel starts on Card.
+  late bool _account = _card == null;
+  _Step _step = _Step.details;
+  bool get _other => widget.source == FrostAddSource.otherBank;
 
-  bool get _secOk => RegExp(r'^(0[1-9]|1[0-2])\d{2}$').hasMatch(_exp.text) && _cvv.text.length == 3;
-  int get _gateAmount => int.tryParse(_gateAmt.text) ?? 0;
+  /// From another bank the money lands in the main account unless changed.
+  late FrostAccount? _to = _other ? frostAccounts.first : null;
 
-  @override
-  void dispose() {
-    for (final c in [_no, _exp, _cvv, _gateAmt]) {
-      c.dispose();
-    }
-    super.dispose();
-  }
+  /// What the payment page was paid with ("VISA ••1111").
+  String _paidWith = '';
 
-  /// "Yes, that's mine": the typed number becomes the source.
-  void _mine() {
-    final n = _no.text;
-    _card = FrostSavedCard(
-      brand: _isAccount ? 'account' : 'mastercard',
-      no: n.substring(n.length - 4),
-      type: _isAccount ? 'Savings account' : 'Credit card',
-      from: const Color(0xFF3A3D48),
-      to: const Color(0xFF16171C),
+  List<_Step> get _path => _other ? const [_Step.details] : const [_Step.details, _Step.review];
+
+  /// Switching the radios clears a From of the other kind.
+  void _setKind(bool account) => setState(() {
+    _account = account;
+    if (_card != null && _card!.isAccount != account) _card = null;
+  });
+
+  /// The From input: your accounts (or cards), and a button to add another on
+  /// its own page.
+  Future<void> _pickFrom() async {
+    final r = await showFrostFromSheet(
+      context,
+      account: _account,
+      sources: _account ? _accounts : _cards,
+      current: _card,
     );
-    _go(_isAccount ? _Step.amount : _Step.cardSec);
+    if (!mounted || r == null) return;
+    if (r is FrostSavedCard) {
+      setState(() => _card = r);
+      return;
+    }
+    final added = await FrostAddSourcePage.open(context, account: _account);
+    if (added == null || !mounted) return;
+    setState(() {
+      (_account ? _accounts : _cards).add(added);
+      _card = added;
+    });
   }
+
   late int _amount = widget.amount;
   String _ref = '';
   DateTime _when = DateTime.now();
 
-  bool get _amountOk => _to != null && _amount > 0 && _amount <= frostTopUpMax;
+  bool get _amountOk => _other
+      ? _to != null && _amount >= frostGatewayMin && _amount <= frostGatewayMax
+      : _card != null && _to != null && _amount > 0 && _amount <= frostTopUpMax;
+
+  /// Proceed: the external payment page, then done once its OTP is submitted.
+  Future<void> _proceed() async {
+    FocusScope.of(context).unfocus();
+    final paid = await FrostAddGatewayPage.open(context, amount: _amount);
+    if (paid == null || !mounted) return;
+    setState(() {
+      _paidWith = paid;
+      _when = DateTime.now();
+      _ref = 'ADD${_when.millisecondsSinceEpoch % 100000000}';
+      _step = _Step.done;
+    });
+  }
 
   void _go(_Step s) {
     FocusScope.of(context).unfocus();
@@ -134,13 +156,13 @@ class _FrostAddMoneyPageState extends State<FrostAddMoneyPage> {
   @override
   Widget build(BuildContext context) {
     final card = _card;
-    if (_step == _Step.done && widget.source == FrostAddSource.otherBank) {
-      final to = frostAccounts.first;
+    if (_step == _Step.done && _other) {
+      final to = _to!;
       return FrostDoneScreen(
-        title: '৳${fmtTaka(_gateAmount)} added to ${to.name}',
+        title: '৳${fmtTaka(_amount)} added to ${to.name}',
         sub: '${frostStamp(_when)} · Ref $_ref',
         rows: [
-          ('From', FrostAddGatewayStep.options[_gate].$1),
+          ('From', _paidWith),
           ('To', to.label),
           ('Added fees', 'No charge'),
         ],
@@ -164,103 +186,52 @@ class _FrostAddMoneyPageState extends State<FrostAddMoneyPage> {
         if (!didPop) _back();
       },
       child: FrostFlowShell(
-        title: 'Add money',
+        title: _other ? 'Add money - from Another Bank' : 'Add money - from $kBrandBankShort',
         closes: past == 0,
         onLeading: _back,
         trail: [
           for (final s in path.take(past))
-            s == _Step.amount
-                ? FrostTrailChip(label: '৳${fmtTaka(_amount)}', onTap: () => _go(s))
-                : s == _Step.cardSec
-                ? FrostTrailChip(label: 'Expiry & CVV', onTap: () => _go(s))
-                : FrostTrailChip(label: card!.shortLabel, leading: FrostCardBadge(card), onTap: () => _go(path.first)),
+            FrostTrailChip(
+              label: '${card!.shortLabel} · ৳${fmtTaka(_amount)}',
+              leading: FrostCardBadge(card),
+              onTap: () => _go(s),
+            ),
           FrostTrailChip.now(label: _label(_step)),
           for (final s in path.skip(past + 1)) FrostTrailChip.next(label: _label(s)),
-          FrostTrailChip.next(label: widget.source == FrostAddSource.otherBank ? 'Pay' : 'Verify'),
+          FrostTrailChip.next(label: _other ? 'Pay' : 'Verify'),
         ],
         cta: switch (_step) {
-          _Step.cards => Row(
+          _Step.details when _other => Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Expanded(
-                child: _Pill(
-                  icon: HugeIcons.strokeRoundedAdd01,
-                  label: 'Add card',
-                  onTap: () => showPNToast(context, 'Add card form opens'),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+                child: Text(
+                  'You will be temporarily redirected to an external secure payment page.',
+                  textAlign: TextAlign.center,
+                  style: PNFrost.style(12, FontWeight.w400, color: PNFrost.textSoft),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _Pill(
-                  icon: HugeIcons.strokeRoundedClock01,
-                  label: 'History',
-                  onTap: () => showPNToast(context, 'Add money history opens'),
-                ),
-              ),
+              FrostCta(label: 'Proceed', blue: true, enabled: _amountOk, onTap: _proceed),
             ],
           ),
-          _Step.number => null,
-          _Step.cardSec => FrostCta(label: 'Continue', enabled: _secOk, onTap: () => _go(_Step.amount)),
-          _Step.gateway => FrostCta(
-            label: 'Continue to ${FrostAddGatewayStep.options[_gate].$1}',
-            enabled: _gateAmount > 0,
-            onTap: () => setState(() {
-              _when = DateTime.now();
-              _ref = 'ADD${_when.millisecondsSinceEpoch % 100000000}';
-              _step = _Step.done;
-            }),
-          ),
-          _Step.amount => FrostCta(label: 'Review', blue: true, enabled: _amountOk, onTap: () => _go(_Step.review)),
+          _Step.details => FrostCta(label: 'Review', blue: true, enabled: _amountOk, onTap: () => _go(_Step.review)),
           _ => FrostCta(label: 'Confirm & verify', blue: true, onTap: _confirm),
         },
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 260),
           child: switch (_step) {
-            _Step.number => FrostAddNumberStep(
-              key: const ValueKey('number'),
-              account: _isAccount,
-              number: _no,
-              onAccount: (v) => setState(() {
-                _isAccount = v;
-                _no.clear();
-              }),
-              onChanged: () => setState(() {}),
-              onMine: _mine,
-            ),
-            _Step.cardSec => FrostAddCardSecStep(
-              key: const ValueKey('sec'),
-              last4: card!.no,
-              expiry: _exp,
-              cvv: _cvv,
-              save: _saveCard,
-              onSave: (v) => setState(() => _saveCard = v),
-              onChanged: () => setState(() {}),
-            ),
-            _Step.gateway => FrostAddGatewayStep(
-              key: const ValueKey('gate'),
-              amount: _gateAmt,
-              to: frostAccounts.first.label,
-              pick: _gate,
-              onPick: (i) => setState(() => _gate = i),
-            ),
-            _Step.cards => FrostAddCardsStep(
-              key: const ValueKey('cards'),
-              cards: _cards,
-              onPick: (c) => setState(() {
-                _card = c;
-                _step = _Step.amount;
-              }),
-              onDelete: (c) {
-                setState(() => _cards.remove(c));
-                showPNToast(context, '${c.label} removed');
-              },
-            ),
-            _Step.amount => FrostAddAmountStep(
-              key: const ValueKey('amount'),
-              card: card!,
+            _Step.details => FrostAddAmountStep(
+              key: const ValueKey('details'),
+              card: card,
               to: _to,
               amount: _amount,
               onAmount: (v) => setState(() => _amount = v),
               onTo: (a) => setState(() => _to = a),
+              onFrom: _pickFrom,
+              account: _account,
+              onKind: _setKind,
+              gateway: _other,
             ),
             _ => FrostAddReviewStep(key: const ValueKey('review'), card: card!, to: _to!, amount: _amount),
           },
@@ -271,40 +242,6 @@ class _FrostAddMoneyPageState extends State<FrostAddMoneyPage> {
 }
 
 String _label(_Step s) => switch (s) {
-  _Step.number => 'Card number',
-  _Step.cardSec => 'Expiry and CVV',
-  _Step.gateway => 'Pay with',
-  _Step.cards => 'Card',
-  _Step.amount => 'Amount',
+  _Step.details => 'Details',
   _ => 'Review',
 };
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.icon, required this.label, required this.onTap});
-
-  final List<List<dynamic>> icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => PNPressable(
-    onTap: onTap,
-    semanticLabel: label,
-    child: Container(
-      height: 48,
-      decoration: BoxDecoration(
-        color: const Color(0x12FFFFFF),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0x1FFFFFFF)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          HugeIcon(icon: icon, size: 17, color: PNFrost.text),
-          const SizedBox(width: 6),
-          Text(label, style: PNFrost.style(14, FontWeight.w600)),
-        ],
-      ),
-    ),
-  );
-}

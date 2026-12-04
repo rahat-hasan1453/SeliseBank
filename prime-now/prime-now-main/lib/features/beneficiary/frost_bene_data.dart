@@ -11,7 +11,7 @@ enum BeneKind { own, otherBank, wallet, card }
 extension BeneKindText on BeneKind {
   /// The tab label.
   String get tab => switch (this) {
-    BeneKind.own => Brand.bank,
+    BeneKind.own => '${kBrandBankShort.replaceAll(' Bank', '')} banks', // "NCC banks", from the brand's short name
     BeneKind.otherBank => 'Other banks',
     BeneKind.wallet => 'Wallets',
     BeneKind.card => 'Cards',
@@ -19,7 +19,7 @@ extension BeneKindText on BeneKind {
 
   /// "No saved … yet" and the add flow's first answer.
   String get noun => switch (this) {
-    BeneKind.own => '${Brand.bank} account',
+    BeneKind.own => '${kBrandBankShort.replaceAll(' Bank', '')} account', // "NCC account"
     BeneKind.otherBank => 'Other bank account',
     BeneKind.wallet => 'MFS wallet',
     BeneKind.card => 'Card',

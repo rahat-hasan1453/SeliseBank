@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -1132,30 +1131,20 @@ class _IncomeExpense extends StatelessWidget {
   final double expense;
   final VoidCallback onOpen;
 
-  static const _incomeColor = Color(0xFF13C793);
-  static const _expenseColor = Color(0xFFBD2D7C);
+  static const _incomeColor = Color(0xFF22C55E);
+  static const _expenseColor = Color(0xFFF2475A);
+
+  /// This month's top 3 expenses (demo data until the PFM API).
+  static const _top = [
+    ('Groceries', 18000.0, HugeIcons.strokeRoundedShoppingBasket01, Color(0xFFF59E0B)),
+    ('Dining', 12500.0, HugeIcons.strokeRoundedRestaurant01, Color(0xFF8B5CF6)),
+    ('Shopping', 9500.0, HugeIcons.strokeRoundedShoppingCart01, Color(0xFF3B82F6)),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final share = income <= 0 ? 0 : (expense / income * 100).round();
-    Widget legend(String label, Color color, double value) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)),
-            ),
-            const SizedBox(width: 8),
-            Text(label, style: PNFrost.style(14, FontWeight.w500, color: PNFrost.textGrey)),
-          ],
-        ),
-        Text(pnTaka(value), style: PNFrost.style(16, FontWeight.w700, height: 1.4)),
-      ],
-    );
-
+    final spent = income <= 0 ? 0.0 : (expense / income).clamp(0.0, 1.0);
     return FrostCard(
       radius: PNFrost.radiusSm,
       padding: const EdgeInsets.all(16),
@@ -1171,10 +1160,7 @@ class _IncomeExpense extends StatelessWidget {
                   children: [
                     Text('Income vs Expense', style: PNFrost.style(18, FontWeight.w700)),
                     const SizedBox(height: 2),
-                    Text(
-                      'Personal Financial Management',
-                      style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey),
-                    ),
+                    Text('This month', style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey)),
                   ],
                 ),
               ),
@@ -1187,52 +1173,45 @@ class _IncomeExpense extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 18),
+          // The two figures, as the reference's "$650 / $1,200".
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: pnTaka(expense), style: PNFrost.style(30, FontWeight.w700, height: 1.1)),
+                TextSpan(
+                  text: '  /  ${pnTaka(income)}',
+                  style: PNFrost.style(15, FontWeight.w500, color: PNFrost.textGrey),
+                ),
+              ],
+            ),
+            semanticsLabel: 'Expense ${pnTaka(expense)} of income ${pnTaka(income)}',
+          ),
+          const SizedBox(height: 4),
+          Text(
+            "Your Expense is $share% of your current month's Income",
+            style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey),
+          ),
+          const SizedBox(height: 14),
+          _SplitBar(spent: spent.toDouble(), spentColor: _expenseColor, leftColor: _incomeColor),
+          const SizedBox(height: 14),
           Row(
             children: [
-              Semantics(
-                label: 'Income ${pnTaka(income)}, expense ${pnTaka(expense)}',
-                child: SizedBox.square(
-                  dimension: 150,
-                  child: CustomPaint(
-                    painter: _Ring(parts: [(expense, const Color(0xCCDA2586)), (income, _incomeColor)]),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 32),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    legend('Income', _incomeColor, income),
-                    const SizedBox(height: 24),
-                    legend('Expense', _expenseColor, expense),
-                  ],
-                ),
-              ),
+              Expanded(child: _IeChip(dot: _incomeColor, title: 'Income', value: income)),
+              const SizedBox(width: 8),
+              Expanded(child: _IeChip(dot: _expenseColor, title: 'Expense', value: expense)),
             ],
           ),
-          const SizedBox(height: 24),
-          Container(
-            height: 33,
-            alignment: Alignment.center,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(1000),
-              gradient: const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0x08FFFFFF), Color(0x03FFFFFF)],
-              ),
-              border: Border.all(color: const Color(0x29FFFFFF)),
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                "Your Expense is $share% of your current month's Income",
-                style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey),
-              ),
-            ),
+          const SizedBox(height: 18),
+          Text('Top expenses', style: PNFrost.style(13, FontWeight.w600, color: PNFrost.textGrey)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (name, value, icon, color) in _top)
+                _IeChip(icon: icon, iconColor: color, title: name, value: value),
+            ],
           ),
         ],
       ),
@@ -1240,40 +1219,83 @@ class _IncomeExpense extends StatelessWidget {
   }
 }
 
-/// A flat ring: the first part runs counter-clockwise from the top, the rest
-/// clockwise, with a small gap between parts.
-class _Ring extends CustomPainter {
-  const _Ring({required this.parts});
+/// The track with the spent part (red) and what is left (green): flat
+/// segments as in the reference.
+class _SplitBar extends StatelessWidget {
+  const _SplitBar({required this.spent, required this.spentColor, required this.leftColor});
 
-  final List<(double, Color)> parts;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final total = parts.fold<double>(0, (s, p) => s + p.$1);
-    if (total <= 0) return;
-    final r = size.shortestSide / 2;
-    const thickness = .47; // of the radius (Figma: hole ≈ 40 of 75)
-    final stroke = r * thickness;
-    final rect = Rect.fromCircle(center: size.center(Offset.zero), radius: r - stroke / 2);
-    const gap = .05;
-    var start = -math.pi / 2;
-    for (final (value, color) in parts) {
-      final sweep = value / total * 2 * math.pi;
-      if (sweep <= gap) continue;
-      canvas.drawArc(
-        rect,
-        start - sweep + gap / 2,
-        sweep - gap,
-        false,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = stroke
-          ..color = color,
-      );
-      start -= sweep;
-    }
-  }
+  final double spent;
+  final Color spentColor, leftColor;
 
   @override
-  bool shouldRepaint(_Ring old) => old.parts != parts;
+  Widget build(BuildContext context) => Container(
+    height: 22,
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(color: const Color(0xFF0C101F), borderRadius: BorderRadius.circular(11)),
+    child: Row(
+      children: [
+        for (final (f, c) in [(spent, spentColor), (1 - spent, leftColor)])
+          if (f > 0.01)
+            Expanded(
+              flex: (f * 1000).round(),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(8)),
+              ),
+            ),
+      ],
+    ),
+  );
+}
+
+/// "৳18k", "৳12.5k", "৳100k": the short amount on the chips.
+String _shortTaka(double v) {
+  if (v.abs() < 1000) return '৳${v.round()}';
+  final k = (v / 1000 * 10).round() / 10;
+  return '৳${k == k.roundToDouble() ? k.round() : k}k';
+}
+
+/// The reference's chip, flat: a round icon (or a dot), the name and the short
+/// amount, in a fully rounded pill.
+class _IeChip extends StatelessWidget {
+  const _IeChip({required this.title, required this.value, this.icon, this.iconColor, this.dot});
+
+  final String title;
+  final double value;
+  final List<List<dynamic>>? icon;
+  final Color? iconColor;
+  final Color? dot;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$title ${pnTaka(value)}',
+    excludeSemantics: true,
+    child: Container(
+      height: 44,
+      padding: EdgeInsets.fromLTRB(icon != null ? 6 : 14, 0, 14, 0),
+      decoration: BoxDecoration(color: const Color(0xFF1C2131), borderRadius: BorderRadius.circular(22)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null)
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: iconColor, shape: BoxShape.circle),
+              child: Center(child: HugeIcon(icon: icon!, size: 16, color: Colors.white)),
+            )
+          else
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+            ),
+          SizedBox(width: icon != null ? 8 : 8),
+          Text(title, style: PNFrost.style(13.5, FontWeight.w500, color: PNFrost.textGrey)),
+          if (dot != null) const Spacer() else const SizedBox(width: 10),
+          Text(_shortTaka(value), style: PNFrost.style(14, FontWeight.w700)),
+        ],
+      ),
+    ),
+  );
 }

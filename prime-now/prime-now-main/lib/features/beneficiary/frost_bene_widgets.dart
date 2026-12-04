@@ -3,6 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../design_system/design_system.dart';
 import '../transfer/frost/frost_form.dart';
+import '../transfer/frost/frost_other_steps.dart' show FrostBankMark;
 import '../transfer/frost/frost_who_step.dart';
 import 'frost_bene_data.dart';
 
@@ -25,7 +26,7 @@ class BeneAvatar extends StatelessWidget {
           borderRadius: BorderRadius.circular(badge * 0.3 + 1.5),
           border: Border.all(color: PNFrost.canvas, width: 1.5),
         ),
-        child: FrostMono(bene.inst!.mono, bene.inst!.color, size: badge),
+        child: FrostBankMark(bene.inst!, size: badge),
       ),
     };
     return SizedBox(

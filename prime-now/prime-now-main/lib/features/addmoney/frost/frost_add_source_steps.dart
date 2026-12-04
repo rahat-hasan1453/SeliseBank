@@ -147,62 +147,6 @@ class FrostAddCardSecStep extends StatelessWidget {
   );
 }
 
-/// Another bank: the secure payment page's choices (wallet, any card, net banking).
-class FrostAddGatewayStep extends StatelessWidget {
-  const FrostAddGatewayStep({super.key, required this.amount, required this.to, required this.pick, required this.onPick});
-
-  final TextEditingController amount;
-  final String to;
-  final int pick;
-  final ValueChanged<int> onPick;
-
-  static const options = [
-    ('bKash', 'Wallet · approve in the bKash app', 'bK', Color(0xFFE2136E)),
-    ('Nagad', 'Wallet · approve in the Nagad app', 'N', Color(0xFFEC1C24)),
-    ('Any bank’s card', 'VISA, Mastercard, Amex', '▭', Color(0xFF3949AB)),
-    ('Net banking', 'Sign in to your other bank', '⌂', Color(0xFF00897B)),
-  ];
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-    children: [
-      Row(
-        children: [
-          const Icon(Icons.lock_outline_rounded, size: 16, color: Color(0xFF7BE89A)),
-          const SizedBox(width: 6),
-          Text('Secure payment page', style: PNFrost.style(12.5, FontWeight.w600, color: const Color(0xFF7BE89A))),
-        ],
-      ),
-      const SizedBox(height: 10),
-      FrostField(label: 'Adding to $to', controller: amount, digits: true, maxLength: 6, hint: 'Amount', prefix: Text('৳', style: PNFrost.style(18, FontWeight.w600))),
-      const SizedBox(height: 18),
-      const FrostLabel('Pay with'),
-      const SizedBox(height: 10),
-      for (var i = 0; i < options.length; i++) ...[
-        FrostOption(
-          title: options[i].$1,
-          sub: options[i].$2,
-          leading: FrostMono(options[i].$3, options[i].$4, size: 38),
-          selected: i == pick,
-          trailing: Icon(
-            i == pick ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-            size: 20,
-            color: i == pick ? const Color(0xFF9DB8FF) : PNFrost.textMuted,
-          ),
-          onTap: () => onPick(i),
-        ),
-        const SizedBox(height: 8),
-      ],
-      const SizedBox(height: 6),
-      Text(
-        'If the payment doesn’t go through, you’ll see why (for example, declined by your bank) and can try again.',
-        style: PNFrost.style(12.5, FontWeight.w400, color: PNFrost.textMuted),
-      ),
-    ],
-  );
-}
-
 class _Btn extends StatelessWidget {
   const _Btn(this.label, {required this.onTap, this.primary = false});
 

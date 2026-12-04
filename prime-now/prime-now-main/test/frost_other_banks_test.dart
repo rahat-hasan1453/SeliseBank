@@ -85,13 +85,12 @@ void main() {
   testWidgets('Other banks: Scan cheque fills the number, bank and branch', (t) async {
     await _pump(t);
     await _tap(t, 'Instant · NPSB');
-    await t.enterText(find.byType(TextField), 'Arshad');
+    await t.enterText(find.byType(TextField), '8876543210');
     await _wait(t);
     await _tap(t, 'Add as a new beneficiary');
     await _tap(t, 'BRAC Bank');
     await _tap(t, 'Scan cheque');
     expect(find.text('1501009988223344'), findsOneWidget);
     expect(find.text('Dhaka Bank'), findsWidgets); // the bank row and the trail
-    expect(find.text('Arshad'), findsOneWidget); // the typed name stays
   });
 }

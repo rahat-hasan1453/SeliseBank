@@ -447,7 +447,7 @@ class _BankGroup extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               child: Row(
                 children: [
-                  FrostMono(banks[i].mono, banks[i].color, size: 36),
+                  FrostBankMark(banks[i], size: 36),
                   const SizedBox(width: 12),
                   Expanded(child: _Highlight(banks[i].name, query, style: PNFrost.style(15, FontWeight.w600))),
                   const Icon(Icons.chevron_right_rounded, size: 20, color: PNFrost.textMuted),
@@ -790,7 +790,7 @@ class _FrostNewPayeeDetailsStepState extends State<FrostNewPayeeDetailsStep> {
           sub: other ? 'Tap to change bank' : 'Bank',
           leading: b == null
               ? const HugeIcon(icon: HugeIcons.strokeRoundedBank, size: 20, color: PNFrost.textSoft)
-              : FrostMono(b.mono, b.color, size: 36),
+              : FrostBankMark(b, size: 36),
           trailing: widget.onChangeBank == null ? const SizedBox.shrink() : expand, // fixed: nothing to open
           onTap: widget.onChangeBank,
         ),
@@ -912,7 +912,7 @@ class _FrostAccountDetailsStepState extends State<FrostAccountDetailsStep> {
       FrostOption(
         title: widget.bank.name,
         sub: 'Tap to change bank',
-        leading: FrostMono(widget.bank.mono, widget.bank.color, size: 36),
+        leading: FrostBankMark(widget.bank, size: 36),
         onTap: widget.onChangeBank,
       ),
       const SizedBox(height: 10),
@@ -978,7 +978,7 @@ class FrostWalletPickStep extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    FrostMono(w.mono, w.color, size: 42),
+                    FrostBankMark(w, size: 42),
                     const SizedBox(height: 8),
                     Text(
                       w.name,
@@ -1037,7 +1037,7 @@ class FrostWalletNumberStep extends StatelessWidget {
         digits: true,
         maxLength: 11,
         hint: '01XXX XXXXXX',
-        prefix: FrostMono(wallet.mono, wallet.color, size: 32),
+        prefix: FrostBankMark(wallet, size: 32),
         onChanged: (_) => onChanged(),
       ),
       const SizedBox(height: 20),
@@ -1161,7 +1161,7 @@ class _Tile extends StatelessWidget {
     semanticLabel: inst.name,
     child: Column(
       children: [
-        FrostMono(inst.mono, inst.color, size: 52),
+        FrostBankMark(inst, size: 52),
         const SizedBox(height: 8),
         Text(
           inst.label,

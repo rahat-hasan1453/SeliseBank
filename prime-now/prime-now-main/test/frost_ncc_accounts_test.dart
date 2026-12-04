@@ -78,13 +78,20 @@ void main() {
     expect(find.text('Rafi Hasan'), findsNothing); // only the supporting text
   });
 
-  testWidgets('a name with no match: add them, the name carried over', (t) async {
+  testWidgets('no match: Add opens only for a whole, valid number', (t) async {
     await _pump(t);
+    PNPressable add() => t.widget<PNPressable>(find.ancestor(of: find.text('Add'), matching: find.byType(PNPressable)).first);
     await t.enterText(find.byType(TextField), 'Arshad');
     await _wait(t);
     expect(find.text('RESULTS'), findsNothing);
+    expect(add().onTap, isNull); // a name can't be added
+    await t.enterText(find.byType(TextField), '987654321');
+    await _wait(t);
+    expect(add().onTap, isNull); // too short
+    await t.enterText(find.byType(TextField), '9876543210');
+    await _wait(t);
+    expect(add().onTap, isNotNull);
     await _tap(t, 'Add as a new beneficiary');
-    expect(find.text('Arshad'), findsOneWidget);
     expect(find.text('Their account details'), findsOneWidget);
   });
 

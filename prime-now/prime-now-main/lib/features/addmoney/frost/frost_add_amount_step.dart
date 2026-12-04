@@ -6,8 +6,9 @@ import '../../transfer/frost/frost_transfer_money.dart';
 import 'frost_add_data.dart';
 import 'frost_add_widgets.dart';
 
-/// Step 2 · Amount: the card it comes from, the account it goes to, the
-/// amount (with words), quick amounts and a keypad that slides up on tap.
+/// Details: three inputs, From (an account or card, or add one), To (the
+/// account it goes to) and the amount (with words), quick amounts and a keypad
+/// that slides up on tap.
 class FrostAddAmountStep extends StatefulWidget {
   const FrostAddAmountStep({
     super.key,
@@ -16,9 +17,25 @@ class FrostAddAmountStep extends StatefulWidget {
     required this.amount,
     required this.onAmount,
     required this.onTo,
+    required this.onFrom,
+    required this.account,
+    required this.onKind,
+    this.gateway = false,
   });
 
-  final FrostSavedCard card;
+  /// From another bank: no From (the payment page asks), and the gateway's
+  /// minimum and maximum under the amount.
+  final bool gateway;
+
+  /// The kind of source: an account (true) or a card.
+  final bool account;
+  final ValueChanged<bool> onKind;
+
+  /// Where the money comes from; null until the user picks (or adds) one.
+  final FrostSavedCard? card;
+
+  /// Opens the From sheet: pick an account or card, or add one.
+  final VoidCallback onFrom;
   final FrostAccount? to;
   final int amount;
   final ValueChanged<int> onAmount;
@@ -31,7 +48,11 @@ class FrostAddAmountStep extends StatefulWidget {
 class _FrostAddAmountStepState extends State<FrostAddAmountStep> {
   bool _pad = false;
 
-  bool get _over => widget.amount > frostTopUpMax;
+  int get _max => widget.gateway ? frostGatewayMax : frostTopUpMax;
+
+  bool get _over => widget.amount > _max;
+
+  List<int> get _quick => widget.gateway ? const [500, 1000, 5000, 10000] : frostTopUpQuick;
 
   void _key(String k) {
     final s = widget.amount == 0 ? '' : widget.amount.toString();
@@ -66,24 +87,23 @@ class _FrostAddAmountStepState extends State<FrostAddAmountStep> {
               physics: const ClampingScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
               children: [
-                const Padding(padding: EdgeInsets.only(left: 4), child: FrostAddLabel('Adding money from')),
-                const SizedBox(height: 8),
-                FrostGlass(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      FrostCardBadge(c, large: true),
-                      const SizedBox(width: 14),
-                      Expanded(child: _Kv('Card number', '•••• ${c.no}')),
-                      Expanded(child: _Kv('Card holder', frostCardHolder)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Padding(padding: EdgeInsets.only(left: 4), child: FrostAddLabel('Add money to')),
+                if (!widget.gateway) ...[
+                  const Padding(padding: EdgeInsets.only(left: 4), child: FrostAddLabel('From')),
+                  const SizedBox(height: 8),
+                  _KindRadios(account: widget.account, onKind: widget.onKind),
+                  const SizedBox(height: 10),
+                  _FromField(account: widget.account, card: c, onTap: () {
+                    setState(() => _pad = false);
+                    widget.onFrom();
+                  }),
+                  const SizedBox(height: 16),
+                ],
+                const Padding(padding: EdgeInsets.only(left: 4), child: FrostAddLabel('To')),
                 const SizedBox(height: 8),
                 _ToField(account: widget.to, onTap: _pickTo),
-                const SizedBox(height: 26),
+                const SizedBox(height: 16),
+                const Padding(padding: EdgeInsets.only(left: 4), child: FrostAddLabel('Amount')),
+                const SizedBox(height: 12),
                 PNPressable(
                   onTap: () => setState(() => _pad = true),
                   semanticLabel: 'Enter amount',
@@ -108,7 +128,9 @@ class _FrostAddAmountStepState extends State<FrostAddAmountStep> {
                             const Icon(Icons.error_outline_rounded, size: 14, color: Color(0xFFFF8A8A)),
                             const SizedBox(width: 4),
                             Text(
-                              'Card limit is ৳${fmtTaka(frostTopUpMax)} per top-up',
+                              widget.gateway
+                                  ? 'Maximum is ৳${fmtTaka(_max)}'
+                                  : 'Card limit is ৳${fmtTaka(_max)} per top-up',
                               style: PNFrost.style(12.5, FontWeight.w500, color: const Color(0xFFFF8A8A)),
                             ),
                           ],
@@ -129,8 +151,8 @@ class _FrostAddAmountStepState extends State<FrostAddAmountStep> {
                 const SizedBox(height: 18),
                 Row(
                   children: [
-                    for (final v in frostTopUpQuick) ...[
-                      if (v != frostTopUpQuick.first) const SizedBox(width: 6),
+                    for (final v in _quick) ...[
+                      if (v != _quick.first) const SizedBox(width: 6),
                       Expanded(
                         child: PNPressable(
                           onTap: () => widget.onAmount(v),
@@ -150,6 +172,10 @@ class _FrostAddAmountStepState extends State<FrostAddAmountStep> {
                     ],
                   ],
                 ),
+                if (widget.gateway) ...[
+                  const SizedBox(height: 14),
+                  const _Limits(),
+                ],
               ],
             ),
           ),
@@ -165,20 +191,137 @@ class _FrostAddAmountStepState extends State<FrostAddAmountStep> {
   }
 }
 
-class _Kv extends StatelessWidget {
-  const _Kv(this.k, this.v);
-
-  final String k, v;
+/// "Minimum: ৳100 | Maximum: ৳10,000" (Figma's limits strip).
+class _Limits extends StatelessWidget {
+  const _Limits();
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) {
+    Widget kv(String k, int v) => Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(text: '$k: ', style: PNFrost.style(12.5, FontWeight.w400, color: PNFrost.textSoft)),
+          TextSpan(text: '৳${fmtTaka(v)}', style: PNFrost.style(12.5, FontWeight.w700)),
+        ],
+      ),
+    );
+    return Container(
+      height: 39,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: const Color(0x0FFFFFFF),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0x1AFFFFFF)),
+      ),
+      child: Row(
+        children: [
+          kv('Minimum', frostGatewayMin),
+          Container(width: 1, height: 14, margin: const EdgeInsets.symmetric(horizontal: 8), color: const Color(0x33FFFFFF)),
+          kv('Maximum', frostGatewayMax),
+        ],
+      ),
+    );
+  }
+}
+
+/// Account or Card: two radio buttons that decide what From lists.
+class _KindRadios extends StatelessWidget {
+  const _KindRadios({required this.account, required this.onKind});
+
+  final bool account;
+  final ValueChanged<bool> onKind;
+
+  @override
+  Widget build(BuildContext context) => Row(
     children: [
-      Text(k, style: PNFrost.style(10.5, FontWeight.w400, color: PNFrost.textMuted)),
-      const SizedBox(height: 2),
-      Text(v, maxLines: 1, overflow: TextOverflow.ellipsis, style: PNFrost.style(13.5, FontWeight.w600)),
+      for (final (label, acct) in const [('Account', true), ('Card', false)]) ...[
+        if (!acct) const SizedBox(width: 10),
+        Expanded(
+          child: PNPressable(
+            onTap: () => onKind(acct),
+            semanticLabel: '$label, ${account == acct ? 'selected' : 'not selected'}',
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: account == acct ? const Color(0x1AFFFFFF) : const Color(0x0DFFFFFF),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: account == acct ? const Color(0xB3FFFFFF) : const Color(0x29FFFFFF), width: account == acct ? 1.5 : 1),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: account == acct ? PNFrost.text : const Color(0x80FFFFFF), width: account == acct ? 6 : 2),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(label, style: PNFrost.style(14, FontWeight.w600)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     ],
   );
+}
+
+/// The From input: the chosen account or card, or a prompt to select one.
+class _FromField extends StatelessWidget {
+  const _FromField({required this.account, required this.card, required this.onTap});
+
+  final bool account;
+  final FrostSavedCard? card;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = card;
+    return PNPressable(
+      onTap: onTap,
+      semanticLabel: account ? 'Choose the account to add money from' : 'Choose the card to add money from',
+      child: Container(
+        height: 56,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: const Color(0x14FFFFFF),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: const Color(0x26FFFFFF)),
+        ),
+        child: Row(
+          children: [
+            if (c != null && !account)
+              FrostCardBadge(c)
+            else
+              HugeIcon(
+                icon: account ? HugeIcons.strokeRoundedBank : HugeIcons.strokeRoundedCreditCard,
+                size: 18,
+                color: c == null ? PNFrost.textMuted : PNFrost.text,
+              ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: c == null
+                  ? Text(account ? 'Select account' : 'Select card', style: PNFrost.style(13.5, FontWeight.w500, color: PNFrost.textSoft))
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(c.label, style: PNFrost.style(13.5, FontWeight.w600)),
+                        Text(c.type, style: PNFrost.style(11, FontWeight.w400, color: PNFrost.textMuted)),
+                      ],
+                    ),
+            ),
+            const HugeIcon(icon: HugeIcons.strokeRoundedArrowDown01, size: 16, color: PNFrost.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _ToField extends StatelessWidget {

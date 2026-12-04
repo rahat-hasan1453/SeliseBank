@@ -194,7 +194,7 @@ final List<_Svc> _svcs = [
   _Svc(
     'Add Money',
     '#2EB84F',
-    keys: const [_Key('building-bank', kBrandBank), _Key('brand-visa', 'Another bank')],
+    keys: const [_Key('building-bank', _fromOwnKey), _Key('brand-visa', _fromOtherKey)],
     sched: 'Saved cards',
     schedIcon: 'brand-visa',
     sec: 'Quick amounts',
@@ -231,6 +231,10 @@ const _homeCards = {'Fund Transfer': 0, 'Payments': 1, 'Add money': 2, 'Top up':
 /// The canvas's "NCC Bank Accounts": the brand's own name, never a written one.
 const _ownBankKey = '$kBrandBankShort Accounts';
 
+/// Add Money's two ways in: "From NCC Bank" and "From Another Bank".
+const _fromOwnKey = 'From $kBrandBankShort';
+const _fromOtherKey = 'From Another Bank';
+
 const _flowKeys = {
   'Own Accounts',
   'Other Banks',
@@ -238,8 +242,8 @@ const _flowKeys = {
   'My Number',
   'Enter Number',
   'Contacts',
-  kBrandBank,
-  'Another bank',
+  _fromOwnKey,
+  _fromOtherKey,
   'Saved cards',
   ..._billKeys,
   _ownBankKey,
@@ -251,8 +255,8 @@ const _billKeys = {'Electricity', 'Gas', 'Water', 'Internet & TV', 'Phone', 'Edu
 /// The name Home's `onTap` expects for a key: some keys open a flow under another name.
 String _mapAct(String name) => switch (name) {
   _ownBankKey => 'My bank accounts',
-  kBrandBank => 'Add from own bank',
-  'Another bank' => 'Add from another bank',
+  _fromOwnKey => 'Add from own bank',
+  _fromOtherKey => 'Add from another bank',
   _ when _billKeys.contains(name) => 'Bill pay:$name',
   _ => name,
 };

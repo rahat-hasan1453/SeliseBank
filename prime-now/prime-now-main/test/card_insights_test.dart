@@ -57,26 +57,22 @@ void main() {
     expect(find.text('Card insights'), findsOneWidget);
     expect(find.text('Debit card · VISA •• 0989'), findsOneWidget);
     expect(find.text('Spent this month'), findsOneWidget);
-    expect(find.text('Pending · 2'), findsOneWidget);
+    expect(find.text('Pending · 2'), findsNothing); // only outstanding and available
     expect(find.text('Available balance'), findsOneWidget);
     expect(find.text('Expenses'), findsOneWidget);
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('the Credit card: outstanding, pending list, available credit and the minimum due', (t) async {
+  testWidgets('the Credit card: outstanding, available credit and the minimum due', (t) async {
     await _sheet(t, 1);
     expect(find.text('Credit card · VISA •• 5678'), findsOneWidget);
     expect(find.text('Blocked'), findsOneWidget);
     expect(find.text('of ${_tk(200000)} limit'), findsOneWidget);
     expect(find.text('Total outstanding'), findsOneWidget);
     expect(find.text(_tk(42350)), findsOneWidget);
-    expect(find.text(_tk(7650)), findsOneWidget);
+    expect(find.text(_tk(7650)), findsNothing);
     expect(find.text(_tk(150000)), findsNWidgets(2)); // the ring and the row
-    expect(find.text('Daraz'), findsNothing);
-    await t.tap(find.text('Pending · 3'));
-    await _wait(t, 400);
-    expect(find.text('Daraz'), findsOneWidget);
-    expect(find.text('Foodpanda'), findsOneWidget);
+    expect(find.textContaining('Pending'), findsNothing);
     await t.scrollUntilVisible(find.text('Pay bill'), 200, scrollable: find.byType(Scrollable).last);
     expect(find.text('Minimum due · 18 Dec'), findsOneWidget);
     expect(find.text(_tk(2118)), findsOneWidget);
