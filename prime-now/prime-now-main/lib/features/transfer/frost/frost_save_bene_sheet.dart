@@ -10,16 +10,24 @@ typedef FrostSaveAs = ({String nickname, bool fav});
 /// "Save as beneficiary" from To whom? (a new NCC account): the same sheet as
 /// "Add a note", asking for a nickname (required) and offering favourites.
 /// Pops the answer, or null when dismissed.
-Future<FrostSaveAs?> showFrostSaveBeneSheet(BuildContext context, {String nickname = '', bool fav = false}) =>
+Future<FrostSaveAs?> showFrostSaveBeneSheet(
+  BuildContext context, {
+  String nickname = '',
+  bool fav = false,
+  String title = 'Save as beneficiary',
+}) =>
     showModalBottomSheet<FrostSaveAs>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _SaveBeneSheet(nickname: nickname, fav: fav),
+      builder: (_) => _SaveBeneSheet(nickname: nickname, fav: fav, title: title),
     );
 
 class _SaveBeneSheet extends StatefulWidget {
-  const _SaveBeneSheet({required this.nickname, required this.fav});
+  const _SaveBeneSheet({required this.nickname, required this.fav, required this.title});
+
+  /// "Save as beneficiary", or "Save number" (Mobile recharge).
+  final String title;
 
   final String nickname;
   final bool fav;
@@ -60,7 +68,7 @@ class _SaveBeneSheetState extends State<_SaveBeneSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Save as beneficiary', style: PNFrost.style(20, FontWeight.w700)),
+            Text(widget.title, style: PNFrost.style(20, FontWeight.w700)),
             const SizedBox(height: 4),
             Text(
               'Pick a name you’ll recognise next time.',

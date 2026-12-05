@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../brand/brand_config.dart';
 import '../transfer/frost/frost_bank_directory.dart';
 import '../transfer/frost/frost_other_steps.dart';
+import '../topup/frost/frost_operator.dart';
 import '../transfer/frost/frost_transfer_data.dart';
 
-/// The four kinds of beneficiary, in the order of the page's tabs.
-enum BeneKind { own, otherBank, wallet, card }
+/// The kinds of beneficiary, in the order of the page's tabs. [mobile] is a
+/// number saved for Mobile recharge.
+enum BeneKind { own, otherBank, wallet, card, mobile }
 
 extension BeneKindText on BeneKind {
   /// The tab label.
@@ -15,6 +17,7 @@ extension BeneKindText on BeneKind {
     BeneKind.otherBank => 'Other banks',
     BeneKind.wallet => 'Wallets',
     BeneKind.card => 'Cards',
+    BeneKind.mobile => 'Mobile',
   };
 
   /// "No saved … yet" and the add flow's first answer.
@@ -23,6 +26,7 @@ extension BeneKindText on BeneKind {
     BeneKind.otherBank => 'Other bank account',
     BeneKind.wallet => 'MFS wallet',
     BeneKind.card => 'Card',
+    BeneKind.mobile => 'Mobile number',
   };
 
   String get sub => switch (this) {
@@ -30,6 +34,7 @@ extension BeneKindText on BeneKind {
     BeneKind.otherBank => 'Any bank in Bangladesh, by NPSB or BEFTN',
     BeneKind.wallet => 'bKash, Nagad, Rocket, Upay and more',
     BeneKind.card => 'Visa or Mastercard, any bank',
+    BeneKind.mobile => 'For mobile recharge, any operator',
   };
 }
 
@@ -48,7 +53,11 @@ class FrostBene {
     this.photo,
     this.fav = false,
     this.added,
+    this.postpaid = false,
   });
+
+  /// Mobile numbers: a postpaid connection (else prepaid).
+  final bool postpaid;
 
   final String id;
   final BeneKind kind;
@@ -56,7 +65,7 @@ class FrostBene {
   /// The holder's name, as the bank or wallet has it.
   final String name;
 
-  /// Digits only: account, wallet mobile, or card number.
+  /// Digits only: account, wallet mobile, card or mobile number.
   final String number;
 
   /// What the user calls them ("Ammu"); shown before the name when set.
@@ -88,7 +97,12 @@ class FrostBene {
     BeneKind.otherBank => '${inst!.label} · A/C ${groupDigits(number)}',
     BeneKind.wallet => '${inst!.name} · ${person.accountLabel}',
     BeneKind.card => '${inst?.label ?? Brand.bank} · $cardType · ${person.accountLabel}',
+    BeneKind.mobile => '${frostMobileLabel(number)} · $operator $connection',
   };
+
+  /// Mobile numbers: the operator from the number, and the connection.
+  String get operator => frostOperator(number) ?? 'Unknown';
+  String get connection => postpaid ? 'Postpaid' : 'Prepaid';
 
   /// As someone the transfer flow can send to.
   FrostPerson get person => FrostPerson(
@@ -97,7 +111,7 @@ class FrostBene {
     account: number,
     photo: photo,
     starred: fav,
-    bank: kind == BeneKind.own || (kind == BeneKind.card && inst == null) ? null : inst!.name,
+    bank: kind == BeneKind.own || kind == BeneKind.mobile || (kind == BeneKind.card && inst == null) ? null : inst!.name,
     wallet: kind == BeneKind.wallet,
     card: kind == BeneKind.card,
     branch: branch,
@@ -115,6 +129,7 @@ class FrostBene {
     photo: photo,
     fav: fav ?? this.fav,
     added: added,
+    postpaid: postpaid,
   );
 }
 
@@ -167,6 +182,7 @@ class FrostBeneStore extends ChangeNotifier {
       photo: b.photo,
       fav: b.fav,
       added: DateTime.now(),
+      postpaid: b.postpaid,
     );
     _all.add(saved);
     notifyListeners();
@@ -270,6 +286,19 @@ final _demo = [
     cardType: 'Credit',
     inst: _bank('City Bank'),
   ),
+  // Mobile numbers, saved for recharge (were Recharge's "Recent numbers").
+  FrostBene(id: 'b12', kind: BeneKind.mobile, name: 'Sonia Khan', number: '01821445190', photo: '${_p}sk.jpg', fav: true),
+  FrostBene(
+    id: 'b13',
+    kind: BeneKind.mobile,
+    name: 'Minhaz Chowdhury',
+    number: '01711302876',
+    photo: '${_p}mc.jpg',
+    postpaid: true,
+    fav: true,
+  ),
+  FrostBene(id: 'b14', kind: BeneKind.mobile, name: 'Sarah Thompson', number: '01915778043'),
+  FrostBene(id: 'b15', kind: BeneKind.mobile, name: 'Emily Zhang', number: '01632519907'),
 ];
 
 /// The app's one beneficiary store.

@@ -16,6 +16,8 @@ import '../account/frost/frost_account_data.dart' as ad;
 import '../account/frost/frost_account_details_page.dart';
 import '../addmoney/frost/frost_add_data.dart';
 import '../addmoney/frost/frost_add_page.dart';
+import '../beneficiary/frost_bene_add_page.dart';
+import '../beneficiary/frost_bene_data.dart';
 import '../beneficiary/frost_bene_page.dart';
 import '../bills/frost/frost_bill_page.dart';
 import '../card/frost/frost_card_details_page.dart';
@@ -202,6 +204,14 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
       );
       return;
     }
+    // Recharge's favourite-number chip ("Recharge:01821445190") opens on the amount.
+    if (name.startsWith(kRechargeActPrefix)) {
+      final b = frostBenes.find(BeneKind.mobile, name.substring(kRechargeActPrefix.length));
+      if (b != null) {
+        FrostRechargePage.open(context, to: FrostMobile(b.title, b.number, postpaid: b.postpaid));
+        return;
+      }
+    }
     // A Bill Payment key ("Bill pay:Gas") opens the biller list on that category.
     if (name.startsWith('Bill pay:')) {
       FrostBillPage.open(context, category: name.substring(9));
@@ -269,6 +279,10 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
         FrostRechargePage.open(context, start: FrostRechargeStart.newNumber);
       case 'Contacts':
         FrostRechargePage.open(context);
+      case kSavedNumbersAct:
+        FrostBenePage.open(context, kind: BeneKind.mobile);
+      case kAddFavNumberAct:
+        FrostBeneAddPage.open(context, kind: BeneKind.mobile, fav: true);
       case 'Add from own bank':
         FrostAddMoneyPage.open(context, source: FrostAddSource.ownBank);
       case 'Add from another bank':

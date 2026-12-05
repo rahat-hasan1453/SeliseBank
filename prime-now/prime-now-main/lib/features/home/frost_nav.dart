@@ -11,6 +11,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
+import '../beneficiary/frost_bene_data.dart';
 import 'frost_cards_tilted.dart' show FrostPillRim;
 import 'frost_nav_glyphs.dart';
 
@@ -203,18 +204,13 @@ final List<_Svc> _svcs = [
         _Chip(a, 'Add $a', 'Quick amount', amount: true),
     ],
   ),
+  // Its chips are the favourite numbers, read live: see _chipsOf.
   const _Svc(
-    'Recharge',
+    _rechargeSvc,
     '#F08A24',
     keys: [_Key('user', 'My Number'), _Key('dialpad', 'Enter Number'), _Key('address-book', 'Contacts')],
     sched: 'Scheduled recharges',
-    sec: 'Recent numbers',
-    chips: [
-      _Chip('Sonia', 'Sonia Khan', 'Recent number', asset: _avSK, trailing: 'device-mobile'),
-      _Chip('Minhaz', 'Minhaz Chowdhury', 'Recent number', asset: _avMC, trailing: 'device-mobile'),
-      _Chip('Sarah', 'Sarah Thompson', 'Recent number', asset: _avST, trailing: 'device-mobile'),
-      _Chip('Emily', 'Emily Zhang', 'Recent number', asset: _avEZ, trailing: 'device-mobile'),
-    ],
+    sec: 'Favourites',
   ),
   const _Svc(
     'FDR',
@@ -273,6 +269,31 @@ const _flowKeys = {
 const _billKeys = {'Electricity', 'Gas', 'Water', 'Internet & TV', 'Phone', 'Education', 'Insurance', 'Credit card'};
 
 /// The name Home's `onTap` expects for a key: some keys open a flow under another name.
+const _rechargeSvc = 'Recharge';
+
+/// Recharge's "See all" (Beneficiaries › Mobile) and "+ Add" (a new favourite number).
+const kSavedNumbersAct = 'Saved numbers';
+const kAddFavNumberAct = 'Add a favourite number';
+
+/// A favourite number's chip: "Recharge:01821445190".
+const kRechargeActPrefix = 'Recharge:';
+
+/// A service's chips; Recharge's are the starred saved numbers.
+List<_Chip> _chipsOf(_Svc s) => s.name != _rechargeSvc
+    ? s.chips
+    : [
+        for (final b in frostBenes.ofKind(BeneKind.mobile))
+          if (b.fav)
+            _Chip(
+              b.title.split(' ').first,
+              '$kRechargeActPrefix${b.number}',
+              'Favourite number',
+              asset: b.photo,
+              icon: b.photo == null ? 'user' : null,
+              trailing: 'device-mobile',
+            ),
+      ];
+
 String _mapAct(String name) => switch (name) {
   _ownBankKey => 'My bank accounts',
   _fromOwnKey => 'Add from own bank',
@@ -334,7 +355,7 @@ final List<_Hit> _index = () {
           ),
         );
       }
-      for (final c in s.chips) {
+      for (final c in _chipsOf(s)) {
         final kind = c.asset != null
             ? _Kind.person
             : (si == 1 ? _Kind.bill : _Kind.service);
@@ -342,7 +363,7 @@ final List<_Hit> _index = () {
           _Hit(
             si,
             c.name,
-            c.name,
+            c.name.startsWith(kRechargeActPrefix) ? c.label : c.name, // not the "Recharge:017…" action
             '${c.sub} · ${s.name}',
             kind: kind,
             asset: c.asset,
@@ -1245,7 +1266,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           children: [
             Text(s.sec, style: PNFrost.style(12, FontWeight.w400, color: const Color(0x80FFFFFF))),
             GestureDetector(
-              onTap: () => _press('All ${s.sec.toLowerCase()}'),
+              // Recharge: Beneficiaries › Mobile.
+              onTap: () => _press(s.name == _rechargeSvc ? kSavedNumbersAct : 'All ${s.sec.toLowerCase()}'),
               child: Text('See all', style: PNFrost.style(12, FontWeight.w600, color: _blue)),
             ),
           ],
@@ -1253,10 +1275,17 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [for (final c in s.chips) _chip(c), _addChip('Add to ${s.sec.toLowerCase()}')],
+        // Recharge's chips are the live favourite numbers, so listen to the store.
+        child: ListenableBuilder(
+          listenable: frostBenes,
+          builder: (_, _) => Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final c in _chipsOf(s)) _chip(c),
+              _addChip(s.name == _rechargeSvc ? kAddFavNumberAct : 'Add to ${s.sec.toLowerCase()}'),
+            ],
+          ),
         ),
       ),
     ],
