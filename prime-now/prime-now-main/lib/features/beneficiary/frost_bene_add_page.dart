@@ -258,7 +258,7 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
         ),
         if (_found != null) ...[
           const SizedBox(height: 10),
-          _Found(person: _found!),
+          FrostAccountFound(person: _found!),
         ] else if (n >= 10) ...[
           const SizedBox(height: 10),
           FrostWarn('No ${Brand.bank} account with that number.'),
@@ -470,8 +470,9 @@ class _Hint extends StatelessWidget {
 }
 
 /// The number resolved to someone at our bank (the Fund Transfer card, no arrow).
-class _Found extends StatelessWidget {
-  const _Found({required this.person});
+/// Also shown on Fund Transfer's To whom? step once a typed number is found.
+class FrostAccountFound extends StatelessWidget {
+  const FrostAccountFound({super.key, required this.person});
 
   final FrostPerson person;
 

@@ -19,10 +19,17 @@ class FrostReviewStep extends StatelessWidget {
     this.speed,
     this.onSpeed,
     this.schedule,
+    this.saveAs,
+    this.saveFav = false,
   });
 
   /// "Monthly, Jan - Mar" when the transfer repeats.
   final String? schedule;
+
+  /// The nickname the recipient will be saved under after the code, if any
+  /// (NCC Bank accounts' Save beneficiary); [saveFav] stars them.
+  final String? saveAs;
+  final bool saveFav;
 
   /// Overrides [FrostPerson.fee] (BEFTN to another bank is free).
   final int? fee;
@@ -127,6 +134,32 @@ class FrostReviewStep extends StatelessWidget {
                 Text('Note', style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted)),
                 const SizedBox(height: 3),
                 Text(note, style: PNFrost.style(14, FontWeight.w600)),
+              ],
+            ),
+          ),
+        ],
+        if (saveAs != null) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: PNFrost.cardBase,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0x1FFFFFFF)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Will be saved as', style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted)),
+                      const SizedBox(height: 3),
+                      Text(saveAs!, style: PNFrost.style(14, FontWeight.w600)),
+                    ],
+                  ),
+                ),
+                if (saveFav) const Icon(Icons.star_rounded, size: 20, color: Color(0xFFF2C14E)),
               ],
             ),
           ),
