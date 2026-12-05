@@ -75,12 +75,7 @@ class _FrostAmountStepState extends State<FrostAmountStep> {
 
   Future<void> _editNote() async {
     setState(() => _pad = false);
-    final n = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _NoteSheet(initial: widget.note),
-    );
+    final n = await showFrostNoteSheet(context, initial: widget.note);
     if (n != null) widget.onNote(n);
   }
 
@@ -164,7 +159,7 @@ class _FrostAmountStepState extends State<FrostAmountStep> {
                 Row(
                   children: [
                     Expanded(
-                      child: _DashedChip(
+                      child: FrostDashedChip(
                         icon: HugeIcons.strokeRoundedStickyNote01,
                         label: widget.note.isEmpty ? 'Add note' : widget.note,
                         filled: widget.note.isNotEmpty,
@@ -173,7 +168,7 @@ class _FrostAmountStepState extends State<FrostAmountStep> {
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: _DashedChip(
+                      child: FrostDashedChip(
                         icon: HugeIcons.strokeRoundedCalendar03,
                         label: widget.schedule?.summary ?? 'Schedule transfer',
                         filled: widget.schedule != null,
@@ -283,8 +278,19 @@ class _FromField extends StatelessWidget {
   }
 }
 
-class _DashedChip extends StatelessWidget {
-  const _DashedChip({required this.icon, required this.label, required this.onTap, this.filled = false});
+/// "Add a note": pops the note ('' removes it), or null when dismissed.
+/// Used by How much? and by To whom? (a new NCC account).
+Future<String?> showFrostNoteSheet(BuildContext context, {String initial = ''}) => showModalBottomSheet<String>(
+  context: context,
+  isScrollControlled: true,
+  backgroundColor: Colors.transparent,
+  builder: (_) => _NoteSheet(initial: initial),
+);
+
+/// The OPTIONAL row's dashed pill ("Add note", "Schedule transfer"); solid
+/// once [filled], showing what was set.
+class FrostDashedChip extends StatelessWidget {
+  const FrostDashedChip({super.key, required this.icon, required this.label, required this.onTap, this.filled = false});
 
   final List<List<dynamic>> icon;
   final String label;

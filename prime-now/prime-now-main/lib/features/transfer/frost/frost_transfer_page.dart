@@ -12,6 +12,7 @@ import 'frost_done_step.dart';
 import 'frost_flow_shell.dart';
 import 'frost_other_steps.dart';
 import 'frost_review_step.dart';
+import 'frost_save_bene_sheet.dart';
 import 'frost_transfer_data.dart';
 import 'frost_transfer_money.dart';
 import 'frost_verify_sheet.dart';
@@ -25,7 +26,7 @@ enum _Step { method, bank, details, wallet, who, account, amount, review, done }
 
 /// Fund Transfer in the frost look (Figma "Selise Banking App" › Fund transfer).
 ///
-/// Own bank: Who (saved or recent; no match → add a new beneficiary's details, bank fixed) → How much (send from, note, schedule) → Review → Verify → Done.
+/// Own bank (NCC Bank accounts): Who (favourites or saved; or a whole number typed / scanned → name looked up, optional note and save as beneficiary with a nickname) → How much (send from, note, schedule) → Review → Verify (also saves) → Done.
 /// Own accounts: To which account → How much (send from, note, schedule) → Review → Verify → Done.
 /// Other bank: Method (NPSB/BEFTN/RTGS) → Who (saved or recent; no match → their details, bank from a list) → How much → Review → Verify → Done.
 /// Wallet: Wallet → Number → How much → Review → Verify → Done.
@@ -101,6 +102,17 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   FrostAccount? _toAccount;
   FrostSchedule? _schedule;
   String _note = '';
+
+  /// NCC Bank accounts: the account a typed or scanned number resolved to on
+  /// To whom?, and, if asked, the nickname to save them under after the code.
+  FrostPerson? _found;
+  FrostSaveAs? _saveAs;
+
+  /// Saved on this transfer: shown on Done instead of the save offer.
+  FrostSaveAs? _savedAs;
+
+  /// The beneficiary to save goes with this transfer only while it's to [_found].
+  FrostSaveAs? get _pendingSave => _found != null && _to?.account == _found!.account ? _saveAs : null;
   String _ref = '';
   DateTime _when = DateTime.now();
 
@@ -258,8 +270,23 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
       _when = DateTime.now();
       _ref = 'TRX${_when.millisecondsSinceEpoch % 10000000000}';
       _book();
+      _saveBene();
       _step = _Step.done;
     });
+  }
+
+  /// The one code also saves the new NCC account, under its nickname, when
+  /// Save beneficiary was set on To whom?.
+  void _saveBene() {
+    final s = _pendingSave, to = _to;
+    if (s == null || to == null) return;
+    if (frostBenes.find(BeneKind.own, to.account) == null) {
+      frostBenes.add(
+        FrostBene(id: 'new', kind: BeneKind.own, name: to.name, number: to.account, nickname: s.nickname, photo: to.photo, fav: s.fav),
+      );
+    }
+    _savedAs = s;
+    _saveAs = null;
   }
 
   /// The sent money leaves the books: the account is debited and the History
@@ -309,6 +336,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
     _amount = 0;
     _note = '';
     _schedule = null;
+    _savedAs = null;
     _step = _Step.amount;
   });
 
@@ -360,6 +388,8 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
         when: _when,
         onDone: () => Navigator.of(context).pop(),
         onRepeat: _repeat,
+        savedAs: _savedAs?.nickname,
+        savedFav: _savedAs?.fav ?? false,
       );
     }
     final path = _path, i = path.indexOf(_step);
@@ -395,6 +425,13 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               }
               final bank = _mode == FrostTransferMode.own ? null : _bank!.name; // null: our own bank, its fee
               _toAmount(FrostPerson(name: n, short: short, account: _acct.text, bank: bank, branch: bank == null ? null : _otherBranch?.text));
+            },
+          ),
+          _Step.who when _found != null => FrostCta(
+            label: 'Continue',
+            onTap: () {
+              _newAcct = false;
+              _toAmount(_found!);
             },
           ),
           _Step.amount => FrostCta(label: 'Review', enabled: _canReview, onTap: () => _go(_Step.review)),
@@ -457,9 +494,23 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               key: const ValueKey('who'),
               onPick: (p) {
                 _newAcct = false;
+                _found = null;
+                _saveAs = null;
                 _toAmount(p);
               },
               onAdd: _addNew,
+              lookup: _mode == FrostTransferMode.own,
+              recentLabel: _mode == FrostTransferMode.own ? 'Favourites' : 'Recent',
+              initialQuery: _found?.account ?? '',
+              found: _found,
+              onFound: (p) => setState(() {
+                if (p?.account != _found?.account) _saveAs = null;
+                _found = p;
+              }),
+              note: _note,
+              onNote: (n) => setState(() => _note = n),
+              saveAs: _saveAs,
+              onSaveAs: (s) => setState(() => _saveAs = s),
               saved: switch (_mode) {
                 FrostTransferMode.otherBank => [for (final b in frostBenes.ofKind(BeneKind.otherBank)) b.person],
                 FrostTransferMode.wallet => [
@@ -474,7 +525,8 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
                   for (final b in frostBenes.ofKind(BeneKind.wallet))
                     if (b.person.bank == _wallet!.name) b.person,
                 ],
-                _ => frostRecent,
+                // NCC Bank accounts: the starred beneficiaries replace Recent.
+                _ => [for (final p in frostSaved) if (p.starred) p],
               },
               otherBanks: _mode == FrostTransferMode.otherBank,
               mobile: _mode == FrostTransferMode.wallet,
@@ -512,6 +564,8 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
                   : null,
               onSpeed: _mode == FrostTransferMode.otherBank ? _pickSpeed : null,
               schedule: _schedule?.summary,
+              saveAs: _pendingSave?.nickname,
+              saveFav: _pendingSave?.fav ?? false,
             ),
           },
         ),
