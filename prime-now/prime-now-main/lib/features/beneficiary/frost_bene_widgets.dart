@@ -5,6 +5,7 @@ import '../../design_system/design_system.dart';
 import '../transfer/frost/frost_form.dart';
 import '../transfer/frost/frost_other_steps.dart' show FrostBankMark;
 import '../transfer/frost/frost_who_step.dart';
+import '../topup/frost/frost_operator.dart';
 import 'frost_bene_data.dart';
 
 /// The face (photo or initials) with the bank / wallet badge on its corner;
@@ -21,6 +22,10 @@ class BeneAvatar extends StatelessWidget {
     final Widget? corner = switch (bene.kind) {
       BeneKind.own => null,
       BeneKind.card => BeneCardChip(network: bene.network, width: badge * 1.45),
+      BeneKind.mobile => DecoratedBox(
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: PNFrost.canvas, width: 1.5)),
+        child: FrostOperatorMark(bene.operator, size: badge),
+      ),
       _ => DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(badge * 0.3 + 1.5),
@@ -158,8 +163,22 @@ class BeneRows extends StatelessWidget {
   );
 }
 
+/// The main action's label: "Send money", "Send to card" or "Recharge".
+String beneSendLabel(FrostBene b) => switch (b.kind) {
+  BeneKind.card => 'Send to card',
+  BeneKind.mobile => 'Recharge',
+  _ => 'Send money',
+};
+
 /// The label / value rows a beneficiary shows (review, detail sheet).
-List<(String, String)> beneRows(FrostBene b) => [
+List<(String, String)> beneRows(FrostBene b) => b.kind == BeneKind.mobile
+    ? [
+        ('Name', b.title),
+        ('Mobile number', frostMobileLabel(b.number)),
+        ('Operator', b.operator),
+        ('Connection', b.connection),
+      ]
+    : [
   ('Name', b.name),
   if (b.nickname?.isNotEmpty ?? false) ('Nickname', b.nickname!),
   switch (b.kind) {

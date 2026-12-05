@@ -53,10 +53,16 @@ class PNFrostSegment extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (icons != null) ...[HugeIcon(icon: icons![i], color: c, size: 18), const SizedBox(width: 8)],
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 250),
-                  style: PNFrost.style(fontSize, on ? FontWeight.w700 : FontWeight.w600, color: c),
-                  child: Text(labels[i]),
+                // Shrinks a label that doesn't fit (Beneficiaries' five tabs) instead of overflowing.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 250),
+                      style: PNFrost.style(fontSize, on ? FontWeight.w700 : FontWeight.w600, color: c),
+                      child: Text(labels[i], maxLines: 1),
+                    ),
+                  ),
                 ),
               ],
             ),

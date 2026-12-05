@@ -24,10 +24,17 @@ class FrostDoneStep extends StatefulWidget {
     required this.onDone,
     required this.onRepeat,
     this.fee,
+    this.savedAs,
+    this.savedFav = false,
   });
 
   /// Overrides [FrostPerson.fee] (BEFTN is free).
   final int? fee;
+
+  /// Saved as a beneficiary with this transfer (NCC Bank accounts' Save
+  /// beneficiary): "Saved as …" replaces the save offer. [savedFav]: starred.
+  final String? savedAs;
+  final bool savedFav;
 
   final FrostPerson to;
   final FrostAccount from;
@@ -203,8 +210,39 @@ class _FrostDoneStepState extends State<FrostDoneStep> {
                         _Action(icon: HugeIcons.strokeRoundedRepeat, label: 'Repeat', onTap: widget.onRepeat),
                       ],
                     ),
+                    if (widget.savedAs != null) ...[
+                      const SizedBox(height: 18),
+                      Container(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                        decoration: BoxDecoration(
+                          color: PNFrost.cardBase,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: const Color(0x1FFFFFFF)),
+                        ),
+                        child: Row(
+                          children: [
+                            FrostAvatar(person: widget.to, size: 40),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Saved as ${widget.savedAs}', style: PNFrost.style(13.5, FontWeight.w600)),
+                                  const SizedBox(height: 1),
+                                  Text(
+                                    widget.savedFav ? 'In your favourites' : 'In your beneficiaries',
+                                    style: PNFrost.style(11.5, FontWeight.w400, color: PNFrost.textMuted),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.check_circle_rounded, size: 22, color: Color(0xFF4FD18B)),
+                          ],
+                        ),
+                      ),
+                    ]
                     // Only someone not saved yet (a typed account number) is offered to save.
-                    if (!frostSaved.any((p) => p.account == widget.to.account)) ...[
+                    else if (!frostSaved.any((p) => p.account == widget.to.account)) ...[
                     const SizedBox(height: 18),
                     Container(
                       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
