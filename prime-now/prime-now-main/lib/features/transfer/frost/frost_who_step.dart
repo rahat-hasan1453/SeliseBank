@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -6,14 +7,23 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../../brand/brand_config.dart';
 import '../../../design_system/design_system.dart';
+import '../../beneficiary/frost_bene_add_page.dart' show FrostAccountFound;
 import '../../beneficiary/frost_bene_page.dart';
 import '../qr_scanner.dart';
+import 'frost_amount_step.dart' show FrostDashedChip, showFrostNoteSheet;
+import 'frost_form.dart' show FrostWarn;
+import 'frost_save_bene_sheet.dart';
 import 'frost_transfer_data.dart';
 
 /// Step 1 · "Whom are you sending to?" (Figma 07 / 08).
 ///
 /// A search field (name or account number) with a QR button, Recent faces and
 /// Saved beneficiaries. No match offers to add a new beneficiary (Figma 488:4517).
+///
+/// With [lookup] (NCC Bank accounts), a whole account number typed or scanned
+/// is looked up instead: the holder's name comes back in the "Account found"
+/// card, with the OPTIONAL Add note and Save beneficiary chips under it; the
+/// page's Continue takes [found] on to How much?.
 class FrostWhoStep extends StatefulWidget {
   const FrostWhoStep({
     super.key,
@@ -21,9 +31,18 @@ class FrostWhoStep extends StatefulWidget {
     required this.onAdd,
     this.saved,
     this.recent,
+    this.recentLabel = 'Recent',
     this.otherBanks = false,
     this.mobile = false,
     this.onManage,
+    this.lookup = false,
+    this.initialQuery = '',
+    this.found,
+    this.onFound,
+    this.note = '',
+    this.onNote,
+    this.saveAs,
+    this.onSaveAs,
   });
 
   /// "Manage" beneficiaries; the flow decides which tab and what happens after.
@@ -33,6 +52,9 @@ class FrostWhoStep extends StatefulWidget {
 
   /// Other banks: their people, longer numbers, any bank's.
   final List<FrostPerson>? saved, recent;
+
+  /// The faces row's heading ("Recent", or "Favourites" for NCC Bank accounts).
+  final String recentLabel;
 
   List<FrostPerson> get savedList => saved ?? frostSaved;
   List<FrostPerson> get recentList => recent ?? frostRecent;
@@ -44,27 +66,167 @@ class FrostWhoStep extends StatefulWidget {
   /// "Add" a new beneficiary, with what was typed.
   final ValueChanged<String> onAdd;
 
+  /// Look a whole own-bank number up (name auto-filled) instead of offering Add.
+  final bool lookup;
+
+  /// What the field starts with (coming back to this step).
+  final String initialQuery;
+
+  /// The account the typed number resolved to, if any; [onFound] reports it
+  /// (null once the number no longer matches).
+  final FrostPerson? found;
+  final ValueChanged<FrostPerson?>? onFound;
+
+  /// The optional note set on this step; [onNote] gets the new one.
+  final String note;
+  final ValueChanged<String>? onNote;
+
+  /// Saving [found] as a beneficiary; [onSaveAs] gets null when it's undone.
+  final FrostSaveAs? saveAs;
+  final ValueChanged<FrostSaveAs?>? onSaveAs;
+
   @override
   State<FrostWhoStep> createState() => _FrostWhoStepState();
 }
 
 class _FrostWhoStepState extends State<FrostWhoStep> {
-  final _field = TextEditingController();
-  String _q = '';
+  late final _field = TextEditingController(text: _grouped(widget.initialQuery));
+  late String _q = _field.text;
+
+  /// A lookup is on its way (mocked until the account lookup API).
+  bool _looking = false;
+
+  /// The whole number matched no account at our bank.
+  bool _missing = false;
+  Timer? _wait;
+
+  static String _grouped(String s) => RegExp(r'^\d+$').hasMatch(s) ? groupDigits(s) : s;
 
   @override
   void dispose() {
+    _wait?.cancel();
     _field.dispose();
     super.dispose();
+  }
+
+  void _changed(String v) {
+    setState(() {
+      _q = v;
+      _missing = false;
+      _looking = false;
+    });
+    _wait?.cancel();
+    if (!widget.lookup) return;
+    final d = v.replaceAll(' ', '');
+    if (widget.found != null && widget.found!.account != d) widget.onFound?.call(null);
+    if (!_wholeNumber(d) || _savedMatch(d)) return;
+    setState(() => _looking = true);
+    _wait = Timer(const Duration(milliseconds: 600), () => _resolve(d));
+  }
+
+  /// A complete own-bank account number (not a name).
+  bool _wholeNumber(String d) => RegExp(r'^\d+$').hasMatch(d) && d.length >= 10 && d.length <= kOwnAccountMaxDigits;
+
+  /// Already saved: the Results list shows them instead.
+  bool _savedMatch(String d) => widget.savedList.any((p) => p.account == d);
+
+  void _resolve(String d, {FrostPerson? fallback}) {
+    if (!mounted) return;
+    final p = lookupAccount(d) ?? fallback;
+    setState(() {
+      _looking = false;
+      _missing = p == null;
+    });
+    widget.onFound?.call(p);
   }
 
   Future<void> _scan() async {
     final q = await showQrScanner(context);
     if (q == null || !mounted) return;
-    final p =
-        lookupAccount(q.account) ??
-        FrostPerson(name: q.name ?? q.account, short: q.name?.split(' ').first ?? '', account: q.account);
-    widget.onPick(p);
+    final fromQr = FrostPerson(name: q.name ?? q.account, short: q.name?.split(' ').first ?? '', account: q.account);
+    if (widget.lookup) {
+      final d = q.account.replaceAll(RegExp(r'\D'), '');
+      _wait?.cancel();
+      _field.text = groupDigits(d);
+      setState(() => _q = _field.text);
+      final saved = widget.savedList.where((p) => p.account == d).firstOrNull;
+      if (saved != null) return widget.onPick(saved);
+      return _resolve(d, fallback: q.name == null ? null : fromQr);
+    }
+    widget.onPick(lookupAccount(q.account) ?? fromQr);
+  }
+
+  Future<void> _editNote() async {
+    final n = await showFrostNoteSheet(context, initial: widget.note);
+    if (n != null) widget.onNote?.call(n);
+  }
+
+  Future<void> _editSave() async {
+    final s = await showFrostSaveBeneSheet(
+      context,
+      nickname: widget.saveAs?.nickname ?? '',
+      fav: widget.saveAs?.fav ?? false,
+    );
+    if (s != null) widget.onSaveAs?.call(s.nickname.isEmpty ? null : s);
+  }
+
+  /// NCC Bank accounts, searching: what shows under the field when no saved
+  /// person matches.
+  List<Widget> _lookupResult() {
+    final found = widget.found;
+    if (_looking) {
+      return [
+        Row(
+          children: [
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF9DB8FF)),
+            ),
+            const SizedBox(width: 10),
+            Text('Finding account…', style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textMuted)),
+          ],
+        ),
+      ];
+    }
+    if (found != null) {
+      final save = widget.saveAs;
+      return [
+        FrostAccountFound(person: found),
+        const SizedBox(height: 22),
+        const _Label('Optional'),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: FrostDashedChip(
+                icon: HugeIcons.strokeRoundedStickyNote01,
+                label: widget.note.isEmpty ? 'Add note' : widget.note,
+                filled: widget.note.isNotEmpty,
+                onTap: _editNote,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: FrostDashedChip(
+                icon: HugeIcons.strokeRoundedUserAdd01,
+                label: save == null ? 'Save beneficiary' : '${save.nickname}${save.fav ? ' ★' : ''}',
+                filled: save != null,
+                onTap: _editSave,
+              ),
+            ),
+          ],
+        ),
+      ];
+    }
+    if (_missing) return [FrostWarn('No ${Brand.bank} account with that number.')];
+    return [
+      Text(
+        'No beneficiaries found. To send to someone new, enter their full account number.',
+        textAlign: TextAlign.center,
+        style: PNFrost.style(13, FontWeight.w400, color: PNFrost.textSoft, height: 1.4),
+      ),
+    ];
   }
 
   @override
@@ -81,8 +243,9 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
         const SizedBox(height: 18),
         _SearchField(
           controller: _field,
-          onChanged: (v) => setState(() => _q = v),
-          onScan: _scan,
+          onChanged: _changed,
+          // Other banks: no QR (it can't name another bank's account).
+          onScan: widget.otherBanks ? null : _scan,
           maxDigits: maxDigits,
           mobile: widget.mobile,
         ),
@@ -101,7 +264,15 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
             const _Label('Results'),
             const SizedBox(height: 10),
             _SavedList(people: saved, onPick: widget.onPick),
-          ] else
+          ] else if (widget.lookup)
+            ..._lookupResult()
+          else if (widget.otherBanks)
+            _SomeoneNew(
+              query: digits,
+              valid: _q.trim().replaceAll(' ', '') == digits && digits.length >= 10 && digits.length <= maxDigits,
+              onContinue: () => widget.onAdd(_q.trim()),
+            )
+          else
             _AddBeneficiary(
               query: _q.trim(),
               // Add opens only for a whole, valid number: a mobile number, or an account number of 10 to max digits.
@@ -112,8 +283,9 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
             ),
         ],
         if (!searching) ...[
+        if (widget.recentList.isNotEmpty) ...[
         const SizedBox(height: 22),
-        const _Label('Recent'),
+        _Label(widget.recentLabel),
         const SizedBox(height: 10),
         SizedBox(
           height: 82,
@@ -124,6 +296,7 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
             itemBuilder: (_, i) => _RecentFace(person: widget.recentList[i], onTap: () => widget.onPick(widget.recentList[i])),
           ),
         ),
+        ],
         const SizedBox(height: 18),
         Row(
           children: [
@@ -171,7 +344,7 @@ class _SearchField extends StatelessWidget {
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
-  final VoidCallback onScan;
+  final VoidCallback? onScan;
   final int maxDigits;
   final bool mobile;
 
@@ -209,6 +382,7 @@ class _SearchField extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onScan != null)
               PNPressable(
                 onTap: onScan,
                 semanticLabel: 'Scan a QR code',
@@ -380,6 +554,74 @@ class _AccountNumberFormatter extends TextInputFormatter {
     final text = mobile ? (d.length > 5 ? '${d.substring(0, 5)} ${d.substring(5)}' : d) : groupDigits(d);
     // shortcut: the cursor goes to the end; fine while numbers are typed left to right.
     return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+}
+
+/// Other banks, no match: "Sending to someone new?" and Continue, on to
+/// Which bank? with the number carried over.
+class _SomeoneNew extends StatelessWidget {
+  const _SomeoneNew({required this.query, required this.valid, required this.onContinue});
+
+  final String query;
+  final bool valid;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = PNFrost.style(13, FontWeight.w400, color: PNFrost.textSoft, height: 1.4);
+    if (!valid) {
+      return Text(
+        'No beneficiaries found. To send to someone new, enter their full account number.',
+        style: soft,
+        textAlign: TextAlign.center,
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+      decoration: BoxDecoration(
+        color: const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0x26FFFFFF)),
+      ),
+      child: Column(
+        children: [
+          Text('Sending to someone new?', style: PNFrost.style(15.5, FontWeight.w700), textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text.rich(
+            TextSpan(
+              style: soft,
+              children: [
+                const TextSpan(text: 'Continue with '),
+                TextSpan(text: groupDigits(query), style: soft.copyWith(fontWeight: FontWeight.w700, color: PNFrost.text)),
+                const TextSpan(text: ' and add their bank details next.'),
+              ],
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 14),
+          Semantics(
+            container: true,
+            child: PNPressable(
+              onTap: onContinue,
+              semanticLabel: 'Continue to their bank',
+              child: Container(
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(color: PNFrost.text, borderRadius: BorderRadius.circular(17)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Continue', style: PNFrost.style(14, FontWeight.w600, color: const Color(0xFF0B1230))),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFF0B1230)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
