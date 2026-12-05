@@ -4,8 +4,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../design_system/design_system.dart';
+import 'frost_amount_step.dart' show FrostDashedChip, showFrostNoteSheet;
 import 'frost_bank_directory.dart';
 import 'frost_form.dart';
+import 'frost_save_bene_sheet.dart';
 import 'frost_transfer_data.dart';
 import 'frost_transfer_money.dart';
 
@@ -161,76 +163,118 @@ class FrostOwnAccountPickStep extends StatelessWidget {
 
 /// How an other-bank transfer goes (Figma "Transfer Method").
 enum FrostMethod {
-  npsb('NPSB', 'Instant', 'Up to ৳50,000 a day', '৳10', 'npsb.png'),
-  beftn('BEFTN', 'Next working day', 'Up to ৳5,00,000 a day', 'Free', 'beftn.svg'),
-  rtgs('RTGS', 'Same day', 'Up to ৳5,00,000 a transfer, 5 a day', '৳10', 'rtgs.svg');
+  npsb('NPSB', 'Instant', 'Up to ৳50,000 a day', '৳10', 'npsb.png', max: 50000),
+  beftn('BEFTN', 'Next working day', 'Up to ৳5,00,000 a day', 'Free', 'beftn.svg', max: 500000),
+  rtgs('RTGS', 'Same day', 'For large amounts · up to ৳5,00,000', '৳10', 'rtgs.svg', min: 100000, max: 500000);
 
-  const FrostMethod(this.code, this.speed, this.limits, this.fee, this.icon);
+  const FrostMethod(this.code, this.speed, this.limits, this.fee, this.icon, {this.min = 0, required this.max});
 
   final String code, speed, limits, fee;
 
   /// File in assets/transfer_frost/methods/ (from the MTB Neo Figma).
   final String icon;
 
+  /// The amounts it can carry (demo limits until the limits API).
+  final int min, max;
+
   /// "Instant · NPSB"
   String get label => '$speed · $code';
+
+  /// Why it can't carry [amount], or null when it can.
+  String? why(int amount) {
+    if (amount > max) return 'Over the ৳${fmtTaka(max)} ${this == rtgs ? 'limit' : 'daily limit'}';
+    if (amount > 0 && amount < min) return 'For ৳${fmtTaka(min)} or more';
+    return null;
+  }
+
+  /// The method an amount goes by: [picked] if it can carry it, else the
+  /// first that can (NPSB, then BEFTN, then RTGS).
+  static FrostMethod pick(FrostMethod? picked, int amount) {
+    if (picked != null && picked.why(amount) == null) return picked;
+    return values.firstWhere((m) => m.why(amount) == null, orElse: () => picked ?? npsb);
+  }
 }
 
-/// Other banks · step 1: NPSB, BEFTN or RTGS, with their limits.
-class FrostMethodStep extends StatelessWidget {
-  const FrostMethodStep({super.key, required this.method, required this.onPick});
+/// Other banks · How much?'s "Send by": the three methods with radios; one
+/// that can't carry the amount is greyed out with the reason.
+class FrostSendByList extends StatelessWidget {
+  const FrostSendByList({super.key, required this.amount, required this.method, required this.onPick});
 
-  final FrostMethod? method;
+  final int amount;
+  final FrostMethod method;
   final ValueChanged<FrostMethod> onPick;
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: EdgeInsets.fromLTRB(16, 18, 16, 24 + MediaQuery.of(context).padding.bottom),
+  Widget build(BuildContext context) => Column(
     children: [
-      const FrostH1('How should it go?', sub: 'Choose a transfer method.'),
-      const SizedBox(height: 18),
       for (final m in FrostMethod.values) ...[
-        FrostMethodOption(m, selected: m == method, onTap: () => onPick(m)),
-        const SizedBox(height: 8),
+        if (m != FrostMethod.npsb) const SizedBox(height: 8),
+        _SendByRow(m, amount: amount, selected: m == method, onTap: () => onPick(m)),
       ],
     ],
   );
 }
 
-/// One method row: its icon, the code as the title, speed and limit under it, the fee.
-class FrostMethodOption extends StatelessWidget {
-  const FrostMethodOption(this.m, {super.key, this.selected = false, required this.onTap});
+class _SendByRow extends StatelessWidget {
+  const _SendByRow(this.m, {required this.amount, required this.selected, required this.onTap});
 
   final FrostMethod m;
+  final int amount;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: m.label,
-    child: FrostOption(
-      title: m.code,
-      sub: '${m.speed} · ${m.limits}',
-      leading: Container(
-        width: 36,
-        height: 36,
-        padding: EdgeInsets.all(m.icon.endsWith('.svg') ? 8 : 3),
-        decoration: BoxDecoration(
-          color: m.icon.endsWith('.svg') ? const Color(0xFF1E2750) : Colors.white, // the NPSB logo needs a light tile
-          borderRadius: BorderRadius.circular(11),
+  Widget build(BuildContext context) {
+    final why = m.why(amount);
+    final on = why == null && selected;
+    return PNPressable(
+      onTap: why == null ? onTap : null,
+      semanticLabel: why == null ? m.label : '${m.label}, $why',
+      child: Opacity(
+        opacity: why == null ? 1 : 0.55,
+        child: FrostCard(
+          tint: on ? const Color(0xFF9DB8FF) : null,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 20,
+                height: 20,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: on ? const Color(0xFF9DB8FF) : const Color(0x4DFFFFFF), width: 1.6),
+                ),
+                child: on
+                    ? Center(
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF9DB8FF)),
+                        ),
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('${m.code} · ${m.speed}', style: PNFrost.style(15, FontWeight.w600)),
+                    const SizedBox(height: 2),
+                    Text(
+                      why ?? m.limits,
+                      style: PNFrost.style(12, FontWeight.w400, color: why == null ? PNFrost.textMuted : const Color(0xFFF2C14E)),
+                    ),
+                  ],
+                ),
+              ),
+              Text(m.fee, style: PNFrost.style(14, FontWeight.w600)),
+            ],
+          ),
         ),
-        child: m.icon.endsWith('.svg')
-            ? SvgPicture.asset(
-                'assets/transfer_frost/methods/${m.icon}',
-                colorFilter: const ColorFilter.mode(Color(0xFFDCE4FF), BlendMode.srcIn),
-              )
-            : Image.asset('assets/transfer_frost/methods/${m.icon}', fit: BoxFit.contain),
       ),
-      trailing: Text(m.fee, style: PNFrost.style(14, FontWeight.w600)),
-      selected: selected,
-      onTap: onTap,
-    ),
-  );
+    );
+  }
 }
 
 
@@ -700,9 +744,18 @@ class FrostNewPayeeDetailsStep extends StatefulWidget {
     required this.onOtherBranch,
     required this.onChanged,
     required this.onChangeBank,
-    required this.onScanQr,
-    required this.onScanCheque,
+    this.note = '',
+    this.onNote,
+    this.saveAs,
+    this.onSaveAs,
   });
+
+  /// Other banks: the OPTIONAL note (carried to How much?) and the nickname
+  /// to save them under after the code.
+  final String note;
+  final ValueChanged<String>? onNote;
+  final FrostSaveAs? saveAs;
+  final ValueChanged<FrostSaveAs?>? onSaveAs;
 
   final FrostInst? bank;
   final TextEditingController account;
@@ -719,7 +772,6 @@ class FrostNewPayeeDetailsStep extends StatefulWidget {
 
   /// Null when the bank is fixed (our own bank's new beneficiary).
   final VoidCallback? onChangeBank;
-  final VoidCallback onScanQr, onScanCheque;
 
   @override
   State<FrostNewPayeeDetailsStep> createState() => _FrostNewPayeeDetailsStepState();
@@ -727,6 +779,23 @@ class FrostNewPayeeDetailsStep extends StatefulWidget {
 
 class _FrostNewPayeeDetailsStepState extends State<FrostNewPayeeDetailsStep> {
   final _acctFocus = FocusNode();
+
+  /// Carried over from To whom?: open to edit before the branch is set.
+  late final bool _prefilled = widget.account.text.isNotEmpty;
+
+  Future<void> _editNote() async {
+    final n = await showFrostNoteSheet(context, initial: widget.note);
+    if (n != null) widget.onNote?.call(n);
+  }
+
+  Future<void> _editSave() async {
+    final s = await showFrostSaveBeneSheet(
+      context,
+      nickname: widget.saveAs?.nickname ?? '',
+      fav: widget.saveAs?.fav ?? false,
+    );
+    if (s != null) widget.onSaveAs?.call(s.nickname.isEmpty ? null : s);
+  }
 
   @override
   void dispose() {
@@ -764,6 +833,7 @@ class _FrostNewPayeeDetailsStepState extends State<FrostNewPayeeDetailsStep> {
   Widget build(BuildContext context) {
     final b = widget.bank;
     final other = widget.onChangeBank != null && b != null;
+    final save = widget.saveAs;
     const expand = Icon(Icons.expand_more_rounded, size: 20, color: PNFrost.textMuted);
     final nameField = FrostField(
       label: 'Beneficiary name',
@@ -776,18 +846,7 @@ class _FrostNewPayeeDetailsStepState extends State<FrostNewPayeeDetailsStep> {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
       children: [
-        const FrostH1('Their account details', sub: 'Scan to fill them in, or type them.'),
-        const SizedBox(height: 16),
-        FrostCard(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              _ScanOption(icon: HugeIcons.strokeRoundedQrCode, label: 'Scan QR', onTap: widget.onScanQr),
-              _ScanOption(icon: HugeIcons.strokeRoundedInvoice03, label: 'Scan cheque', onTap: widget.onScanCheque),
-            ],
-          ),
-        ),
+        const FrostH1('Their account details', sub: 'Check them with the person you’re paying.'),
         const SizedBox(height: 16),
         FrostOption(
           title: b?.name ?? 'Select bank',
@@ -813,13 +872,39 @@ class _FrostNewPayeeDetailsStepState extends State<FrostNewPayeeDetailsStep> {
           FrostAccountField(
             controller: widget.account,
             focusNode: _acctFocus,
-            enabled: widget.otherBranch != null,
+            enabled: _prefilled || widget.otherBranch != null,
             onChanged: widget.onChanged,
           ),
           const SizedBox(height: 10),
           nameField,
           const SizedBox(height: 12),
           const FrostWarn('Check the name with them. Other banks can\u2019t confirm it before you send.'),
+          if (widget.onNote != null || widget.onSaveAs != null) ...[
+            const SizedBox(height: 22),
+            Text('OPTIONAL', style: PNFrost.style(11, FontWeight.w500, color: PNFrost.textMuted, tracking: 0.6)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: FrostDashedChip(
+                    icon: HugeIcons.strokeRoundedStickyNote01,
+                    label: widget.note.isEmpty ? 'Add note' : widget.note,
+                    filled: widget.note.isNotEmpty,
+                    onTap: _editNote,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: FrostDashedChip(
+                    icon: HugeIcons.strokeRoundedUserAdd01,
+                    label: save == null ? 'Save beneficiary' : '${save.nickname}${save.fav ? ' \u2605' : ''}',
+                    filled: save != null,
+                    onTap: _editSave,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ] else ...[
           FrostAccountField(controller: widget.account, enabled: true, onChanged: widget.onChanged),
           const SizedBox(height: 10),

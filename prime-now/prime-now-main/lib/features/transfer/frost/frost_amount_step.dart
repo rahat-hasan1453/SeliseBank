@@ -24,7 +24,11 @@ class FrostAmountStep extends StatefulWidget {
     this.exclude,
     this.schedule,
     this.onSchedule,
+    this.sendBy,
   });
+
+  /// Other banks: the "Send by" list (NPSB / BEFTN / RTGS), under Send from.
+  final Widget? sendBy;
 
   /// Can't be sent from (Own Accounts: the account the money goes to).
   final FrostAccount? exclude;
@@ -153,6 +157,12 @@ class _FrostAmountStepState extends State<FrostAmountStep> {
                 const _Label('Send from'),
                 const SizedBox(height: 8),
                 _FromField(account: widget.from, onTap: _pickFrom),
+                if (widget.sendBy != null) ...[
+                  const SizedBox(height: 22),
+                  const _Label('Send by'),
+                  const SizedBox(height: 8),
+                  widget.sendBy!,
+                ],
                 const SizedBox(height: 22),
                 const _Label('Optional'),
                 const SizedBox(height: 8),
