@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../../design_system/design_system.dart';
+import '../../scan/frost/frost_scan_page.dart';
 import '../../settings/settings_data.dart';
 import '../../transfer/frost/frost_flow_shell.dart';
 import '../../transfer/frost/frost_form.dart';
@@ -21,10 +22,8 @@ import 'frost_profile_widgets.dart';
 class FrostProfilePage extends StatelessWidget {
   const FrostProfilePage({super.key});
 
-  /// Resolves to true when the user picked My QR: the caller then shows
-  /// Scan & Pay on its My QR tab.
-  static Future<bool?> open(BuildContext context) => Navigator.of(context, rootNavigator: true).push(
-    PageRouteBuilder<bool>(
+  static Future<void> open(BuildContext context) => Navigator.of(context, rootNavigator: true).push(
+    PageRouteBuilder<void>(
       transitionDuration: const Duration(milliseconds: 380),
       reverseTransitionDuration: const Duration(milliseconds: 260),
       pageBuilder: (_, _, _) => const FrostProfilePage(),
@@ -82,8 +81,7 @@ class FrostProfilePage extends StatelessWidget {
                 _SideButton(
                   icon: HugeIcons.strokeRoundedQrCode,
                   label: 'My QR',
-                  // Back to Home, which opens Scan & Pay on its My QR tab.
-                  onTap: () => Navigator.of(context).pop(true),
+                  onTap: () => FrostScanPage.openMyQr(context),
                 ),
               ],
             ),

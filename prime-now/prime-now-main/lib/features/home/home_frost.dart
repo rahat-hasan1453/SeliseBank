@@ -87,9 +87,6 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
   /// The nav's tab behind the bar: Home, or the Scan & Pay page.
   bool _scanTab = false;
 
-  /// Scan & Pay opens on My QR (from Profile) rather than the scanner.
-  bool _scanOnQr = false;
-
   /// From the top of the screen to the sheet: status bar + 8, the 44pt
   /// header, 60, the 169pt balance block and 60 (Figma, Homepage).
   static double _sheetTop(double statusBar) => statusBar + 8 + 44 + 60 + 169 + 60;
@@ -255,10 +252,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
       case 'FDR rates':
         showSvRates(context, SavingsProduct.fd);
       case 'Scan & Pay':
-        setState(() {
-          _scanTab = true;
-          _scanOnQr = false;
-        });
+        setState(() => _scanTab = true);
       case 'Home':
         setState(() => _scanTab = false);
       case 'Fund Transfer':
@@ -349,15 +343,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
                                   onTap: _open,
                                   onService: _nav.openService,
                                 ),
-                                onProfile: () async {
-                                  final myQr = await FrostProfilePage.open(context);
-                                  if (myQr == true && mounted) {
-                                    setState(() {
-                                      _scanTab = true;
-                                      _scanOnQr = true;
-                                    });
-                                  }
-                                },
+                                onProfile: () => FrostProfilePage.open(context),
                                 onNotifications: () => FrostNotificationsPage.open(context),
                               ),
                             ),
@@ -398,7 +384,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
               ),
             ),
             // The Scan tab swaps Home for the Scan & Pay page; the nav stays on top.
-            if (_scanTab) Positioned.fill(child: FrostScanPage(onToast: _toast, startOnQr: _scanOnQr)),
+            if (_scanTab) Positioned.fill(child: FrostScanPage(onToast: _toast)),
             // The floating nav; More opens the services panel over the page.
             // Keyed: without it the Scan page above would take this slot and the
             // nav would be rebuilt, unhooking it from [_nav].
