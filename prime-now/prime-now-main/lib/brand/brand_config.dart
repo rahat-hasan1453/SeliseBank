@@ -19,6 +19,8 @@ class BrandConfig {
     required this.markTop,
     required this.markBottom,
     required this.skin,
+    this.assistantName = 'Nova',
+    this.assistantRing = const (Color(0xFF18C9FF), Color(0xFFFF5266)),
   });
 
   /// Saved on the device to remember the picked brand.
@@ -42,6 +44,10 @@ class BrandConfig {
 
   /// The colour family the app opens in.
   final PNSkin skin;
+
+  /// The chat assistant's name, and its orb's ring colours (main, accent).
+  final String assistantName;
+  final (Color, Color) assistantRing;
 
   /// The app's own brand: NCC Always.
   static const demo = BrandConfig(
@@ -103,6 +109,7 @@ abstract final class Brand {
   static String get bank => current.bankName;
   static String get legal => current.legalName;
   static String get hotline => current.hotline;
+  static String get assistant => current.assistantName;
 
   /// Fills `{app}`, `{bank}` and `{legal}` in copy that has to be written as
   /// a constant (enum labels, defaults), with the current brand's names.

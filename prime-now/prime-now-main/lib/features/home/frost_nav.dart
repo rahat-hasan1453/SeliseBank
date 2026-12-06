@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../buddy/nova/nova_orb.dart';
 import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
 import '../beneficiary/frost_bene_data.dart';
@@ -61,6 +62,7 @@ const _rx = 170.0, _ry = 92.0, _cy = 136.0; // the oval arc (Figma ellipse 340×
 const _step = .5; // radians per slot
 const _px = _rx * _step; // drag distance per slot
 const _panelMax = 402.0;
+const _chatSize = 60.0, _chatGap = 12.0; // the round chat button beside the pill
 
 // CSS transition curves.
 const _ease = Curves.ease;
@@ -870,6 +872,9 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     final panelW = math.min(_panelMax, w);
     final navW = _open ? panelW : _pillWidth();
     final navH = _open ? 568.0 : 60.0;
+    // Closed: the pill and the chat button sit centred as one group, so the
+    // pill moves left by half the button and gap. Open: the panel is centred.
+    final shift = _open ? 0.0 : -(_chatGap + _chatSize) / 2;
     // #nav: width .45s, height .6s, bottom .5s, each on its own curve.
     return Stack(
       children: [
@@ -878,6 +883,23 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           child: Align(
             alignment: Alignment.bottomCenter,
             child: TweenAnimationBuilder<double>(
+              tween: Tween(end: _pillWidth() / 2 + _chatGap + _chatSize / 2 + shift),
+              duration: const Duration(milliseconds: 450),
+              curve: _cWidth,
+              builder: (_, x, child) => Transform.translate(offset: Offset(x, -22), child: child),
+              child: _chatButton(),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: shift),
+              duration: const Duration(milliseconds: 450),
+              curve: _cWidth,
+              builder: (_, x, child) => Transform.translate(offset: Offset(x, 0), child: child),
+              child: TweenAnimationBuilder<double>(
               tween: Tween(end: _open ? 0 : 22),
               duration: const Duration(milliseconds: 500),
               curve: _ease,
@@ -900,11 +922,45 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
                 ),
               ),
             ),
+            ),
           ),
         ),
       ],
     );
   }
+
+  /// The chat button beside the pill (its own round menu, like a cart
+  /// button). It hides while the services panel is open.
+  Widget _chatButton() => IgnorePointer(
+    ignoring: _open,
+    child: AnimatedOpacity(
+      duration: const Duration(milliseconds: 250),
+      opacity: _open ? 0 : 1,
+      child: AnimatedScale(
+        duration: const Duration(milliseconds: 450),
+        curve: _cScale,
+        scale: _open ? .6 : 1,
+        child: Semantics(
+          button: true,
+          label: 'Chat assistant',
+          child: _Press(
+            onTap: () => widget.onTap('Chat'),
+            builder: (pressed) => AnimatedScale(
+              scale: pressed ? .95 : 1,
+              duration: const Duration(milliseconds: 150),
+              child: Container(
+                width: _chatSize,
+                height: _chatSize,
+                decoration: const BoxDecoration(color: _pillFill, shape: BoxShape.circle),
+                alignment: Alignment.center,
+                child: const Hero(tag: kNovaHeroTag, createRectTween: novaRectTween, child: NovaOrb(size: 46)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _scrim() => IgnorePointer(
     ignoring: !_open,
