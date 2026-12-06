@@ -13,6 +13,8 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
 import '../account/frost/frost_account_data.dart' as ad;
+import '../buddy/buddy_data.dart';
+import '../buddy/nova/nova_sheet.dart';
 import '../account/frost/frost_account_details_page.dart';
 import '../addmoney/frost/frost_add_data.dart';
 import '../addmoney/frost/frost_add_page.dart';
@@ -120,6 +122,27 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
     );
   }
 
+  /// The assistant's chats live as long as Home.
+  late final _buddy = BuddyController(firstName: frostProfile.displayName.trim().split(' ').first);
+
+  /// A card in the chat opens the frost flow it names. Nothing is reported
+  /// back yet (null), so the chat adds no note.
+  Future<BuddyReturn?> _novaFlow(BuildContext context, BuddyCard card) async {
+    switch (card) {
+      case BuddyCard.bill || BuddyCard.problem:
+        await FrostBillPage.open(context);
+      case BuddyCard.bennys:
+        await FrostBenePage.open(context);
+      case BuddyCard.block:
+        await FrostCardDetailsPage.open(context);
+      case BuddyCard.balance:
+        await FrostAccountDetailsPage.open(context, index: _page, hidden: _hidden);
+      case BuddyCard.complaint:
+        _toast('Complaints are coming soon');
+    }
+    return null;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -135,6 +158,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
   @override
   void dispose() {
     FrostLedger.instance.removeListener(_booksChanged);
+    _buddy.dispose();
     _pages.dispose();
     _scroll.dispose();
     _shift.dispose();
@@ -286,6 +310,8 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
       case 'Bill pay':
       case 'Payments':
         FrostBillPage.open(context);
+      case 'Chat':
+        openNovaSheet(context, controller: _buddy, openFlow: _novaFlow);
       case 'LOAN' || 'Loan':
         _toast('Loan is coming soon');
       default:
