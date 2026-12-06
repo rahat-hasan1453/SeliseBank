@@ -48,10 +48,14 @@ void main() {
 
     await t.tap(find.bySemanticsLabel('My QR'));
     await _wait(t);
-    // Profile closes and Home shows Scan & Pay on its My QR tab.
-    expect(find.text('Scan & Pay'), findsOneWidget);
+    // My QR opens as its own page: titled My QR, no Scan QR tab, a back button.
+    expect(find.text('My QR'), findsWidgets);
+    expect(find.text('Scan & Pay'), findsNothing);
+    expect(find.text('Scan QR'), findsNothing);
     expect(find.text('Generate QR with amount'), findsOneWidget);
-    expect(find.text('Mariah Khatun'), findsNothing);
+    await t.tap(find.bySemanticsLabel('Back').last);
+    await _wait(t);
+    expect(find.text('@mariah.k'), findsOneWidget); // back on Profile
     expect(t.takeException(), isNull);
   });
 

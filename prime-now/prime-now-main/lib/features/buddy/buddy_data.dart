@@ -133,6 +133,9 @@ class BuddyChat {
   /// Replies the person has sent since joining (the mock closes after two).
   int agentReplies = 0;
 
+  /// The person is writing (the three dots under their last bubble).
+  bool agentTyping = false;
+
   bool get withPerson => agent == AgentState.waiting || agent == AgentState.live;
 }
 
@@ -175,6 +178,9 @@ class BuddyController extends ChangeNotifier {
 
   /// Buddy is writing (the three dots).
   bool typing = false;
+
+  /// What Buddy is doing while [typing], shown one after another.
+  List<String> steps = const [];
 
   /// The chat team's hours (the demo switches it).
   bool online = true;
@@ -279,11 +285,58 @@ class BuddyController extends ChangeNotifier {
       return;
     }
     typing = true;
-    _later(const Duration(milliseconds: 900), () {
+    steps = _steps(k);
+    _later(Duration(milliseconds: 500 + 300 * steps.length), () {
       typing = false;
-      chat.items.addAll(_reply(k));
+      steps = const [];
+      chat.items.addAll(_smallTalk(k) ?? _reply(k));
       chat.updated = now;
     });
+  }
+
+  /// What the thinking line says for each kind of question (demo text).
+  static List<String> _steps(String key) => switch (key) {
+    'balance' => const ['Opening your accounts', 'Checking what I can share'],
+    'block' => const ['Finding your cards'],
+    'payee' => const ['Looking at My Bennys'],
+    'money' => const ['Reading Wealth Management', 'Putting it together'],
+    'complaint' || 'c-transfer' => const ['Reading your message', 'Finding the right form'],
+    _ when key.startsWith('bill') => const ['Looking at Pay Bill'],
+    _ => const ['Reading your message'],
+  };
+
+  /// Hello, thanks, bye: the everyday lines.
+  List<BuddyItem>? _smallTalk(String key) {
+    final name = Brand.assistant;
+    final part = switch (now.hour) {
+      < 12 => 'morning',
+      < 17 => 'afternoon',
+      _ => 'evening',
+    };
+    return switch (key) {
+      'hi' => [
+        BuddyBot(
+          'Hello $firstName, I’m $name, your banking assistant. I can help with payments, bills, cards and '
+          'your account, or connect you to a person. What would you like to do?',
+        ),
+        const BuddyQuick([('Pay a bill', 'bill'), ('Block my card', 'block'), ('Talk to a person', 'person')]),
+      ],
+      'greet' => [BuddyBot('Good $part, $firstName. How can I help?')],
+      'how' => [const BuddyBot('I’m doing well, thanks for asking. How can I help today?')],
+      'who' => [
+        BuddyBot('I’m $name, ${Brand.bank}’s assistant. I can take you to the right place for any of these:'),
+        const BuddyQuick([
+          ('Pay a bill', 'bill'),
+          ('Add someone to pay', 'payee'),
+          ('Block a card', 'block'),
+          ('Raise a complaint', 'complaint'),
+          ('Talk to a person', 'person'),
+        ]),
+      ],
+      'thanks' => [const BuddyBot('You’re welcome. Anything else I can help with?')],
+      'bye' => [BuddyBot('Bye, $firstName. I’m here whenever you need me.')],
+      _ => null,
+    };
   }
 
   /// What a typed message is about (the mock's keywords).
@@ -296,6 +349,13 @@ class BuddyController extends ChangeNotifier {
     if (RegExp('payee|benny|beneficiar|add someone').hasMatch(s)) return 'payee';
     if (RegExp('person|agent|human|someone real').hasMatch(s)) return 'person';
     if (RegExp('spend|spent|money go|save|saving|income|expense|payday').hasMatch(s)) return 'money';
+    // Small talk last, so "hi, my card is lost" still goes to the card.
+    if (RegExp(r'good (morning|afternoon|evening)').hasMatch(s)) return 'greet';
+    if (RegExp(r'how are (you|u)|how r u').hasMatch(s)) return 'how';
+    if (RegExp(r'who are you|what are you|what can you do|^help\b').hasMatch(s)) return 'who';
+    if (RegExp(r'thank|thx').hasMatch(s)) return 'thanks';
+    if (RegExp(r'\bbye\b|see you|good night').hasMatch(s)) return 'bye';
+    if (RegExp(r'^(hi|hello|hey|hlw|salam|assalamu)\b').hasMatch(s)) return 'hi';
     return 'other';
   }
 
@@ -414,14 +474,16 @@ class BuddyController extends ChangeNotifier {
       chat.items.removeWhere((x) => x is BuddyWaiting);
       chat.items.add(BuddyEvent('$agentName from ${Brand.bank} joined the chat'));
       chat.agent = AgentState.live;
+      chat.agentTyping = true;
       chat.updated = now;
       _later(const Duration(milliseconds: 900), () {
-        _agentSays(chat, 'Hi $firstName, I’m $agentName. I can see your chat with Assistant. How can I help?');
+        _agentSays(chat, 'Hi $firstName, I’m $agentName. I can see your chat with ${Brand.assistant}. How can I help?');
       });
     });
   }
 
   void _agentSays(BuddyChat chat, String text) {
+    chat.agentTyping = false;
     chat.items.add(BuddyAgent(text));
     chat.updated = now;
     // Read when it's on screen; otherwise the green dot on its row.
@@ -430,6 +492,7 @@ class BuddyController extends ChangeNotifier {
 
   /// Mock: the person answers each message, and closes after the second.
   void _agentReply(BuddyChat chat) {
+    chat.agentTyping = true;
     _later(const Duration(milliseconds: 1400), () {
       if (chat.agent != AgentState.live) return;
       _agentSays(chat, 'Thanks. I’ve got that. Give me a moment to check.');
@@ -439,6 +502,7 @@ class BuddyController extends ChangeNotifier {
           if (chat.agent != AgentState.live) return;
           chat
             ..agent = AgentState.closed
+            ..agentTyping = false
             ..closedByAgent = true
             ..finished = true
             ..items.add(const BuddyEnd());
