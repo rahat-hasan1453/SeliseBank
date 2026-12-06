@@ -188,7 +188,7 @@ void main() {
 
   testWidgets('v1 still shows the account chip and the glass quick-action grid', (t) async {
     await _pump(t, version: FrostHomeVersion.v1);
-    for (final title in ['••••••• 4135', 'Available Balance', 'Fund\nTransfer', 'Card payment', 'Add money']) {
+    for (final title in ['••••••• 4135', 'Available Balance', 'Fund\nTransfer', 'Beneficiary', 'Add money']) {
       expect(find.text(title, skipOffstage: false), findsWidgets, reason: title);
     }
     expect(find.text(pnTaka(970800)), findsNWidgets(2)); // hero and card pocket

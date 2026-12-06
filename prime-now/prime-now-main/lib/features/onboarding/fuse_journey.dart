@@ -19,7 +19,13 @@ import 'ncc_journey.dart' show nomineeShares, passwordOk;
 /// tapped rather than captured, and the details and nominees are samples;
 /// wire the real services before it ships.
 class FuseJourney extends StatefulWidget {
-  const FuseJourney({super.key, required this.onDone, required this.onExit});
+  const FuseJourney({super.key, required this.onDone, required this.onExit, required this.skipped, this.resumeAt});
+
+  /// The account steps skipped so far (shared with the gate): cleared as each one is done.
+  final Set<String> skipped;
+
+  /// Opens at this step's first page (a label from [openingStepLabels]); null: the start.
+  final String? resumeAt;
 
   /// "Go to Home" once the account is ready.
   final VoidCallback onDone;
@@ -76,6 +82,7 @@ const _off = Color(0xFF1E2130); // a disabled button's fill
 const _line = Color(0x1FFFFFFF);
 const _card = Color(0x0DFFFFFF);
 const _ok = Color(0xFF1FA866);
+const _amber = Color(0xFFF59E0B);
 const _night = PNFrost.canvas;
 
 const _livePrompts = [
@@ -129,6 +136,9 @@ class _FuseJourneyState extends State<FuseJourney> {
   /// -1 before "I am ready", then each prompt, then [_livePrompts].length when done.
   int _live = -1;
   final _nominees = <(String, String, Color)>[];
+
+  /// Labels of the account steps the person skipped and has not come back to.
+  Set<String> get _skipped => widget.skipped;
   Timer? _timer, _wait;
 
   List<TextEditingController> get _all => [_name, _mobile, _otp, _user, _pass];
@@ -136,6 +146,9 @@ class _FuseJourneyState extends State<FuseJourney> {
   @override
   void initState() {
     super.initState();
+    if (widget.resumeAt case final step?) {
+      _page = _account.firstWhere((s) => s.$2 == step).$3.first;
+    }
     for (final c in _all) {
       c.addListener(_redraw);
     }
@@ -182,7 +195,10 @@ class _FuseJourneyState extends State<FuseJourney> {
       );
   }
 
-  void _next() => _go(_P.values[_page.index + 1]);
+  void _next() {
+    _skipped.remove(_account.where((s) => s.$3.contains(_page)).firstOrNull?.$2);
+    _go(_P.values[_page.index + 1]);
+  }
 
   void _previous() => switch (_page) {
     _P.name => widget.onExit(),
@@ -231,6 +247,13 @@ class _FuseJourneyState extends State<FuseJourney> {
   Widget build(BuildContext context) {
     final v = _view();
     final colour = _colourOf(_page);
+    // after Compliance, a text Skip sits under the primary button (phone has none, so it's alone)
+    final cta = _skippable
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [?v.cta, _Link(label: 'Skip', onTap: _skipStep)],
+          )
+        : v.cta;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: PopScope(
@@ -268,7 +291,16 @@ class _FuseJourneyState extends State<FuseJourney> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (_page == _P.ready) // the account exists: no going back, nothing to close
-                      Expanded(child: _Celebration(name: _first))
+                      Expanded(
+                        child: _Celebration(
+                          name: _first,
+                          pending: _skipped.isNotEmpty,
+                          missing: _account
+                              .where((s) => _skipped.contains(s.$2))
+                              .map((s) => s.$2)
+                              .join(', '),
+                        ),
+                      )
                     else ...[
                       _topBar(v.caption),
                       Expanded(
@@ -309,7 +341,7 @@ class _FuseJourneyState extends State<FuseJourney> {
                       curve: Curves.easeOutCubic,
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 220),
-                        child: v.cta == null
+                        child: cta == null
                             ? const SizedBox(width: double.infinity)
                             : Padding(
                                 key: ValueKey(_page), // a new label fades in; enabling in place doesn't
@@ -319,7 +351,7 @@ class _FuseJourneyState extends State<FuseJourney> {
                                   24,
                                   14,
                                 ),
-                                child: v.cta,
+                                child: cta,
                               ),
                       ),
                     ),
@@ -372,6 +404,16 @@ class _FuseJourneyState extends State<FuseJourney> {
         ],
       ),
     );
+  }
+
+  /// Every step after Compliance (the NID onward) can be skipped.
+  bool get _skippable => _account.indexWhere((s) => s.$3.contains(_page)) > 0;
+
+  /// Skips the rest of this step: straight to the first page of the next one.
+  void _skipStep() {
+    final i = _account.indexWhere((s) => s.$3.contains(_page));
+    _skipped.add(_account[i].$2);
+    _go(i + 1 < _account.length ? _account[i + 1].$3.first : _P.ready);
   }
 
   static const _move = Duration(milliseconds: 380);
@@ -477,11 +519,16 @@ class _FuseJourneyState extends State<FuseJourney> {
             i == at
                 ? open
                 : i < at
-                ? _Row(
-                    icon: icon,
-                    label: label,
-                    answer: _answer(label),
-                    onTap: () => _go(pages.first),
+                ? _Recede(
+                    // with more than 3 steps above, the ones further up fade and shrink like a scroll
+                    distance: at > 3 ? at - i : 0,
+                    child: _Row(
+                      icon: icon,
+                      label: label,
+                      answer: _skipped.contains(label) ? 'Skipped' : _answer(label),
+                      skipped: _skipped.contains(label),
+                      onTap: () => _go(pages.first),
+                    ),
                   )
                 : typing
                 ? const SizedBox(width: double.infinity)
@@ -898,7 +945,7 @@ class _FuseJourneyState extends State<FuseJourney> {
         title: 'Congratulations, $_first!',
         sub: 'Your account is ready.',
         cta: _Cta(
-          label: 'Go to Home',
+          label: 'Proceed to home',
           trailingIcon: PNGlyph.arrowRight,
           onTap: widget.onDone,
         ),
@@ -914,8 +961,18 @@ class _FuseJourneyState extends State<FuseJourney> {
 
 /// The account is open: a glowing badge, the name large, confetti.
 class _Celebration extends StatefulWidget {
-  const _Celebration({required this.name});
+  const _Celebration({
+    required this.name,
+    required this.pending,
+    required this.missing,
+  });
   final String name;
+
+  /// Some steps were skipped: the registration is done, the account is not open yet.
+  final bool pending;
+
+  /// The skipped steps, e.g. "NID, Selfie".
+  final String missing;
 
   @override
   State<_Celebration> createState() => _CelebrationState();
@@ -927,6 +984,13 @@ class _CelebrationState extends State<_Celebration>
     vsync: this,
     duration: const Duration(milliseconds: 4200),
   )..forward();
+
+  @override
+  void initState() {
+    super.initState();
+    // the vibration lands as the tick starts to pop
+    Future.delayed(const Duration(milliseconds: 150), HapticFeedback.vibrate);
+  }
 
   @override
   void dispose() {
@@ -943,9 +1007,9 @@ class _CelebrationState extends State<_Celebration>
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) {
-        final badge = _in(0, .9, Curves.elasticOut);
+        final badge = _in(0, .6, Curves.elasticOut);
         Widget rise(double from, Widget child) {
-          final p = _in(from, from + .6);
+          final p = _in(from, from + .5);
           return Opacity(
             opacity: p,
             child: Transform.translate(
@@ -957,21 +1021,6 @@ class _CelebrationState extends State<_Celebration>
 
         return Stack(
           children: [
-            // a second, rounder glow behind the badge
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -.25),
-                    radius: .75,
-                    colors: [
-                      _ok.withValues(alpha: .28 * _in(0, .8)),
-                      _ok.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
             Positioned.fill(
               child: IgnorePointer(
                 child: CustomPaint(painter: _Confetti(_c.value)),
@@ -983,36 +1032,31 @@ class _CelebrationState extends State<_Celebration>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Transform.scale(scale: badge, child: const _Badge()),
-                  const SizedBox(height: 36),
+                  Transform.scale(
+                    scale: badge,
+                    child: _Badge(color: widget.pending ? _amber : _ok),
+                  ),
+                  const SizedBox(height: 32),
                   rise(
                     .35,
                     Text(
-                      'Congratulations,',
-                      style: _t(20, FontWeight.w600, _soft),
+                      'Registration successful!',
+                      textAlign: TextAlign.center,
+                      style: _t(
+                        30,
+                        FontWeight.w700,
+                        Colors.white,
+                        height: 1.1,
+                      ).copyWith(letterSpacing: -.5),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 10),
                   rise(
                     .5,
                     Text(
-                      '${widget.name}!',
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: _t(
-                        44,
-                        FontWeight.w700,
-                        Colors.white,
-                        height: 1.05,
-                      ).copyWith(letterSpacing: -1),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  rise(
-                    .65,
-                    Text(
-                      'Your account is open and ready to use.',
+                      widget.pending
+                          ? '${widget.name}, your account isn’t open yet. Finish ${widget.missing} to open it.'
+                          : '${widget.name}, your account is open and ready to use.',
                       textAlign: TextAlign.center,
                       style: _t(15, FontWeight.w500, _soft),
                     ),
@@ -1023,52 +1067,6 @@ class _CelebrationState extends State<_Celebration>
           ],
         );
       },
-    );
-  }
-}
-
-/// Three rings of green light around a solid tick.
-class _Badge extends StatelessWidget {
-  const _Badge();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget ring(double size, double alpha, Widget? child) => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: _ok.withValues(alpha: alpha),
-        border: Border.all(color: _ok.withValues(alpha: alpha + .1)),
-      ),
-      child: child == null ? null : Center(child: child),
-    );
-    return ring(
-      168,
-      .06,
-      ring(
-        124,
-        .1,
-        Container(
-          width: 84,
-          height: 84,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: _ok,
-            boxShadow: [
-              BoxShadow(color: _ok.withValues(alpha: .6), blurRadius: 40),
-            ],
-          ),
-          child: const Center(
-            child: PNIcon(
-              PNGlyph.check,
-              size: 40,
-              color: Colors.white,
-              stroke: 3,
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -1128,6 +1126,22 @@ class _Confetti extends CustomPainter {
 }
 
 /// What a page shows in its open step.
+/// The solid green tick the success screen pops in.
+class _Badge extends StatelessWidget {
+  const _Badge({this.color = _ok});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 96,
+    height: 96,
+    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    child: const Center(
+      child: PNIcon(PNGlyph.check, size: 44, color: Colors.white, stroke: 3),
+    ),
+  );
+}
+
 class _View {
   const _View({
     required this.caption,
@@ -1207,7 +1221,11 @@ class _Row extends StatelessWidget {
     this.answer,
     this.onTap,
     this.strong = false,
+    this.skipped = false,
   });
+
+  /// Passed over with Skip: amber, and no tick.
+  final bool skipped;
   final PNGlyph icon;
   final String label;
   final String? answer;
@@ -1233,11 +1251,13 @@ class _Row extends StatelessWidget {
                 answer!,
                 textAlign: TextAlign.right,
                 overflow: TextOverflow.ellipsis,
-                style: _t(12.5, FontWeight.w500, _soft),
+                style: _t(12.5, FontWeight.w500, skipped ? _amber : _soft),
               ),
             ),
-            const SizedBox(width: 8),
-            const PNIcon(PNGlyph.check, size: 15, color: _ok, stroke: 2.8),
+            if (!skipped) ...[
+              const SizedBox(width: 8),
+              const PNIcon(PNGlyph.check, size: 15, color: _ok, stroke: 2.8),
+            ],
           ],
         ],
       ),
@@ -1249,6 +1269,27 @@ class _Row extends StatelessWidget {
             semanticLabel: '$label: $answer. Change',
             child: row,
           );
+  }
+}
+
+/// A finished row fades and shrinks with its distance above the open step (0 = no effect).
+class _Recede extends StatelessWidget {
+  const _Recede({required this.distance, required this.child});
+  final int distance;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (distance <= 0) return child;
+    final t = ((distance - 1) / 3).clamp(0.0, 1.0); // 0 right above the open step, 1 four steps up
+    return Opacity(
+      opacity: 1 - t * .9,
+      child: Transform.scale(
+        scale: 1 - t * .08,
+        alignment: Alignment.centerLeft,
+        child: child,
+      ),
+    );
   }
 }
 

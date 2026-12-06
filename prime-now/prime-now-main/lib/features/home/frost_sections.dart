@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../design_system/design_system.dart';
 import 'frost_cards_tilted.dart';
 import 'frost_decor.dart';
+import '../onboarding/opening_pending.dart' show LockedSection;
 
 /// Home's hero + quick-action design. v1: the account chip and the glass
 /// quick-action grid (Figma Homepage). v2: a centred account title and
@@ -25,7 +26,11 @@ class FrostSections extends StatelessWidget {
     required this.onToggleHidden,
     required this.onTap,
     this.version = FrostHomeVersion.v2,
+    this.locked = false,
   });
+
+  /// The account isn't open yet: each section is faded, with a lock, and doesn't respond.
+  final bool locked;
 
   final double balance;
   final bool hidden;
@@ -36,27 +41,32 @@ class FrostSections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget side(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: child);
+    Widget lock(Widget child) => locked ? LockedSection(child: child) : child;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        side(switch (version) {
+        side(lock(switch (version) {
           FrostHomeVersion.v1 => _QuickActions(onTap: onTap),
           FrostHomeVersion.v2 => _QuickActionPills(onTap: onTap),
-        }),
+        })),
         const SizedBox(height: 28),
         side(const FrostStitch()),
         const SizedBox(height: 28),
-        _MyCards(balance: balance, hidden: hidden, onToggleHidden: onToggleHidden, onTap: onTap),
+        lock(locked ? const _NoCardYet() : _MyCards(balance: balance, hidden: hidden, onToggleHidden: onToggleHidden, onTap: onTap)),
         const SizedBox(height: 28 + 22),
         side(_SectionHeader(title: 'Grow Your Money', onViewAll: () => onTap('Grow Your Money'))),
         const SizedBox(height: 12),
-        side(_GrowMoney(onTap: onTap)),
+        side(lock(_GrowMoney(onTap: onTap))),
         const SizedBox(height: 28 + 22),
         side(_SectionHeader(title: 'Offers & Vouchers', onViewAll: () => onTap('Offers & Vouchers'))),
         const SizedBox(height: 28),
-        _Offers(onTap: onTap),
+        lock(_Offers(onTap: onTap)),
         const SizedBox(height: 28),
-        side(_IncomeExpense(income: 100000, expense: 50000, onOpen: () => onTap('Income vs Expense'))),
+        side(lock(_IncomeExpense(
+          income: locked ? 0 : 100000,
+          expense: locked ? 0 : 50000,
+          onOpen: () => onTap('Income vs Expense'),
+        ))),
       ],
     );
   }
@@ -156,7 +166,7 @@ class _GlassIcon extends StatelessWidget {
   );
 }
 
-/// Fund Transfer large on the left; Top up / Payments and Card payment / Add money
+/// Fund Transfer large on the left; Top up / Payments and Beneficiary / Add money
 /// in two rows on the right (Figma 126×168, rows of 78).
 class _QuickActions extends StatelessWidget {
   const _QuickActions({required this.onTap});
@@ -263,7 +273,11 @@ class _QuickActions extends StatelessWidget {
                 const SizedBox(height: 12),
                 Row(
                   children: [
-                    small('Card payment', const _GlassIcon('ic_card_payment.png'), wide: true),
+                    small(
+                      'Beneficiary',
+                      const _GlassIcon('ic_beneficiary.svg', bleed: Rect.fromLTWH(10, 12.1, 28, 23.855)),
+                      wide: true,
+                    ),
                     const SizedBox(width: 12),
                     small(
                       'Add money',
@@ -775,6 +789,73 @@ class _PocketFace extends CustomPainter {
   bool shouldRepaint(_PocketFace old) => false;
 }
 
+/// My Cards before the account is open: a dashed card where the debit card
+/// will be.
+class _NoCardYet extends StatelessWidget {
+  const _NoCardYet();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+    child: Center(
+      child: CustomPaint(
+        painter: const _DashedCard(),
+        child: SizedBox(
+          width: 322,
+          height: 200,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: const BoxDecoration(color: Color(0x14FFFFFF), shape: BoxShape.circle),
+                child: const Center(
+                  child: HugeIcon(icon: HugeIcons.strokeRoundedCreditCard, size: 24, color: PNFrost.textSoft),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text('No card yet', style: PNFrost.style(16, FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(
+                'Your debit card arrives once your account is open.',
+                textAlign: TextAlign.center,
+                style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _DashedCard extends CustomPainter {
+  const _DashedCard();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(24)));
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(24)),
+      Paint()..color = const Color(0x0AFFFFFF),
+    );
+    final pen = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..color = const Color(0x40FFFFFF);
+    const dash = 6.0, gap = 5.0;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += dash + gap) {
+        canvas.drawPath(m.extractPath(d, d + dash < m.length ? d + dash : m.length), pen);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedCard old) => false;
+}
+
 // ── Grow Your Money ─────────────────────────────────────────────────────────
 
 /// Figma "Grow your money – compact" (369:1189): the featured FDR card over
@@ -1145,6 +1226,7 @@ class _IncomeExpense extends StatelessWidget {
   Widget build(BuildContext context) {
     final share = income <= 0 ? 0 : (expense / income * 100).round();
     final spent = income <= 0 ? 0.0 : (expense / income).clamp(0.0, 1.0);
+    final empty = income <= 0 && expense <= 0;
     return FrostCard(
       radius: PNFrost.radiusSm,
       padding: const EdgeInsets.all(16),
@@ -1189,11 +1271,11 @@ class _IncomeExpense extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            "Your Expense is $share% of your current month's Income",
+            empty ? 'No income or spending yet this month' : "Your Expense is $share% of your current month's Income",
             style: PNFrost.style(12, FontWeight.w500, color: PNFrost.textGrey),
           ),
           const SizedBox(height: 14),
-          _SplitBar(spent: spent.toDouble(), spentColor: _expenseColor, leftColor: _incomeColor),
+          _SplitBar(spent: spent.toDouble(), spentColor: _expenseColor, leftColor: empty ? Colors.transparent : _incomeColor),
           const SizedBox(height: 14),
           Row(
             children: [
@@ -1205,14 +1287,20 @@ class _IncomeExpense extends StatelessWidget {
           const SizedBox(height: 18),
           Text('Top expenses', style: PNFrost.style(13, FontWeight.w600, color: PNFrost.textGrey)),
           const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (name, value, icon, color) in _top)
-                _IeChip(icon: icon, iconColor: color, title: name, value: value),
-            ],
-          ),
+          if (empty)
+            Text(
+              'Your top expenses show up here once you start spending.',
+              style: PNFrost.style(13, FontWeight.w500, color: PNFrost.textMuted),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final (name, value, icon, color) in _top)
+                  _IeChip(icon: icon, iconColor: color, title: name, value: value),
+              ],
+            ),
         ],
       ),
     );

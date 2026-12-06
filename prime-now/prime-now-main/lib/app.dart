@@ -90,7 +90,10 @@ class _PrimeNowAppState extends State<PrimeNowApp> {
               settings: s,
               builder: (_) {
                 final home = FeatureFlags.layout == AppLayout.frost
-                    ? (widget.welcome ? WelcomeGate(home: (intro) => HomeFrost(intro: intro)) : const HomeFrost())
+                    ? (widget.welcome ? WelcomeGate(
+                        home: (intro, pending, resume) =>
+                            HomeFrost(intro: intro, pending: pending, resume: resume),
+                      ) : const HomeFrost())
                     : FeatureFlags.layout == AppLayout.skeleton
                     ? const HomeSkeleton()
                     : FeatureFlags.layout == AppLayout.hybrid

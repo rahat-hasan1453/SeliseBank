@@ -39,8 +39,9 @@ class WelcomeLogin extends StatefulWidget {
 class WelcomeGate extends StatefulWidget {
   const WelcomeGate({super.key, required this.home});
 
-  /// Home, `intro` true when it follows the journey.
-  final Widget Function(bool intro) home;
+  /// Home: `intro` true when it follows the journey; `pending` the skipped steps still to finish;
+  /// `resume` opens the journey at a step (null: start over).
+  final Widget Function(bool intro, Set<String> pending, void Function(String? step) resume) home;
 
   @override
   State<WelcomeGate> createState() => _WelcomeGateState();
@@ -52,24 +53,40 @@ class _WelcomeGateState extends State<WelcomeGate> {
   var _at = _Gate.welcome;
   var _fromJourney = false;
 
+  /// The account steps skipped in the journey, shared with it.
+  final _skipped = <String>{};
+  String? _resumeAt;
+
   void _to(_Gate g) => setState(() => _at = g);
+
+  void _resume(String? step) {
+    if (step == null) _skipped.clear();
+    _resumeAt = step;
+    _to(_Gate.journey);
+  }
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: PNMotion.base,
     child: switch (_at) {
-      _Gate.home => KeyedSubtree(key: const ValueKey('home'), child: widget.home(_fromJourney)),
+      _Gate.home => KeyedSubtree(key: const ValueKey('home'), child: widget.home(_fromJourney, _skipped, _resume)),
       _Gate.journey => FuseJourney(
         key: const ValueKey('journey'),
+        skipped: _skipped,
+        resumeAt: _resumeAt,
         onDone: () {
           _fromJourney = true;
           _to(_Gate.home);
         },
-        onExit: () => _to(_Gate.welcome),
+        // closing with steps still to finish goes back to Home, not the welcome
+        onExit: () => _to(_skipped.isEmpty ? _Gate.welcome : _Gate.home),
       ),
       _Gate.welcome => WelcomeLogin(
         key: const ValueKey('welcome'),
-        onCreate: () => _to(_Gate.journey),
+        onCreate: () {
+          _resumeAt = null;
+          _to(_Gate.journey);
+        },
         onLogIn: () => _to(_Gate.home),
       ),
     },

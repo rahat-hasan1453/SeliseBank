@@ -15,6 +15,7 @@ import '../../design_system/design_system.dart';
 import '../beneficiary/frost_bene_data.dart';
 import 'frost_cards_tilted.dart' show FrostPillRim;
 import 'frost_nav_glyphs.dart';
+import '../onboarding/opening_pending.dart' show LockedSection;
 
 part 'frost_search.dart';
 
@@ -26,7 +27,11 @@ part 'frost_search.dart';
 /// oval arc of icons is shown on the sheet; drag the arc (or tap an icon) to
 /// turn it. Search flows out of More.
 class FrostNav extends StatefulWidget {
-  const FrostNav({super.key, required this.onTap, this.controller, this.scanActive = false});
+  const FrostNav({super.key, required this.onTap, this.controller, this.scanActive = false, this.locked = false});
+
+  /// The account isn't open yet: Scan stays off and the Hub's content is
+  /// faded with locks (it still opens and turns).
+  final bool locked;
 
   /// Taps on things that don't navigate yet.
   final ValueChanged<String> onTap;
@@ -1251,10 +1256,12 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
     ),
   );
 
+  Widget _lock(Widget child) => widget.locked ? LockedSection(badgeTop: 0, child: child) : child;
+
   Widget _servicePanel(_Svc s) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Container(
+      _lock(Container(
         margin: const EdgeInsets.fromLTRB(12, 14, 12, 0),
         padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(color: _sheetFill, borderRadius: BorderRadius.circular(22)),
@@ -1296,8 +1303,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
               ],
           ],
         ),
-      ),
-      Padding(
+      )),
+      _lock(Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
         child: Row(
           children: [
@@ -1314,7 +1321,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             ],
           ],
         ),
-      ),
+      )),
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
         child: Row(
@@ -1329,7 +1336,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
           ],
         ),
       ),
-      Padding(
+      _lock(Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14),
         // Recharge's chips are the live favourite numbers, so listen to the store.
         child: ListenableBuilder(
@@ -1343,7 +1350,7 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             ],
           ),
         ),
-      ),
+      )),
     ],
   );
 
@@ -1830,6 +1837,8 @@ class _FrostNavState extends State<FrostNav> with TickerProviderStateMixin {
             semantics: 'Scan and pay',
             icon: (c, _) => _Ti('scan', size: 22, color: c),
             onTap: () {
+              // Locked: Home shows the toast and the pill stays where it is.
+              if (widget.locked) return widget.onTap('Scan & Pay');
               _page = 'scan';
               _open ? _setOpen(false) : setState(() {});
               _press('Scan & Pay');

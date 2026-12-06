@@ -36,6 +36,7 @@ import '../topup/frost/frost_recharge_page.dart';
 import '../transfer/frost/frost_transfer_page.dart';
 import 'frost_cards_tilted.dart';
 import 'frost_nav.dart';
+import '../onboarding/opening_pending.dart';
 import 'frost_sections.dart';
 
 /// The dark Home (Figma "Selise Banking App" › Homepage, 270:28718).
@@ -57,7 +58,20 @@ import 'frost_sections.dart';
 const frostHomeVersion = FrostHomeVersion.v1;
 
 class HomeFrost extends StatefulWidget {
-  const HomeFrost({super.key, this.version = frostHomeVersion, this.intro = false});
+  const HomeFrost({
+    super.key,
+    this.version = frostHomeVersion,
+    this.intro = false,
+    this.pending = const {},
+    this.resume,
+  });
+
+  /// Account steps skipped in the journey: while any is left, the account isn't open, so the
+  /// balance gives way to the steps to finish and every feature is faded and locked.
+  final Set<String> pending;
+
+  /// Opens the journey at a step (null: start over). Needed when [pending] isn't empty.
+  final void Function(String? step)? resume;
 
   final FrostHomeVersion version;
 
@@ -89,15 +103,20 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
   /// The nav's tab behind the bar: Home, or the Scan & Pay page.
   bool _scanTab = false;
 
+  bool get _locked => widget.pending.isNotEmpty;
+
+  /// The balance block (Figma: 169pt), or the taller steps-to-finish block.
+  double get _heroHeight => _locked ? kOpeningHeroHeight : 169;
+
   /// From the top of the screen to the sheet: status bar + 8, the 44pt
-  /// header, 60, the 169pt balance block and 60 (Figma, Homepage).
-  static double _sheetTop(double statusBar) => statusBar + 8 + 44 + 60 + 169 + 60;
+  /// header, 60, the balance block and 60 (Figma, Homepage).
+  double _sheetTop(double statusBar) => statusBar + 8 + 44 + 60 + _heroHeight + 60;
 
   /// The sheet pins right under the status bar.
   static double _pinTop(double statusBar) => statusBar;
 
   /// How far the page scrolls before the sheet pins.
-  static final double _travel = _sheetTop(0) - _pinTop(0);
+  double get _travel => _sheetTop(0) - _pinTop(0);
 
   late final _intro = AnimationController(
     vsync: this,
@@ -179,6 +198,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
   /// The Home quick-action cards open the services panel on their own service;
   /// the flow starts from an option in that panel. Other taps go to [_open].
   void _onCard(String name) {
+    if (_locked) return _toast(kOpeningLockedToast);
     const cards = {
       'Fund Transfer',
       'Top up',
@@ -187,6 +207,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
       'Add money',
       'More', // v2's ⋮: the Hub on the service in the middle
     };
+    if (name == 'Beneficiary') return _open('Beneficiaries');
     if (cards.contains(name)) {
       _nav.openService(name);
     } else {
@@ -197,6 +218,8 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
   /// What a tap in the nav or on the sheet opens. Fund Transfer opens the new
   /// flow; everything else still shows a toast.
   void _open(String name) {
+    // Before the account is open only Home and the assistant work.
+    if (_locked && name != 'Home' && name != 'Chat') return _toast(kOpeningLockedToast);
     // The nav's Add Money service: a saved card, or a quick amount ("Add ৳500").
     final card = frostSavedCards.where((c) => c.shortLabel.replaceAll('••', '•• ') == name || c.shortLabel == name);
     if (card.isNotEmpty) {
@@ -378,7 +401,9 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
                         const SizedBox(height: 60),
                         _reveal(
                           1,
-                          _BalancePager(
+                          _locked
+                              ? OpeningHero(pending: widget.pending, resume: widget.resume!)
+                              : _BalancePager(
                             version: widget.version,
                             controller: _pages,
                             page: _page,
@@ -398,6 +423,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
                       shift: _shift,
                       bottomInset: mq.padding.bottom,
                       child: FrostSections(
+                        locked: _locked,
                         version: widget.version,
                         balance: _accounts[_page].balance,
                         hidden: _hidden,
@@ -416,7 +442,7 @@ class _HomeFrostState extends State<HomeFrost> with SingleTickerProviderStateMix
             // nav would be rebuilt, unhooking it from [_nav].
             Positioned.fill(
               key: const ValueKey('frost-nav'),
-              child: _reveal(3, FrostNav(onTap: _open, controller: _nav, scanActive: _scanTab)),
+              child: _reveal(3, FrostNav(onTap: _open, controller: _nav, scanActive: _scanTab, locked: _locked)),
             ),
             // The status bar's own shade keeps the clock readable over the hero.
             Positioned(

@@ -1132,11 +1132,6 @@ class _BubblePaint extends CustomPainter {
           colors: [Color(0x24FFFFFF), Color(0x0AFFFFFF)],
         ).createShader(rect),
     );
-    // A sheen across the top, like light on glass.
-    canvas.drawRRect(
-      RRect.fromLTRBR(18, _GlassBubble._tail + 6, size.width * .55, _GlassBubble._tail + 13, const Radius.circular(6)),
-      Paint()..color = const Color(0x14FFFFFF),
-    );
     canvas.drawPath(
       path,
       Paint()

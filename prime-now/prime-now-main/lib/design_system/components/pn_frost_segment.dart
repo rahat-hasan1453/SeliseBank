@@ -19,6 +19,7 @@ class PNFrostSegment extends StatelessWidget {
     this.icons,
     this.height = 50,
     this.fontSize = 15,
+    this.scrollable = false,
   }) : assert(labels.length >= 2),
        assert(icons == null || icons.length == labels.length);
 
@@ -32,6 +33,10 @@ class PNFrostSegment extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final double height;
   final double fontSize;
+
+  /// Tabs keep their natural width and the row scrolls sideways (for more
+  /// tabs than fit, like Beneficiaries' five).
+  final bool scrollable;
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +76,51 @@ class PNFrostSegment extends StatelessWidget {
       );
     }
 
+    // Scrollable: each tab is as wide as its label plus padding, and carries
+    // its own pill, which fades in when chosen.
+    Widget scrollTab(int i) {
+      final on = index == i;
+      return Builder(
+        builder: (ctx) => Semantics(
+          button: true,
+          selected: on,
+          label: labels[i],
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              onChanged(i);
+              Scrollable.ensureVisible(ctx, alignment: .5, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+            },
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AnimatedOpacity(
+                    opacity: on ? 1 : 0,
+                    duration: const Duration(milliseconds: 250),
+                    child: _GlassPill(radius: r - 4),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  child: Center(
+                    child: AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 250),
+                      style: PNFrost.style(
+                        fontSize,
+                        on ? FontWeight.w700 : FontWeight.w600,
+                        color: on ? Colors.white : Colors.white.withValues(alpha: .6),
+                      ),
+                      child: Text(labels[i], maxLines: 1),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(r),
       child: BackdropFilter(
@@ -87,7 +137,19 @@ class PNFrostSegment extends StatelessWidget {
             ),
             border: Border.all(color: Colors.white.withValues(alpha: .16)),
           ),
-          child: Stack(
+          child: scrollable
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(r - 4),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < n; i++) ...[if (i > 0) const SizedBox(width: 4), scrollTab(i)],
+                      ],
+                    ),
+                  ),
+                )
+              : Stack(
             fit: StackFit.expand,
             children: [
               AnimatedAlign(
