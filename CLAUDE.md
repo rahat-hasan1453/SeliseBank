@@ -116,6 +116,58 @@ Decisions the user made (keep them):
     background blur, plus the dashed arc (the top of a 340×184 ellipse, dash
     3/5, white 16% fading out).
 
+## Nova, the chat assistant (`Shams` branch, PRs #25 and #26)
+
+A round button beside the nav pill opens Nova over Home. Files:
+- `lib/features/buddy/nova/nova_orb.dart`: the animated orb (`NovaOrb`).
+- `lib/features/buddy/nova/nova_sheet.dart`: the chat sheet
+  (`openNovaSheet`).
+- `lib/features/buddy/buddy_data.dart`: `BuddyController`, the scripted mock
+  (shared with the older NOW Buddy screen).
+- Wiring: the button is `_chatButton()` in `frost_nav.dart`; `home_frost.dart`
+  opens the sheet on `'Chat'` and maps cards to frost pages (`_novaFlow`).
+- Brand: `BrandConfig.assistantName` (`'Nova'`) and `assistantRing` (blue
+  `#18C9FF` + red `#FF5266`). Use `Brand.assistant`, never a hard-coded
+  name.
+- Tests: `test/nova_sheet_test.dart`. The orb never stops moving, so pump
+  fixed durations; never `pumpAndSettle`.
+
+Decisions the user made (keep them):
+- **Orb:** a dark glass ball ringed by soft, flowing blue + red bands, with a
+  face (pill eyes) that changes with `NovaMood` (idle, active, thinking,
+  typing, happy, surprised, sad, success, error, offline, asleep). Every value
+  eases on a spring. Built from the user's glow SVG states; the motion follows
+  their reference videos. While the text field has focus, the eyes look down at
+  it (`gaze`). It stands still only with the phone's Reduce Motion or the app's
+  Motion: Off.
+- **Opening:** the orb flies from the nav button to the top (Hero,
+  `kNovaHeroTag`) while the sheet slides up from the bottom.
+- **Layout:** the sheet is shorter, with no drag handle. The orb hovers on the
+  sheet's top edge with a small name pill under it ("Nova", "Thinking" with a
+  spinner, "Connecting…", or the person's name). No container around the
+  name. The header has only ✕ (☰ past chats appears inside a chat). A very
+  subtle blue-red tint sits at the top of the sheet.
+- **Welcome:** "Hi {name}, how can I help?" (18px, centred) in a glass speech
+  bubble whose tail points up at the orb. The "Ask about…" line (centred) sits
+  above the Talk to a person card. **History** is a square button beside that
+  card, not a stacked list. Chips: Pay a bill, Block my card, Raise a
+  complaint. Everything comes in as a staggered reveal (like GSAP).
+- **Chat:** Nova's replies are plain text (no bubble) and write themselves word
+  by word. Thinking steps tick in first. Older messages fade under the pill.
+  Basic small talk: hi, good morning, how are you, who are you, thanks, bye.
+  Nova never shows balances in chat; it points to My Account.
+- **Talk to a person:** Nova nods once, then shrinks asleep into the header's
+  left corner (tap it for Back to Nova). The person's avatar (green ring,
+  initials) takes the top spot and **behaves like the orb**: over the sheet's
+  edge, floating, glowing. Their messages get a small avatar and typing dots.
+
+Nova still to do:
+- The helpline call card (the app can't place calls yet; "Call" shows a toast).
+- Real agent photos (initials for now) and a real AI behind the script. The
+  thinking steps are demo text.
+- Hold back quick-reply chips until a written reply finishes.
+- On return, Nova shows the normal welcome, not a "welcome back" summary.
+
 ## Still to do
 
 - **Panel content:** every service shows the Fund Transfer layout for now.
