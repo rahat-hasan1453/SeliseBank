@@ -288,28 +288,6 @@ class _NovaSheetState extends State<NovaSheet> with SingleTickerProviderStateMix
           children: [
             // Tapping the dimmed Home above the sheet closes it.
             Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: _close)),
-            // The person's avatar takes the top spot while they have the chat.
-            Positioned(
-              top: orbTop,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: AnimatedOpacity(
-                  opacity: person ? 1 : 0,
-                  duration: PNMotion.base,
-                  child: AnimatedScale(
-                    scale: person ? 1 : .6,
-                    duration: const Duration(milliseconds: 520),
-                    curve: Curves.easeOutBack,
-                    child: _PersonAvatar(
-                      initials: _initials(_c.agentName),
-                      waiting: chat?.agent == AgentState.waiting,
-                      size: orb,
-                    ),
-                  ),
-                ),
-              ),
-            ),
             Positioned(
               top: sheetTop,
               left: 0,
@@ -362,6 +340,33 @@ class _NovaSheetState extends State<NovaSheet> with SingleTickerProviderStateMix
                     ),
                   ),
                 ),
+              ),
+            ),
+            // The person's avatar takes the top spot while they have the chat,
+            // drawn over the sheet's edge like the orb.
+            Positioned(
+              top: orbTop,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: Center(
+                child: AnimatedOpacity(
+                  opacity: person ? 1 : 0,
+                  duration: PNMotion.base,
+                  child: AnimatedScale(
+                    scale: person ? 1 : .6,
+                    duration: const Duration(milliseconds: 520),
+                    curve: Curves.easeOutBack,
+                    child: _Float(
+                      child: _PersonAvatar(
+                        initials: _initials(_c.agentName),
+                        waiting: chat?.agent == AgentState.waiting,
+                        size: orb,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               ),
             ),
             // Who is talking, under the orb (or the person's avatar).
@@ -928,6 +933,43 @@ class _Bubble extends StatelessWidget {
   }
 }
 
+/// A slow up-and-down bob, like the orb's float. Still with Reduce Motion
+/// or Motion: Off.
+class _Float extends StatefulWidget {
+  const _Float({required this.child});
+  final Widget child;
+
+  @override
+  State<_Float> createState() => _FloatState();
+}
+
+class _FloatState extends State<_Float> with SingleTickerProviderStateMixin {
+  late final _a = AnimationController(vsync: this, duration: const Duration(milliseconds: 2600));
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final still = View.of(context).platformDispatcher.accessibilityFeatures.disableAnimations ||
+        PNMotion.level == MotionLevel.off;
+    if (still) {
+      _a.stop();
+    } else if (!_a.isAnimating) {
+      _a.repeat(reverse: true);
+    }
+    return AnimatedBuilder(
+      animation: _a,
+      child: widget.child,
+      builder: (_, child) =>
+          Transform.translate(offset: Offset(0, -2.5 + 5 * Curves.easeInOut.transform(_a.value)), child: child),
+    );
+  }
+}
+
 /// One piece of the intro: fades in while rising (or dropping) [dy] and
 /// growing from [scaleFrom], as [anim] runs 0 → 1.
 class _Reveal extends StatelessWidget {
@@ -1300,6 +1342,9 @@ class _PersonAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         color: waiting ? _raised : _personFill,
         border: big && !waiting ? Border.all(color: _personRing, width: 2.5) : null,
+        boxShadow: big && !waiting
+            ? [BoxShadow(color: _personRing.withValues(alpha: .35), blurRadius: 18, spreadRadius: -2)]
+            : null,
       ),
       child: waiting
           ? PNIcon(PNGlyph.user, size: size * .36, color: _hint)
