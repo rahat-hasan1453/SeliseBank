@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../brand/brand_config.dart';
-import '../../../design_system/design_system.dart';
 import '../../beneficiary/frost_bene_data.dart';
 import '../../beneficiary/frost_bene_page.dart';
 import '../../history/frost_history_data.dart';
@@ -22,13 +21,13 @@ import '../qr_scanner.dart';
 /// Which hub key opened the flow.
 enum FrostTransferMode { own, ownAccounts, otherBank, wallet }
 
-enum _Step { method, bank, details, wallet, who, account, amount, review, done }
+enum _Step { bank, details, wallet, who, account, amount, review, done }
 
 /// Fund Transfer in the frost look (Figma "Selise Banking App" › Fund transfer).
 ///
 /// Own bank (NCC Bank accounts): Who (favourites or saved; or a whole number typed / scanned → name looked up, optional note and save as beneficiary with a nickname) → How much (send from, note, schedule) → Review → Verify (also saves) → Done.
 /// Own accounts: To which account → How much (send from, note, schedule) → Review → Verify → Done.
-/// Other bank: Method (NPSB/BEFTN/RTGS) → Who (saved or recent; no match → their details, bank from a list) → How much → Review → Verify → Done.
+/// Other bank: Who (favourites or saved; a new number → Which bank? → their details, optional note and save) → How much (send from, send by NPSB/BEFTN/RTGS) → Review → Verify (also saves) → Done.
 /// Wallet: Wallet → Number → How much → Review → Verify → Done.
 class FrostTransferPage extends StatefulWidget {
   const FrostTransferPage({
@@ -91,7 +90,12 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
 
   /// Other banks: the branch, typed on the details step.
   FrostBranch? _otherBranch;
+  /// Other banks: the method tapped on How much?, if any.
   FrostMethod? _method;
+
+  /// The method the amount goes by: the one tapped if it can carry it, else
+  /// the first that can (NPSB first).
+  FrostMethod get _sendBy => FrostMethod.pick(_method, _amount);
 
   /// Own or other bank: sending to a new beneficiary, whose details come before the amount.
   bool _newAcct = false;
@@ -111,8 +115,11 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   /// Saved on this transfer: shown on Done instead of the save offer.
   FrostSaveAs? _savedAs;
 
-  /// The beneficiary to save goes with this transfer only while it's to [_found].
-  FrostSaveAs? get _pendingSave => _found != null && _to?.account == _found!.account ? _saveAs : null;
+  /// The beneficiary to save goes with this transfer only while it's to the
+  /// new account: [_found] (NCC), or the one whose details were typed (other banks).
+  FrostSaveAs? get _pendingSave => _mode == FrostTransferMode.otherBank
+      ? (_newAcct ? _saveAs : null)
+      : (_found != null && _to?.account == _found!.account ? _saveAs : null);
   String _ref = '';
   DateTime _when = DateTime.now();
 
@@ -123,15 +130,17 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
       _newAcct ? const [_Step.who, _Step.details, _Step.amount, _Step.review] : const [_Step.who, _Step.amount, _Step.review],
     FrostTransferMode.ownAccounts => const [_Step.account, _Step.amount, _Step.review],
     FrostTransferMode.otherBank => _newAcct
-        ? const [_Step.method, _Step.who, _Step.bank, _Step.details, _Step.amount, _Step.review]
-        : const [_Step.method, _Step.who, _Step.amount, _Step.review],
+        ? const [_Step.who, _Step.bank, _Step.details, _Step.amount, _Step.review]
+        : const [_Step.who, _Step.amount, _Step.review],
     FrostTransferMode.wallet => _newAcct
         ? const [_Step.wallet, _Step.who, _Step.details, _Step.amount, _Step.review]
         : const [_Step.wallet, _Step.who, _Step.amount, _Step.review],
   };
 
   int _fee(int amount) =>
-      _method == FrostMethod.beftn && _mode == FrostTransferMode.otherBank ? 0 : (_to?.fee(amount) ?? transferFee(amount));
+      _mode == FrostTransferMode.otherBank && FrostMethod.pick(_method, amount) == FrostMethod.beftn
+          ? 0
+          : (_to?.fee(amount) ?? transferFee(amount));
   int get _need => _amount + _fee(_amount);
   bool get _canReview => _amount > 0 && _from != null && _need <= _from!.balance;
   bool get _detailsOk =>
@@ -193,6 +202,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   /// filled in; other banks pick theirs on the same step.
   void _addNew(String typed) {
     final digits = typed.replaceAll(RegExp(r'\D'), '');
+    if (_mode == FrostTransferMode.otherBank && digits != _acct.text) _saveAs = null; // someone else now
     (_mode == FrostTransferMode.wallet ? _number : _acct).text = digits;
     _name.text = digits.isEmpty ? typed : '';
     _newAcct = true;
@@ -217,50 +227,10 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
     });
   }
 
-  /// Scan cheque: number, bank and branch as printed on it.
-  void _scanCheque() {
-    // shortcut: a demo cheque until the cheque OCR exists; wire the scanner here.
-    setState(() {
-      _acct.text = '1501009988223344';
-      _branch = frostBranches[1];
-      if (_mode != FrostTransferMode.own) {
-        _bank = frostAllBanks.firstWhere((b) => b.name == 'Dhaka Bank');
-        _otherBranch = frostBranchesOf(_bank!).firstWhere((b) => b.name == 'Motijheel', orElse: () => frostBranchesOf(_bank!).first);
-      }
-    });
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Filled in from the cheque')));
-  }
-
   void _pickAccount(FrostAccount a) {
     _toAccount = a;
     if (_from?.no == a.no) _from = null; // can't send from the account it goes to
     _toAmount(FrostPerson(name: a.name, short: a.name, account: a.no));
-  }
-
-  Future<void> _pickSpeed() async {
-    final v = await showModalBottomSheet<FrostMethod>(
-      context: context,
-      backgroundColor: const Color(0xFF0E1533),
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('How fast?', style: PNFrost.style(18, FontWeight.w700)),
-              const SizedBox(height: 12),
-              for (final m in FrostMethod.values) ...[
-                FrostMethodOption(m, selected: m == _method, onTap: () => Navigator.pop(c, m)),
-                const SizedBox(height: 8),
-              ],
-            ],
-          ),
-        ),
-      ),
-    );
-    if (v != null) setState(() => _method = v);
   }
 
   Future<void> _confirm() async {
@@ -275,14 +245,26 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
     });
   }
 
-  /// The one code also saves the new NCC account, under its nickname, when
-  /// Save beneficiary was set on To whom?.
+  /// The one code also saves the new account, under its nickname, when Save
+  /// beneficiary was set (NCC: on To whom?; other banks: on their details).
   void _saveBene() {
     final s = _pendingSave, to = _to;
     if (s == null || to == null) return;
-    if (frostBenes.find(BeneKind.own, to.account) == null) {
+    final other = _mode == FrostTransferMode.otherBank;
+    final kind = other ? BeneKind.otherBank : BeneKind.own;
+    if (frostBenes.find(kind, to.account) == null) {
       frostBenes.add(
-        FrostBene(id: 'new', kind: BeneKind.own, name: to.name, number: to.account, nickname: s.nickname, photo: to.photo, fav: s.fav),
+        FrostBene(
+          id: 'new',
+          kind: kind,
+          name: to.name,
+          number: to.account,
+          nickname: s.nickname,
+          inst: other ? _bank : null,
+          branch: other ? _otherBranch?.text : null,
+          photo: to.photo,
+          fav: s.fav,
+        ),
       );
     }
     _savedAs = s;
@@ -298,9 +280,10 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
     final last4 = to.account.length >= 4 ? to.account.substring(to.account.length - 4) : to.account;
     final method = switch (_mode) {
       FrostTransferMode.wallet => HMethod.wallet,
-      FrostTransferMode.otherBank => switch (_method) {
+      FrostTransferMode.otherBank => switch (_sendBy) {
+        FrostMethod.npsb => HMethod.npsb,
         FrostMethod.beftn => HMethod.beftn,
-        _ => HMethod.npsb,
+        FrostMethod.rtgs => HMethod.other,
       },
       _ => to.bank == null ? HMethod.own : HMethod.other,
     };
@@ -343,7 +326,6 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   FrostTrailChip _doneChip(_Step s) {
     final to = _to;
     return switch (s) {
-      _Step.method => FrostTrailChip(label: _method!.code, onTap: () => _go(s)),
       _Step.bank => FrostTrailChip(label: _bank!.label, leading: FrostBankMark(_bank!, size: 22), onTap: () => _go(s)),
       _Step.wallet => FrostTrailChip(
         label: _wallet!.name,
@@ -363,7 +345,6 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
   }
 
   static String _nowLabel(_Step s) => switch (s) {
-    _Step.method => 'Method',
     _Step.bank => 'Bank',
     _Step.details => 'Details',
     _Step.wallet => 'Service',
@@ -416,7 +397,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
         ],
         cta: switch (_step) {
           _Step.details => FrostCta(
-            label: 'Add and continue',
+            label: _mode == FrostTransferMode.otherBank ? 'Continue' : 'Add and continue',
             enabled: _detailsOk,
             onTap: () {
               final n = _name.text.trim(), short = n.split(' ').first;
@@ -441,14 +422,6 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 260),
           child: switch (_step) {
-            _Step.method => FrostMethodStep(
-              key: const ValueKey('method'),
-              method: _method,
-              onPick: (m) {
-                _method = m;
-                _go(_Step.who);
-              },
-            ),
             _Step.details when _mode == FrostTransferMode.wallet => FrostWalletDetailsStep(
               key: const ValueKey('wallet-details'),
               wallet: _wallet!,
@@ -460,10 +433,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
             _Step.bank => FrostBankPickStep(
               key: const ValueKey('bank'),
               onPick: (b) {
-                if (_bank != null && b != _bank) {
-                  _otherBranch = null;
-                  _acct.clear();
-                }
+                if (_bank != null && b != _bank) _otherBranch = null; // the number stays: it came from To whom?
                 _bank = b;
                 _go(_Step.details);
               },
@@ -479,8 +449,10 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               onOtherBranch: (b) => setState(() => _otherBranch = b),
               onChanged: () => setState(() {}),
               onChangeBank: _mode == FrostTransferMode.own ? null : () => _go(_Step.bank),
-              onScanQr: _scanQr,
-              onScanCheque: _scanCheque,
+              note: _note,
+              onNote: _mode == FrostTransferMode.otherBank ? (n) => setState(() => _note = n) : null,
+              saveAs: _saveAs,
+              onSaveAs: _mode == FrostTransferMode.otherBank ? (s) => setState(() => _saveAs = s) : null,
             ),
             _Step.wallet => FrostMfsPickStep(
               key: const ValueKey('wallet'),
@@ -500,7 +472,7 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               },
               onAdd: _addNew,
               lookup: _mode == FrostTransferMode.own,
-              recentLabel: _mode == FrostTransferMode.own ? 'Favourites' : 'Recent',
+              recentLabel: _mode == FrostTransferMode.wallet ? 'Recent' : 'Favourites',
               initialQuery: _found?.account ?? '',
               found: _found,
               onFound: (p) => setState(() {
@@ -520,7 +492,11 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
                 _ => frostSaved,
               },
               recent: switch (_mode) {
-                FrostTransferMode.otherBank => [for (final b in frostBenes.ofKind(BeneKind.otherBank)) b.person],
+                // Other banks: the starred beneficiaries replace Recent.
+                FrostTransferMode.otherBank => [
+                  for (final b in frostBenes.ofKind(BeneKind.otherBank))
+                    if (b.fav) b.person,
+                ],
                 FrostTransferMode.wallet => [
                   for (final b in frostBenes.ofKind(BeneKind.wallet))
                     if (b.person.bank == _wallet!.name) b.person,
@@ -551,6 +527,9 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               onSchedule: _mode == FrostTransferMode.ownAccounts || _mode == FrostTransferMode.own
                   ? (s) => setState(() => _schedule = s)
                   : null,
+              sendBy: _mode == FrostTransferMode.otherBank
+                  ? FrostSendByList(amount: _amount, method: _sendBy, onPick: (m) => setState(() => _method = m))
+                  : null,
             ),
             _ => FrostReviewStep(
               key: const ValueKey('review'),
@@ -559,10 +538,9 @@ class _FrostTransferPageState extends State<FrostTransferPage> {
               amount: _amount,
               note: _note,
               fee: _fee(_amount),
-              speed: _mode == FrostTransferMode.otherBank
-                  ? (_method ?? FrostMethod.npsb).label
-                  : null,
-              onSpeed: _mode == FrostTransferMode.otherBank ? _pickSpeed : null,
+              speed: _mode == FrostTransferMode.otherBank ? _sendBy.label : null,
+              // changed under Send by on How much?
+              onSpeed: _mode == FrostTransferMode.otherBank ? () => _go(_Step.amount) : null,
               schedule: _schedule?.summary,
               saveAs: _pendingSave?.nickname,
               saveFav: _pendingSave?.fav ?? false,

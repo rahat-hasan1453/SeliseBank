@@ -244,7 +244,8 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
         _SearchField(
           controller: _field,
           onChanged: _changed,
-          onScan: _scan,
+          // Other banks: no QR (it can't name another bank's account).
+          onScan: widget.otherBanks ? null : _scan,
           maxDigits: maxDigits,
           mobile: widget.mobile,
         ),
@@ -265,6 +266,12 @@ class _FrostWhoStepState extends State<FrostWhoStep> {
             _SavedList(people: saved, onPick: widget.onPick),
           ] else if (widget.lookup)
             ..._lookupResult()
+          else if (widget.otherBanks)
+            _SomeoneNew(
+              query: digits,
+              valid: _q.trim().replaceAll(' ', '') == digits && digits.length >= 10 && digits.length <= maxDigits,
+              onContinue: () => widget.onAdd(_q.trim()),
+            )
           else
             _AddBeneficiary(
               query: _q.trim(),
@@ -337,7 +344,7 @@ class _SearchField extends StatelessWidget {
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
-  final VoidCallback onScan;
+  final VoidCallback? onScan;
   final int maxDigits;
   final bool mobile;
 
@@ -375,6 +382,7 @@ class _SearchField extends StatelessWidget {
                   ),
                 ),
               ),
+              if (onScan != null)
               PNPressable(
                 onTap: onScan,
                 semanticLabel: 'Scan a QR code',
@@ -546,6 +554,74 @@ class _AccountNumberFormatter extends TextInputFormatter {
     final text = mobile ? (d.length > 5 ? '${d.substring(0, 5)} ${d.substring(5)}' : d) : groupDigits(d);
     // shortcut: the cursor goes to the end; fine while numbers are typed left to right.
     return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+}
+
+/// Other banks, no match: "Sending to someone new?" and Continue, on to
+/// Which bank? with the number carried over.
+class _SomeoneNew extends StatelessWidget {
+  const _SomeoneNew({required this.query, required this.valid, required this.onContinue});
+
+  final String query;
+  final bool valid;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    final soft = PNFrost.style(13, FontWeight.w400, color: PNFrost.textSoft, height: 1.4);
+    if (!valid) {
+      return Text(
+        'No beneficiaries found. To send to someone new, enter their full account number.',
+        style: soft,
+        textAlign: TextAlign.center,
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+      decoration: BoxDecoration(
+        color: const Color(0x14FFFFFF),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0x26FFFFFF)),
+      ),
+      child: Column(
+        children: [
+          Text('Sending to someone new?', style: PNFrost.style(15.5, FontWeight.w700), textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text.rich(
+            TextSpan(
+              style: soft,
+              children: [
+                const TextSpan(text: 'Continue with '),
+                TextSpan(text: groupDigits(query), style: soft.copyWith(fontWeight: FontWeight.w700, color: PNFrost.text)),
+                const TextSpan(text: ' and add their bank details next.'),
+              ],
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 14),
+          Semantics(
+            container: true,
+            child: PNPressable(
+              onTap: onContinue,
+              semanticLabel: 'Continue to their bank',
+              child: Container(
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(color: PNFrost.text, borderRadius: BorderRadius.circular(17)),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('Continue', style: PNFrost.style(14, FontWeight.w600, color: const Color(0xFF0B1230))),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.arrow_forward_rounded, size: 16, color: Color(0xFF0B1230)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
