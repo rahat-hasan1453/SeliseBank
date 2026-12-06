@@ -124,7 +124,7 @@ class _FrostBenePageState extends State<FrostBenePage> {
   }
 
   String get _hint => switch (_kind) {
-    BeneKind.wallet => 'Name or mobile number',
+    BeneKind.wallet || BeneKind.mobile => 'Name or mobile number',
     BeneKind.card => 'Name or card number',
     _ => 'Name or account number',
   };

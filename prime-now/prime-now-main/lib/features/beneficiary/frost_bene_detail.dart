@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../design_system/design_system.dart';
+import '../topup/frost/frost_recharge_page.dart' show FrostRechargePage, FrostMobile;
 import '../transfer/frost/frost_flow_shell.dart';
 import '../transfer/frost/frost_form.dart';
 import '../transfer/frost/frost_transfer_page.dart';
@@ -44,8 +45,11 @@ enum _Go { send, edit, remove }
 
 /// Fund Transfer with [bene] already chosen: it opens on How much?.
 /// [replace] swaps the current page for it (Add's done screen).
+/// A saved mobile number opens Mobile recharge on the amount instead.
 Future<void> openBeneTransfer(BuildContext context, FrostBene bene, {bool replace = false}) {
-  final page = FrostTransferPage(
+  final page = bene.kind == BeneKind.mobile
+      ? FrostRechargePage(to: FrostMobile(bene.title, bene.number, postpaid: bene.postpaid))
+      : FrostTransferPage(
     title: 'Fund transfer',
     mode: switch (bene.kind) {
       BeneKind.wallet => FrostTransferMode.wallet,
@@ -119,7 +123,7 @@ class _DetailSheet extends StatelessWidget {
             BeneRows(beneRows(b)),
             const SizedBox(height: 16),
             FrostCta(
-              label: b.kind == BeneKind.card ? 'Send to card' : 'Send money',
+              label: beneSendLabel(b),
               onTap: () => Navigator.pop(context, _Go.send),
             ),
           ],

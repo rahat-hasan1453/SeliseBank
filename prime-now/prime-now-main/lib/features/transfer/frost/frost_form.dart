@@ -471,7 +471,10 @@ class FrostToggleRow extends StatelessWidget {
 
 /// The glass search pill (Beneficiaries, Which bank?).
 class FrostSearch extends StatelessWidget {
-  const FrostSearch({super.key, required this.controller, required this.hint, required this.onChanged});
+  const FrostSearch({super.key, required this.controller, required this.hint, required this.onChanged, this.autofocus = false});
+
+  /// Opens with the keyboard up (Recharge's Enter Number).
+  final bool autofocus;
 
   final TextEditingController controller;
   final String hint;
@@ -498,6 +501,7 @@ class FrostSearch extends StatelessWidget {
               child: TextField(
                 controller: controller,
                 onChanged: onChanged,
+                autofocus: autofocus,
                 autocorrect: false,
                 enableSuggestions: false,
                 style: PNFrost.style(15, FontWeight.w500),

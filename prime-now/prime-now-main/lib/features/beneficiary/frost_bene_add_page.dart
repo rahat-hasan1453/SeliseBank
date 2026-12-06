@@ -3,6 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../brand/brand_config.dart';
 import '../../design_system/design_system.dart';
+import '../topup/frost/frost_operator.dart';
 import '../transfer/frost/frost_bank_directory.dart';
 import '../transfer/frost/frost_flow_shell.dart';
 import '../transfer/frost/frost_form.dart';
@@ -30,13 +31,16 @@ const _green = Color(0xFF4FD18B);
 /// Opened from a tab, the kind is pre-selected, but the type is still the first
 /// question: pick one to go on.
 class FrostBeneAddPage extends StatefulWidget {
-  const FrostBeneAddPage({super.key, required this.kind});
+  const FrostBeneAddPage({super.key, required this.kind, this.fav = false});
+
+  /// "Add to favourites" starts on (the Hub's Recharge "+ Add").
+  final bool fav;
 
   final BeneKind kind;
 
   /// The saved beneficiary, or null if the user backed out.
-  static Future<FrostBene?> open(BuildContext context, {required BeneKind kind}) =>
-      Navigator.of(context, rootNavigator: true).push<FrostBene>(beneRoute(FrostBeneAddPage(kind: kind)));
+  static Future<FrostBene?> open(BuildContext context, {required BeneKind kind, bool fav = false}) =>
+      Navigator.of(context, rootNavigator: true).push<FrostBene>(beneRoute(FrostBeneAddPage(kind: kind, fav: fav)));
 
   @override
   State<FrostBeneAddPage> createState() => _FrostBeneAddPageState();
@@ -52,12 +56,15 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
   FrostBranch? _branch;
   final _acctFocus = FocusNode();
   String _cardType = 'Debit';
-  bool _fav = false;
+  late bool _fav = widget.fav;
+
+  /// Mobile numbers: a postpaid connection.
+  bool _postpaid = false;
   FrostBene? _saved;
   final _num = TextEditingController(), _name = TextEditingController(), _nick = TextEditingController();
 
   List<_Step> get _path => switch (_kind) {
-    BeneKind.own || BeneKind.card || BeneKind.otherBank => const [_Step.kind, _Step.details, _Step.review],
+    BeneKind.own || BeneKind.card || BeneKind.otherBank || BeneKind.mobile => const [_Step.kind, _Step.details, _Step.review],
     BeneKind.wallet => const [_Step.kind, _Step.wallet, _Step.details, _Step.review],
   };
 
@@ -73,13 +80,14 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
     BeneKind.otherBank => _digits.length >= 10,
     BeneKind.wallet => RegExp(r'^01[3-9]\d{8}$').hasMatch(_digits),
     BeneKind.card => _digits.length == 16,
+    BeneKind.mobile => frostMobileOk(_digits),
   };
 
   bool get _detailsOk =>
       _numberOk &&
       _dupe == null &&
       (_kind != BeneKind.otherBank || (_bank != null && _branch != null)) &&
-      (_kind == BeneKind.own || _name.text.trim().length >= 3);
+      (_kind == BeneKind.own || _name.text.trim().length >= (_kind == BeneKind.mobile ? 1 : 3)); // a mobile number's name is its nickname
 
   FrostBene get _draft => FrostBene(
     id: 'draft',
@@ -92,10 +100,12 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
       BeneKind.otherBank => _bank,
       BeneKind.wallet => _wallet,
       BeneKind.card => _issuer,
+      BeneKind.mobile => null,
     },
     branch: _kind == BeneKind.otherBank ? _branch?.text : null,
     cardType: _kind == BeneKind.card ? _cardType : null,
     photo: _kind == BeneKind.own ? _found!.photo : null,
+    postpaid: _kind == BeneKind.mobile && _postpaid,
     fav: _fav,
   );
 
@@ -258,7 +268,7 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
         ),
         if (_found != null) ...[
           const SizedBox(height: 10),
-          _Found(person: _found!),
+          FrostAccountFound(person: _found!),
         ] else if (n >= 10) ...[
           const SizedBox(height: 10),
           FrostWarn('No ${Brand.bank} account with that number.'),
@@ -361,6 +371,43 @@ class _FrostBeneAddPageState extends State<FrostBeneAddPage> {
         name,
         const SizedBox(height: 10),
         nick,
+      ],
+      BeneKind.mobile => [
+        const FrostH1('Their mobile number', sub: 'We’ll find the operator from the first digits.'),
+        const SizedBox(height: 16),
+        FrostField(
+          label: 'Mobile number',
+          controller: _num,
+          digits: true,
+          maxLength: 11,
+          hint: '01XXX XXXXXX',
+          autofocus: true,
+          prefix: frostOperator(_digits) == null ? null : FrostOperatorMark(frostOperator(_digits)!, size: 32),
+          onChanged: changed,
+        ),
+        _Hint(
+          n == 11 && !_numberOk
+              ? 'That isn’t a Bangladesh mobile number'
+              : frostOperator(_digits) != null
+              ? '${frostOperator(_digits)} · 11 digits, starting 01 ($n/11)'
+              : '11 digits, starting 01 ($n/11)',
+        ),
+        ...warnDupe,
+        const SizedBox(height: 14),
+        FrostChoice(
+          options: const ['Prepaid', 'Postpaid'],
+          value: _postpaid ? 'Postpaid' : 'Prepaid',
+          onPick: (v) => setState(() => _postpaid = v == 'Postpaid'),
+        ),
+        const SizedBox(height: 14),
+        FrostField(
+          label: 'Nickname',
+          controller: _name,
+          hint: 'e.g. Ammu, Office phone',
+          maxLength: 24,
+          caps: TextCapitalization.words,
+          onChanged: changed,
+        ),
       ],
     };
     return ListView(
@@ -470,8 +517,9 @@ class _Hint extends StatelessWidget {
 }
 
 /// The number resolved to someone at our bank (the Fund Transfer card, no arrow).
-class _Found extends StatelessWidget {
-  const _Found({required this.person});
+/// Also shown on Fund Transfer's To whom? step once a typed number is found.
+class FrostAccountFound extends StatelessWidget {
+  const FrostAccountFound({super.key, required this.person});
 
   final FrostPerson person;
 
@@ -520,6 +568,7 @@ class _KindStep extends StatelessWidget {
     BeneKind.otherBank: HugeIcons.strokeRoundedBuilding03,
     BeneKind.wallet: HugeIcons.strokeRoundedWallet01,
     BeneKind.card: HugeIcons.strokeRoundedCreditCard,
+    BeneKind.mobile: HugeIcons.strokeRoundedSmartPhone01,
   };
 
   @override
@@ -576,7 +625,7 @@ class _Review extends StatelessWidget {
       const SizedBox(height: 10),
       FrostToggleRow(
         title: 'Add to favourites',
-        sub: 'Show at the top and in Fund Transfer',
+        sub: bene.kind == BeneKind.mobile ? 'Show at the top and in Mobile recharge' : 'Show at the top and in Fund Transfer',
         value: fav,
         onChanged: onFav,
       ),
@@ -601,7 +650,7 @@ class _Done extends StatelessWidget {
     actions: [
       (
         Icons.north_east_rounded,
-        bene.kind == BeneKind.card ? 'Send to card' : 'Send money',
+        beneSendLabel(bene),
         () => openBeneTransfer(context, bene, replace: true),
       ),
     ],
